@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Services\BusinessRegistrationService;
 use App\Services\PlatformSettingsService;
 use App\Services\RegistrationFunnelService;
+use App\Services\TurnstileVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +18,7 @@ class BusinessRegistrationController extends Controller
         private PlatformSettingsService $platformSettings,
         private BusinessRegistrationService $registration,
         private RegistrationFunnelService $funnelService,
+        private TurnstileVerifier $turnstile,
     ) {
     }
 
@@ -37,6 +39,7 @@ class BusinessRegistrationController extends Controller
     public function sendVerificationCode(Request $request): JsonResponse
     {
         try {
+            $this->turnstile->assertValid($request, 'signup');
             $payload = $this->registration->validatePayload($request);
             $result = $this->registration->sendVerificationCode($request, $payload);
 

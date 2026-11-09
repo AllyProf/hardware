@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\LoginSecurityService;
+use App\Services\TurnstileVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function __construct(private LoginSecurityService $security)
-    {
+    public function __construct(
+        private LoginSecurityService $security,
+        private TurnstileVerifier $turnstile,
+    ) {
     }
 
     public function showLoginForm()
@@ -24,6 +27,8 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+        $this->turnstile->assertValid($request, 'login');
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],

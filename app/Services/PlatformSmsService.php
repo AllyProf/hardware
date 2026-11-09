@@ -41,7 +41,7 @@ class PlatformSmsService
         $platformName = $this->platformName();
         $template = $this->settings->get(
             'sms_template_registration_verification',
-            '{platform_name}: Your verification code is {code}. It expires in 10 minutes.'
+            '{platform_name}: use {code} to finish registration. Valid 10 min.'
         );
         $message = str_replace(
             ['{platform_name}', '{code}'],

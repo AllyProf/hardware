@@ -48,4 +48,13 @@ return [
         'timeout' => (int) env('GROQ_TIMEOUT', 60),
     ],
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET'),
+        'hostnames' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('TURNSTILE_HOSTNAMES', ''))
+        ))),
+    ],
+
 ];

@@ -123,7 +123,9 @@ class BusinessRegistrationService
 
         $this->verificationService->store($phone255, $payload, $code);
 
-        if (! $this->platformSms->sendRegistrationVerification($phone255, $code)) {
+        $smsSent = $this->platformSms->sendRegistrationVerification($phone255, $code);
+
+        if (! $smsSent && ! config('app.debug')) {
             $this->verificationService->forget($phone255);
 
             throw ValidationException::withMessages([
@@ -138,8 +140,9 @@ class BusinessRegistrationService
         $this->funnelService->track($request, 'verification_code_sent', ['phone' => $phone255]);
 
         $result = [
-            'message' => __('auth.register_code_sent'),
+            'message' => $smsSent ? __('auth.register_code_sent') : __('auth.register_sms_failed'),
             'phone_display' => $this->verificationService->displayPhone($phone255),
+            'sms_sent' => $smsSent,
         ];
 
         if (config('app.debug')) {

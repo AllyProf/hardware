@@ -88,7 +88,7 @@ class PlatformSettingsService
             'sms_demo_lead_admin' => true,
             'sms_registration_submitted_admin' => true,
 
-            'sms_template_registration_verification' => '{platform_name}: Your verification code is {code}. It expires in 10 minutes.',
+            'sms_template_registration_verification' => '{platform_name}: use {code} to finish registration. Valid 10 min.',
             'sms_template_registration_pending' => 'Usajili wako wa biashara ya {business_name} umepokelewa na unasubiri idhini. Utapata ujumbe mfupi mara utakapokubaliwa.',
             'sms_template_registration_approved' => 'Usajili wa biashara {business_name} umekubaliwa. Ingia kupitia email yako ambayo ni {login_email}. Nenosiri: {password}. Endapo una changamoto yoyote tumia namba hii kuwasiliana nasi: {support_phone}',
             'sms_template_registration_rejected' => '{platform_name}: Your registration for {business_name} was not approved. Contact support for help.',

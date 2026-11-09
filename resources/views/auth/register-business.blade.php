@@ -313,6 +313,13 @@
       display: none;
     }
     .field-error.show { display: block; }
+    .cf-turnstile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 16px 0 4px;
+      min-height: 70px;
+    }
     .form-control.is-invalid { border-color: #dc3545; }
     
     .contact-header a {
@@ -509,27 +516,39 @@
         </div>
       </div>
 
-      {{-- Step 3: Verify --}}
+      {{-- Step 3: Security check, then OTP --}}
       <div class="wizard-panel" data-panel="3">
-        <div class="wizard-step-title text-center"><i class="fa fa-mobile"></i> {{ __('auth.register_verify_phone') }}</div>
-        <div class="verify-icon-wrap"><i class="fa fa-commenting-o"></i></div>
-        <p class="text-center field-help mb-3">
-          {{ __('auth.register_verify_prompt') }} <strong id="sent-phone-display">+255...</strong>
-        </p>
-        <div class="form-group text-center mb-2">
-          <input class="form-control verification-code-input" type="text" name="verification_code" id="verification_code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
-          <div class="field-error text-center" data-for="verification_code">{{ __('auth.register_error_code') }}</div>
+        <div id="turnstile-step">
+          <div class="wizard-step-title text-center"><i class="fa fa-shield"></i> {{ __('auth.register_security_title') }}</div>
+          <p class="text-center field-help mb-3">{{ __('auth.register_security_prompt') }}</p>
+          <div class="cf-turnstile-wrap" id="turnstile-wrap">
+            <div id="cf-turnstile"></div>
+            <div class="field-error" data-for="cf-turnstile-response">{{ __('auth.register_turnstile_failed') }}</div>
+          </div>
         </div>
-        <p class="text-center mb-0">
-          <button type="button" id="resend-code-btn" class="btn btn-link resend-link p-0">{{ __('auth.register_resend_code') }}</button>
-        </p>
-        <div class="register-note">
-          <i class="fa fa-info-circle"></i>
-          {{ __('auth.register_note') }}
+
+        <div id="otp-step" class="d-none">
+          <div class="wizard-step-title text-center"><i class="fa fa-mobile"></i> {{ __('auth.register_verify_phone') }}</div>
+          <div class="verify-icon-wrap"><i class="fa fa-commenting-o"></i></div>
+          <p class="text-center field-help mb-3">
+            {{ __('auth.register_verify_prompt') }} <strong id="sent-phone-display">+255...</strong>
+          </p>
+          <div class="form-group text-center mb-2">
+            <input class="form-control verification-code-input" type="text" name="verification_code" id="verification_code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+            <div class="field-error text-center" data-for="verification_code">{{ __('auth.register_error_code') }}</div>
+          </div>
+          <p class="text-center mb-0">
+            <button type="button" id="resend-code-btn" class="btn btn-link resend-link p-0">{{ __('auth.register_resend_code') }}</button>
+          </p>
+          <div class="register-note">
+            <i class="fa fa-info-circle"></i>
+            {{ __('auth.register_note') }}
+          </div>
         </div>
+
         <div class="wizard-nav">
           <button type="button" class="btn btn-back" id="btn-back-3"><i class="fa fa-arrow-left"></i> {{ __('auth.register_back') }}</button>
-          <button type="submit" class="btn btn-primary" id="register-submit-btn">
+          <button type="submit" class="btn btn-primary d-none" id="register-submit-btn">
             <i class="fa fa-check-circle"></i> <span id="register-submit-text">{{ strtoupper(__('auth.register_submit')) }}</span>
           </button>
         </div>
@@ -556,6 +575,7 @@
   </div>
 </div>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="{{ asset('panel-assets/js/jquery-3.2.1.min.js') }}"></script>
 <script src="{{ asset('panel-assets/js/popper.min.js') }}"></script>
 <script src="{{ asset('panel-assets/js/bootstrap.min.js') }}"></script>
@@ -570,6 +590,7 @@
 @php
   $registerI18n = [
     'genericError' => __('auth.register_generic_error'),
+    'turnstileError' => __('auth.register_turnstile_failed'),
     'networkError' => __('auth.register_network_error'),
     'sendingTitle' => __('auth.register_sending_title'),
     'submittingTitle' => __('auth.register_submitting_title'),
@@ -612,17 +633,99 @@
   var panels = document.querySelectorAll('.wizard-panel');
 
   var i18n = @json($registerI18n);
+  var turnstileSiteKey = @json(config('services.turnstile.site_key'));
+  var turnstileWidgetId = null;
+  var turnstileVerifiedToken = '';
+  var isSendingCode = false;
+  var turnstileStep = document.getElementById('turnstile-step');
+  var otpStep = document.getElementById('otp-step');
 
   var sendingMessages = i18n.sendingMessages;
   var creatingMessages = i18n.creatingMessages;
+
+  function showOtpUi(showOtp) {
+    if (turnstileStep) turnstileStep.classList.toggle('d-none', showOtp);
+    if (otpStep) otpStep.classList.toggle('d-none', !showOtp);
+    if (submitBtn) submitBtn.classList.toggle('d-none', !showOtp);
+  }
+
+  function renderTurnstile() {
+    if (!turnstileSiteKey) return;
+    if (!window.turnstile) {
+      setTimeout(renderTurnstile, 200);
+      return;
+    }
+    var el = document.getElementById('cf-turnstile');
+    if (!el) return;
+    if (turnstileWidgetId !== null) {
+      turnstileVerifiedToken = '';
+      window.turnstile.reset(turnstileWidgetId);
+      return;
+    }
+    turnstileWidgetId = window.turnstile.render(el, {
+      sitekey: turnstileSiteKey,
+      action: 'signup',
+      theme: 'light',
+      appearance: 'always',
+      callback: function (token) {
+        turnstileVerifiedToken = token || '';
+        if (turnstileVerifiedToken && !isSendingCode) {
+          sendVerificationCode(turnstileVerifiedToken);
+        }
+      }
+    });
+  }
+
+  function resetTurnstile() {
+    turnstileVerifiedToken = '';
+    if (window.turnstile && turnstileWidgetId !== null) {
+      window.turnstile.reset(turnstileWidgetId);
+    }
+  }
+
+  function startResendCooldown() {
+    if (!resendBtn || resendCooldown) return;
+    resendBtn.disabled = true;
+    var seconds = 60;
+    resendBtn.textContent = i18n.resendIn.replace(':seconds', seconds);
+    resendCooldown = setInterval(function () {
+      seconds -= 1;
+      if (seconds <= 0) {
+        clearInterval(resendCooldown);
+        resendCooldown = null;
+        resendBtn.disabled = false;
+        resendBtn.textContent = i18n.resendCode;
+        return;
+      }
+      resendBtn.textContent = i18n.resendIn.replace(':seconds', seconds);
+    }, 1000);
+  }
+
+  function turnstileToken(explicitToken) {
+    if (explicitToken) return String(explicitToken);
+    if (turnstileVerifiedToken) return turnstileVerifiedToken;
+    var input = form.querySelector('[name="cf-turnstile-response"]');
+    return input ? String(input.value || '') : '';
+  }
+
+  function requireTurnstile(explicitToken) {
+    if (!turnstileToken(explicitToken)) {
+      fieldError('cf-turnstile-response', true);
+      showAlert(i18n.turnstileError);
+      return false;
+    }
+    return true;
+  }
 
   function csrfToken() {
     return document.querySelector('input[name="_token"]').value;
   }
 
-  function formData() {
+  function formData(explicitToken) {
     var data = new FormData(form);
     data.set('phone', (data.get('phone') || '').toString().replace(/\D/g, ''));
+    var token = turnstileToken(explicitToken);
+    if (token) data.set('cf-turnstile-response', token);
     return data;
   }
 
@@ -758,43 +861,61 @@
       var focusEl = panel.querySelector('input:not([type=hidden]), select, textarea');
       if (focusEl && step !== 3) setTimeout(function () { focusEl.focus(); }, 200);
     }
+    if (step === 3) {
+      showOtpUi(codeSent);
+      if (!codeSent) setTimeout(renderTurnstile, 50);
+    }
   }
 
-  function sendVerificationCode() {
+  function sendVerificationCode(explicitToken) {
     if (!validateStep(1) || !validateStep(2)) {
       if (!validateStep(1)) goToStep(1);
       else goToStep(2);
       return Promise.resolve(false);
     }
 
+    if (!requireTurnstile(explicitToken)) {
+      showOtpUi(false);
+      setTimeout(renderTurnstile, 50);
+      return Promise.resolve(false);
+    }
+
+    if (isSendingCode) return Promise.resolve(false);
+    isSendingCode = true;
     hideAlert();
     showOverlay(i18n.sendingTitle, sendingMessages);
 
     return fetch(@json(route('register.business.send-code')), {
       method: 'POST',
       headers: { 'X-CSRF-TOKEN': csrfToken(), 'Accept': 'application/json' },
-      body: formData()
+      body: formData(explicitToken)
     })
     .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
     .then(function (result) {
+      isSendingCode = false;
       if (!result.ok) {
         hideOverlay();
+        resetTurnstile();
         showAlert(parseErrors(result.data));
         return false;
       }
       finishProgress();
       codeSent = true;
       sentPhoneDisplay.textContent = result.data.phone_display || '+255';
+      startResendCooldown();
       return new Promise(function (resolve) {
         setTimeout(function () {
           hideOverlay();
           goToStep(3);
+          showOtpUi(true);
           verificationInput.focus();
           resolve(true);
         }, 450);
       });
     })
     .catch(function () {
+      isSendingCode = false;
+      resetTurnstile();
       hideOverlay();
       showAlert(i18n.networkError);
       return false;
@@ -802,7 +923,7 @@
   }
 
   function completeRegistration() {
-    if (!validateStep(3) || isSubmitting) return;
+    if (!codeSent || !validateStep(3) || isSubmitting) return;
     isSubmitting = true;
     hideAlert();
     showOverlay(i18n.submittingTitle, creatingMessages);
@@ -864,11 +985,7 @@
 
   document.getElementById('btn-next-2').addEventListener('click', function () {
     if (!validateStep(2)) return;
-    if (codeSent) {
-      goToStep(3);
-      return;
-    }
-    sendVerificationCode();
+    goToStep(3);
   });
 
   document.getElementById('btn-back-3').addEventListener('click', function () {
@@ -878,33 +995,15 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (currentStep !== 3) return;
-    if (!codeSent) {
-      sendVerificationCode();
-      return;
-    }
+    if (!codeSent) return;
     completeRegistration();
   });
 
   resendBtn.addEventListener('click', function () {
     if (resendCooldown) return;
     verificationInput.value = '';
-    sendVerificationCode().then(function (sent) {
-      if (!sent) return;
-      resendBtn.disabled = true;
-      var seconds = 60;
-      resendBtn.textContent = i18n.resendIn.replace(':seconds', seconds);
-      resendCooldown = setInterval(function () {
-        seconds -= 1;
-        if (seconds <= 0) {
-          clearInterval(resendCooldown);
-          resendCooldown = null;
-          resendBtn.disabled = false;
-          resendBtn.textContent = i18n.resendCode;
-          return;
-        }
-        resendBtn.textContent = i18n.resendIn.replace(':seconds', seconds);
-      }, 1000);
-    });
+    showOtpUi(false);
+    setTimeout(renderTurnstile, 50);
   });
 
   verificationInput.addEventListener('input', function (e) {
