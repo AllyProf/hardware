@@ -11,6 +11,7 @@ use App\Services\StockShortageImpactService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ShiftController extends Controller
 {
@@ -321,12 +322,28 @@ class ShiftController extends Controller
                 );
             });
 
+        $shiftCategories = $items
+            ->filter(fn (Item $item) => $item->category)
+            ->groupBy(fn (Item $item) => $item->category_id)
+            ->map(function ($group) {
+                $category = $group->first()->category;
+
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'slug' => Str::slug($category->name) ?: 'uncategorized',
+                    'count' => $group->count(),
+                ];
+            })
+            ->sortBy(fn (array $category) => Str::lower($category['name']), SORT_NATURAL)
+            ->values();
+
         $shortageService = app(StockShortageImpactService::class);
         $myStockShortages = $shortageService->staffShortagesForUser($user);
         $myShortageStats = $shortageService->staffShortageStats($myStockShortages);
         $scopeLabels = $this->staffShiftScopeLabels($user);
 
-        return view('shifts.open', compact('items', 'myStockShortages', 'myShortageStats') + $scopeLabels);
+        return view('shifts.open', compact('items', 'shiftCategories', 'myStockShortages', 'myShortageStats') + $scopeLabels);
     }
 
     public function store(Request $request, ShiftPolicyService $shiftPolicy)
@@ -369,14 +386,19 @@ class ShiftController extends Controller
 
         $request->validate([
             'opening_notes' => 'nullable|string|max:2000',
-            'counts' => 'required|array|min:1',
+            'counts_json' => 'nullable|string',
+            'notes_json' => 'nullable|string',
+            'counts' => 'nullable|array',
             'counts.*' => 'nullable|numeric|min:0',
             'notes' => 'nullable|array',
             'notes.*' => 'nullable|string|max:500',
         ]);
 
+        $counts = $this->postedShiftStockMap($request, 'counts_json', 'counts');
+        $notes = $this->postedShiftStockMap($request, 'notes_json', 'notes');
+
         $allowedItemIds = $items->keys()->map(fn ($id) => (int) $id)->all();
-        foreach (array_keys($request->counts ?? []) as $submittedItemId) {
+        foreach (array_keys($counts) as $submittedItemId) {
             if (! in_array((int) $submittedItemId, $allowedItemIds, true)) {
                 abort(403, 'One or more items are outside your assigned branch or business.');
             }
@@ -387,18 +409,17 @@ class ShiftController extends Controller
         }
 
         foreach ($items as $item) {
-            $counted = $request->counts[$item->id] ?? null;
-            if ($counted === null || $counted === '') {
+            $system = (float) $item->current_stock;
+            $countedStock = $this->resolvedShiftCountedStock($counts, $system, $item->id);
+
+            if ($countedStock < 0) {
                 return redirect()->back()
-                    ->with('error', "Physical count is required for {$item->name}.")
+                    ->with('error', "Physical count is invalid for {$item->name}.")
                     ->withInput();
             }
 
-            $system = (float) $item->current_stock;
-            $countedStock = (float) $counted;
-
             if ($countedStock < $system - 0.0001) {
-                $note = trim((string) ($request->notes[$item->id] ?? ''));
+                $note = trim((string) ($this->postedShiftValue($notes, $item->id) ?? ''));
                 if ($note === '') {
                     return redirect()->back()
                         ->with('error', "Reason is required for {$item->name} — physical count is lower than system stock.")
@@ -422,13 +443,15 @@ class ShiftController extends Controller
             $now = now();
 
             foreach ($items as $item) {
-                $countedStock = (float) $request->counts[$item->id];
                 $system = (float) $item->current_stock;
+                $countedStock = $this->resolvedShiftCountedStock($counts, $system, $item->id);
                 $variance = $countedStock - $system;
 
                 if (abs($variance) > 0.0001) {
                     $varianceCount++;
                 }
+
+                $note = trim((string) ($this->postedShiftValue($notes, $item->id) ?? ''));
 
                 ShiftStockCheck::create([
                     'shift_id' => $shift->id,
@@ -437,7 +460,7 @@ class ShiftController extends Controller
                     'system_stock' => $system,
                     'counted_stock' => $countedStock,
                     'variance' => $variance,
-                    'notes' => $request->notes[$item->id] ?? null,
+                    'notes' => $note !== '' ? $note : null,
                     'recorded_by' => Auth::id(),
                     'recorded_at' => $now,
                 ]);

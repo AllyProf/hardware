@@ -40,13 +40,27 @@
 <div class="tile">
   <form action="{{ route('shifts.store') }}" method="POST" id="openShiftForm">
     @csrf
+    <input type="hidden" name="counts_json" id="shiftCountsJson" value="{{ old('counts_json') }}">
+    <input type="hidden" name="notes_json" id="shiftNotesJson" value="{{ old('notes_json') }}">
 
     @if($items->isEmpty())
       <div class="alert alert-warning mb-0">
         <i class="fa fa-exclamation-triangle"></i> No items with stock on hand. Receive stock or add items before opening a shift.
       </div>
     @else
-      <div class="d-flex flex-wrap align-items-center justify-content-end mb-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between mb-3" style="gap: 12px;">
+        <div class="category-tabs" id="shiftCategoryTabs">
+          <button type="button" class="category-tab active" data-category="all">
+            <i class="fa fa-th-large"></i> {{ __('stock.filters.all_items') }}
+            <span class="badge badge-light ml-1">{{ $items->count() }}</span>
+          </button>
+          @foreach($shiftCategories ?? [] as $category)
+          <button type="button" class="category-tab" data-category="{{ $category['slug'] }}">
+            {{ $category['name'] }}
+            <span class="badge badge-light ml-1">{{ $category['count'] }}</span>
+          </button>
+          @endforeach
+        </div>
         <div class="stock-search-wrap">
           <input type="text" id="itemSearch" class="form-control form-control-sm" placeholder="Search by name or SKU...">
         </div>
@@ -65,16 +79,24 @@
             </tr>
           </thead>
           <tbody>
+            @php
+              $postedCounts = json_decode((string) old('counts_json', ''), true);
+              if (! is_array($postedCounts) || $postedCounts === []) {
+                $postedCounts = old('counts', []);
+              }
+            @endphp
             @foreach($items as $item)
               @php
                 $stockInfo = $item->stock_info ?? app(\App\Services\ItemStockDisplayService::class)->format($item);
                 $system = (float) $stockInfo['pieces'];
-                $counted = old('counts.'.$item->id, $system);
+                $counted = $postedCounts[$item->id] ?? $postedCounts[(string) $item->id] ?? old('counts.'.$item->id, $system);
                 $variance = (float) $counted - $system;
                 $hasBulk = $stockInfo['has_bulk_stock'] ?? false;
               @endphp
               <tr class="stock-row"
+                  data-item-id="{{ $item->id }}"
                   data-search="{{ strtolower($item->name.' '.($item->sku ?? '').' '.($item->category->name ?? '')) }}"
+                  data-category="{{ \Illuminate\Support\Str::slug($item->category->name ?? 'uncategorized') ?: 'uncategorized' }}"
                   data-system="{{ $system }}"
                   @if($hasBulk) data-pack-size="{{ $stockInfo['pack_size'] }}" data-bulk-name="{{ $stockInfo['bulk_name'] }}" @endif>
                 <td>
@@ -95,8 +117,7 @@
                            class="form-control form-control-sm counted-stock"
                            min="0"
                            step="{{ $hasBulk ? '1' : '0.01' }}"
-                           value="{{ fmod((float) $counted, 1.0) === 0.0 ? (int) $counted : $counted }}"
-                           required>
+                           value="{{ fmod((float) $counted, 1.0) === 0.0 ? (int) $counted : $counted }}">
                     <span class="count-pcs-label">pcs</span>
                   </div>
                   @if($hasBulk)
@@ -188,24 +209,46 @@ jQuery(function($) {
     updateBulkHint($row);
   }
 
-  $('#itemSearch').on('input', function() {
-    const q = $(this).val().toLowerCase().trim();
+  let activeCategory = 'all';
+
+  function applyShiftFilters() {
+    const q = ($('#itemSearch').val() || '').toLowerCase().trim();
     $('.stock-row').each(function() {
       const text = $(this).data('search') || '';
-      $(this).toggle(!q || text.indexOf(q) !== -1);
+      const category = String($(this).data('category') || '');
+      const matchesSearch = !q || text.indexOf(q) !== -1;
+      const matchesCategory = activeCategory === 'all' || category === activeCategory;
+      $(this).toggle(matchesSearch && matchesCategory);
     });
+  }
+
+  $('#shiftCategoryTabs').on('click', '.category-tab', function() {
+    activeCategory = $(this).data('category') || 'all';
+    $('#shiftCategoryTabs .category-tab').removeClass('active');
+    $(this).addClass('active');
+    applyShiftFilters();
   });
+
+  $('#itemSearch').on('input', applyShiftFilters);
 
   $('.counted-stock, .item-note').on('input', function() {
     updateVariance($(this).closest('tr'));
   });
 
   $('#openShiftForm').on('submit', function(e) {
+    const counts = {};
+    const notes = {};
     let firstInvalid = null;
 
     $('.stock-row').each(function() {
       const $row = $(this);
-      if (needsReason($row) && !$.trim($row.find('.item-note').val())) {
+      const id = $row.data('item-id');
+      counts[id] = $row.find('.counted-stock').val();
+      const note = $.trim($row.find('.item-note').val());
+      if (note) {
+        notes[id] = note;
+      }
+      if (needsReason($row) && !note) {
         firstInvalid = $row;
         return false;
       }
@@ -221,7 +264,12 @@ jQuery(function($) {
         text: 'Physical count for ' + name + ' is lower than system stock. Please write a reason.',
         confirmButtonColor: '#940000'
       });
+      return;
     }
+
+    $('#shiftCountsJson').val(JSON.stringify(counts));
+    $('#shiftNotesJson').val(JSON.stringify(notes));
+    $(this).find('.counted-stock, .item-note').prop('disabled', true);
   });
 
   $('.stock-row').each(function() {

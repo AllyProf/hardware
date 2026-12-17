@@ -327,6 +327,9 @@ class DayClosingController extends Controller
 
         $serviceMenuContext = $this->serviceHandoverContext;
         $handoverIndexRoute = $this->handoverIndexRoute();
+        $draftExpenses = $canSubmitHandover
+            ? $this->getHandoverExpenseDraft($shift, $date)
+            : [];
 
         return view('day-closing.index', compact(
             'date',
@@ -358,6 +361,7 @@ class DayClosingController extends Controller
             'canPostOwnerDirectSales',
             'serviceMenuContext',
             'handoverIndexRoute',
+            'draftExpenses',
         ));
     }
 
@@ -431,6 +435,10 @@ class DayClosingController extends Controller
 
         $summary = $this->buildDaySummary($businessId, $date, $shift, shiftOnly: (bool) $shift);
         $expenses = collect($request->expenses ?? [])->filter(fn ($e) => ! empty($e['description']) && ($e['amount'] ?? 0) > 0);
+        if ($expenses->isEmpty()) {
+            $expenses = collect($this->getHandoverExpenseDraft($shift, $date))
+                ->filter(fn ($e) => ! empty($e['description']) && ($e['amount'] ?? 0) > 0);
+        }
         $totalExpenses = $expenses->sum('amount');
         $shiftPaymentWindow = $this->resolveShiftPaymentWindow($shift);
         $debtCollections = $shift
@@ -526,6 +534,7 @@ class DayClosingController extends Controller
 
             DB::commit();
 
+            $this->forgetHandoverExpenseDraft($shift, $date);
             $request->session()->forget('handover_shift_id');
 
             $closing->load(['business', 'user']);
@@ -573,9 +582,64 @@ class DayClosingController extends Controller
         }
     }
 
+    public function syncDraftExpenses(Request $request)
+    {
+        $this->authorizeAny(['submit_day_closing', 'verify_day_closing', 'view_reports', 'process_sales']);
+
+        $this->activateServiceHandoverContext($request);
+
+        if ($this->isBossReviewMode()) {
+            return response()->json(['ok' => false, 'message' => 'Owners do not record shift expenses here.'], 403);
+        }
+
+        $validated = $request->validate([
+            'closing_date' => 'required|date',
+            'shift_id' => 'nullable|integer',
+            'expenses' => 'nullable|array',
+            'expenses.*.description' => 'required|string|max:255',
+            'expenses.*.amount' => 'required|numeric|min:0.01',
+            'expenses.*.payment_method' => 'nullable|string|max:50',
+        ]);
+
+        $shift = null;
+        if (! empty($validated['shift_id'])) {
+            $shift = Shift::where('id', $validated['shift_id'])
+                ->where('business_id', $this->currentBusinessId())
+                ->where('user_id', Auth::id())
+                ->first();
+        }
+
+        $expenses = collect($validated['expenses'] ?? [])
+            ->map(fn ($expense) => [
+                'description' => $expense['description'],
+                'amount' => (float) $expense['amount'],
+                'payment_method' => $expense['payment_method'] ?? 'cash',
+            ])
+            ->values()
+            ->all();
+
+        $this->putHandoverExpenseDraft($shift, $validated['closing_date'], $expenses);
+
+        return response()->json(['ok' => true, 'expenses' => $expenses]);
+    }
+
+    public function showVerify(DayClosing $dayClosing)
+    {
+        if ($dayClosing->business_id != Auth::user()->business_id) {
+            abort(403);
+        }
+
+        if (! $this->userCanVerifyHandovers()) {
+            return redirect()->route('day-closing.show', $dayClosing)
+                ->with('info', 'Handover submitted. The business owner will verify it.');
+        }
+
+        return redirect()->to($this->bossReconciliationUrl($dayClosing));
+    }
+
     public function verify(Request $request, DayClosing $dayClosing)
     {
-        if (Auth::user()->role !== 'owner') {
+        if (! $this->userCanVerifyHandovers()) {
             abort(403, 'Only the business owner can verify staff handovers.');
         }
 
@@ -1184,7 +1248,7 @@ class DayClosingController extends Controller
 
         $financeData = [];
         $canViewBossFinancials = $this->canViewBossFinancials($dayClosing);
-        $canVerifyHandover = $this->isBusinessOwner();
+        $canVerifyHandover = $this->userCanVerifyHandovers();
 
         if ($canViewBossFinancials) {
             $financeData = $dayClosing->shift_id
@@ -1282,6 +1346,16 @@ class DayClosingController extends Controller
     protected function isBusinessOwner(): bool
     {
         return in_array(Auth::user()->role, ['owner', 'super_admin'], true);
+    }
+
+    protected function userCanVerifyHandovers(): bool
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return false;
+        }
+
+        return $this->isBusinessOwner() || $user->can('verify_day_closing');
     }
 
     protected function isOwnerDirectClosing(DayClosing $closing): bool
@@ -2463,5 +2537,27 @@ class DayClosingController extends Controller
                 ? 'bank'
                 : 'mobile_money'
         );
+    }
+
+    protected function handoverExpenseDraftKey(?Shift $shift, string $date): string
+    {
+        return 'handover_expense_draft.'.Auth::id().'.'.($shift?->id ?? 'none').'.'.$date;
+    }
+
+    protected function getHandoverExpenseDraft(?Shift $shift, string $date): array
+    {
+        $draft = session($this->handoverExpenseDraftKey($shift, $date), []);
+
+        return is_array($draft) ? array_values($draft) : [];
+    }
+
+    protected function putHandoverExpenseDraft(?Shift $shift, string $date, array $expenses): void
+    {
+        session([$this->handoverExpenseDraftKey($shift, $date) => array_values($expenses)]);
+    }
+
+    protected function forgetHandoverExpenseDraft(?Shift $shift, string $date): void
+    {
+        session()->forget($this->handoverExpenseDraftKey($shift, $date));
     }
 }

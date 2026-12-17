@@ -390,7 +390,6 @@ class ItemStockApiService
             'sell_per_piece' => (float) ($item['sell_per_piece'] ?? 0),
             'packaging_prices' => $item['packaging_prices'] ?? [],
             'has_multi_packaging' => (bool) ($item['has_multi_packaging'] ?? false),
-            'cost_price' => (float) ($item['cost_price'] ?? 0),
             'has_price' => (bool) ($item['has_price'] ?? false),
             'is_low_stock' => (bool) ($item['is_low_stock'] ?? false),
             'status' => ($item['is_low_stock'] ?? false) ? 'low_stock' : 'in_stock',
@@ -400,6 +399,7 @@ class ItemStockApiService
         ];
 
         if ($canViewValue) {
+            $payload['cost_price'] = (float) ($item['cost_price'] ?? 0);
             $payload['expected_revenue'] = (float) ($item['expected_revenue'] ?? 0);
             $payload['expected_profit'] = (float) ($item['expected_profit'] ?? 0);
             $payload['holding_value'] = (float) ($item['holding_value'] ?? 0);

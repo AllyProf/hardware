@@ -200,11 +200,16 @@ class ShiftController extends ApiController
 
     $request->validate([
       'opening_notes' => 'nullable|string|max:2000',
-      'counts' => 'required|array|min:1',
+      'counts_json' => 'nullable|string',
+      'notes_json' => 'nullable|string',
+      'counts' => 'nullable|array',
       'counts.*' => 'nullable|numeric|min:0',
       'notes' => 'nullable|array',
       'notes.*' => 'nullable|string|max:500',
     ]);
+
+    $counts = $this->postedShiftStockMap($request, 'counts_json', 'counts');
+    $notes = $this->postedShiftStockMap($request, 'notes_json', 'notes');
 
     $itemsQuery = Item::query()
       ->where('business_id', $businessId)
@@ -212,7 +217,7 @@ class ShiftController extends ApiController
     $this->scopeItemsForStaffShift($itemsQuery, $user);
     $items = $itemsQuery->get()->keyBy('id');
 
-    foreach (array_keys($request->counts ?? []) as $submittedItemId) {
+    foreach (array_keys($counts) as $submittedItemId) {
       if (! $items->has((int) $submittedItemId)) {
         return $this->forbidden('One or more items are outside your assigned scope.');
       }
@@ -223,18 +228,16 @@ class ShiftController extends ApiController
     }
 
     foreach ($items as $item) {
-      $counted = $request->counts[$item->id] ?? null;
-      if ($counted === null || $counted === '') {
-        return $this->error("Physical count is required for {$item->name}.", 422, [
-          'code' => 'COUNT_REQUIRED',
+      $system = (float) $item->current_stock;
+      $countedStock = $this->resolvedShiftCountedStock($counts, $system, $item->id);
+      if ($countedStock < 0) {
+        return $this->error("Physical count is invalid for {$item->name}.", 422, [
+          'code' => 'COUNT_INVALID',
           'item_id' => $item->id,
         ]);
       }
-
-      $system = (float) $item->current_stock;
-      $countedStock = (float) $counted;
       if ($countedStock < $system - 0.0001) {
-        $note = trim((string) ($request->notes[$item->id] ?? ''));
+        $note = trim((string) ($this->postedShiftValue($notes, $item->id) ?? ''));
         if ($note === '') {
           return $this->error("Reason is required for {$item->name} — physical count is lower than system stock.", 422, [
             'code' => 'REASON_REQUIRED',
@@ -258,12 +261,14 @@ class ShiftController extends ApiController
       $now = now();
 
       foreach ($items as $item) {
-        $countedStock = (float) $request->counts[$item->id];
         $system = (float) $item->current_stock;
+        $countedStock = $this->resolvedShiftCountedStock($counts, $system, $item->id);
         $variance = $countedStock - $system;
         if (abs($variance) > 0.0001) {
           $varianceCount++;
         }
+
+        $note = trim((string) ($this->postedShiftValue($notes, $item->id) ?? ''));
 
         ShiftStockCheck::create([
           'shift_id' => $shift->id,
@@ -272,7 +277,7 @@ class ShiftController extends ApiController
           'system_stock' => $system,
           'counted_stock' => $countedStock,
           'variance' => $variance,
-          'notes' => $request->notes[$item->id] ?? null,
+          'notes' => $note !== '' ? $note : null,
           'recorded_by' => $user->id,
           'recorded_at' => $now,
         ]);

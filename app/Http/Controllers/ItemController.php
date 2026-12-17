@@ -561,8 +561,9 @@ class ItemController extends Controller
         if ($item->business_id != Auth::user()->business_id) abort(403);
 
         $item->load(['category', 'receivingPackaging', 'packagings.packagingType']);
-        
-        return view('items.show', compact('item'));
+        $canViewValue = (bool) Auth::user()->seesBusinessWideData();
+
+        return view('items.show', compact('item', 'canViewValue'));
     }
 
     public function edit(Item $item)

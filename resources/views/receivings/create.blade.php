@@ -454,6 +454,10 @@
       return isNaN(n) ? 0 : n;
     }
 
+    function roundMoney(val) {
+      return Math.round((cleanNum(val) + Number.EPSILON) * 100) / 100;
+    }
+
     function resolvePackagingRetailPrice(item, pkg) {
       if (item.selling_prices && Object.prototype.hasOwnProperty.call(item.selling_prices, pkg.id)) {
         return cleanNum(item.selling_prices[pkg.id]);
@@ -822,6 +826,9 @@
         }
         const qtyHint = receiveAsPiece ? 'pieces' : item.unit;
         const modeLabel = item.buying_price_mode === 'unit' ? 'Per piece' : `Per ${item.unit}`;
+        const lastBuy = item.buying_price_mode === 'unit' && conv > 1
+          ? roundMoney(cleanNum(item.last_known_buy) / conv)
+          : cleanNum(item.last_known_buy);
         const priceSummary = retailPriceSummary(item);
         const sellCell = `<button type="button" class="btn btn-sm btn-block open-retail-modal py-1" data-index="${index}" title="Set sell price">
                <i class="fa fa-tag"></i> ${priceSummary}
@@ -846,7 +853,7 @@
                      data-index="${index}" value="${item.buying_price_per_unit || ''}" min="0" step="0.01" placeholder="0">
               <div class="item-meta-line">
                 <span class="toggle-price-mode" data-index="${index}">${modeLabel}</span>
-                · Last ${Math.round(item.last_known_buy || 0).toLocaleString()}
+                · Last ${Math.round(lastBuy || 0).toLocaleString()}
               </div>
           </td>
             <td class="col-money">${sellCell}</td>
@@ -1090,13 +1097,26 @@
     $(document).on('click', '.toggle-receive-mode', function () {
       const idx = $(this).data('index');
       const item = receiptItems[idx];
-      const conv = item.units_per_receiving_pack || 1;
+      const conv = Math.max(1, cleanNum(item.units_per_receiving_pack) || 1);
       if (conv <= 1) return;
 
-      item.receive_qty_mode = item.receive_qty_mode === 'piece' ? 'pkg' : 'piece';
-      if (item.receive_qty_mode === 'piece') {
+      const current = cleanNum(item.buying_price_per_unit);
+      const wasPiece = item.receive_qty_mode === 'piece';
+
+      if (wasPiece) {
+        item.receive_qty_mode = 'pkg';
+        if (item.buying_price_mode === 'unit' && current > 0) {
+          item.buying_price_per_unit = roundMoney(current * conv);
+        }
+        item.buying_price_mode = 'pkg';
+      } else {
+        item.receive_qty_mode = 'piece';
+        if (item.buying_price_mode !== 'unit' && current > 0) {
+          item.buying_price_per_unit = roundMoney(current / conv);
+        }
         item.buying_price_mode = 'unit';
       }
+
       renderTable();
     });
 

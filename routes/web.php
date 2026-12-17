@@ -144,7 +144,9 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::get('/day-closing/{dayClosing}', [App\Http\Controllers\DayClosingController::class, 'show'])->name('day-closing.show');
     Route::get('/day-closing', [App\Http\Controllers\DayClosingController::class, 'index'])->name('day-closing.index');
     Route::post('/day-closing', [App\Http\Controllers\DayClosingController::class, 'store'])->name('day-closing.store');
+    Route::post('/day-closing/draft-expenses', [App\Http\Controllers\DayClosingController::class, 'syncDraftExpenses'])->name('day-closing.draft-expenses');
     Route::post('/day-closing/post-owner-sales', [App\Http\Controllers\DayClosingController::class, 'postOwnerDirectSales'])->name('day-closing.post-owner-sales');
+    Route::get('/day-closing/{dayClosing}/verify', [App\Http\Controllers\DayClosingController::class, 'showVerify'])->name('day-closing.verify.show');
     Route::post('/day-closing/{dayClosing}/verify', [App\Http\Controllers\DayClosingController::class, 'verify'])->name('day-closing.verify');
 
     // Business Settings (Owner)

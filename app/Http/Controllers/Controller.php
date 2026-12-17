@@ -307,17 +307,66 @@ abstract class Controller
         }
 
         if ($user->branch_id) {
-            $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->where('branch_id', (int) $user->branch_id));
+            $branchId = (int) $user->branch_id;
+            $query->whereHas('category', function ($categoryQuery) use ($branchId) {
+                $categoryQuery->where(function ($inner) use ($branchId) {
+                    $inner->where('branch_id', $branchId)
+                        ->orWhereNull('branch_id');
+                });
+            });
         }
 
-        if ($user->branch_id) {
-            $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->where('branch_id', (int) $user->branch_id));
+        if ($user->seesBusinessWideData()) {
+            return;
         }
 
         $businessTypeKeys = $user->assignedBusinessTypeKeys();
         if ($businessTypeKeys !== []) {
-            $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->whereIn('source_business_type_key', $businessTypeKeys));
+            $query->whereHas('category', function ($categoryQuery) use ($businessTypeKeys) {
+                $categoryQuery->where(function ($inner) use ($businessTypeKeys) {
+                    $inner->whereIn('source_business_type_key', $businessTypeKeys)
+                        ->orWhereNull('source_business_type_key')
+                        ->orWhere('source_business_type_key', 'other')
+                        ->orWhere('source_business_type_key', '');
+                });
+            });
         }
+    }
+
+    protected function postedShiftStockMap(Request $request, string $jsonKey, string $arrayKey): array
+    {
+        $fromJson = json_decode((string) $request->input($jsonKey, ''), true);
+        if (is_array($fromJson) && $fromJson !== []) {
+            return $fromJson;
+        }
+
+        $fromArray = $request->input($arrayKey);
+
+        return is_array($fromArray) ? $fromArray : [];
+    }
+
+    protected function postedShiftValue(array $map, int|string $itemId): mixed
+    {
+        if (array_key_exists($itemId, $map)) {
+            return $map[$itemId];
+        }
+
+        $stringId = (string) $itemId;
+        if (array_key_exists($stringId, $map)) {
+            return $map[$stringId];
+        }
+
+        return null;
+    }
+
+    protected function resolvedShiftCountedStock(array $counts, float $systemStock, int|string $itemId): float
+    {
+        $raw = $this->postedShiftValue($counts, $itemId);
+        if ($raw === null || $raw === '') {
+            return $systemStock;
+        }
+
+        return (float) $raw;
     }
 
     protected function staffShiftScopeLabels(?\App\Models\User $user = null): array

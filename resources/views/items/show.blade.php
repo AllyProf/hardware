@@ -109,7 +109,9 @@
                     <th>Selling Unit</th>
                     <th>Contains (pieces)</th>
                     <th>Barcode</th>
+                    @if($canViewValue ?? false)
                     <th>Last Buying Price</th>
+                    @endif
                     <th>Current Selling Price</th>
                 </tr>
             </thead>
@@ -119,7 +121,9 @@
                     <td><strong>{{ $pkg->packagingType->name }}</strong></td>
                     <td>{{ $pkg->quantity_per_unit }}</td>
                     <td><code>{{ $pkg->barcode ?: '—' }}</code></td>
+                    @if($canViewValue ?? false)
                     <td>TZS {{ number_format($pkg->cost_price, 2) }}</td>
+                    @endif
                     <td>TZS {{ number_format($pkg->selling_price, 2) }}</td>
                 </tr>
                 @endforeach
@@ -127,7 +131,7 @@
             <tfoot class="bg-light">
                 <tr>
                     <th colspan="3" class="text-right">Total pieces in stock:</th>
-                    <th colspan="2">{{ fmod($item->current_stock, 1.0) === 0.0 ? (int) $item->current_stock : number_format($item->current_stock, 2) }}</th>
+                    <th colspan="{{ ($canViewValue ?? false) ? 2 : 1 }}">{{ fmod($item->current_stock, 1.0) === 0.0 ? (int) $item->current_stock : number_format($item->current_stock, 2) }}</th>
                 </tr>
             </tfoot>
         </table>

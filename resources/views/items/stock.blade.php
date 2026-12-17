@@ -456,13 +456,15 @@
                 </div>
 
                 <div class="row no-gutters mb-3 text-center bg-white rounded border py-2 shadow-xs">
+                  @if($canViewValue)
                   <div class="col-6 border-right">
                     <div class="smallest text-muted">{{ __('stock.card.buying_price') }}</div>
                     <div class="font-weight-bold {{ $item['cost_price'] > 0 ? 'text-dark' : 'text-muted' }}">
                       {{ $item['cost_price'] > 0 ? money($item['cost_price']) : __('stock.card.not_set') }}
                     </div>
                   </div>
-                  <div class="col-6">
+                  @endif
+                  <div class="{{ $canViewValue ? 'col-6' : 'col-12' }}">
                     @if($item['has_multi_packaging'])
                       <div class="smallest text-muted mb-1">{{ __('stock.card.selling_prices') }}</div>
                       @foreach($item['packaging_prices'] as $pkgPrice)
@@ -525,7 +527,9 @@
                   <th>{{ __('tables.columns.brand_category') }}</th>
                   <th>{{ __('tables.columns.unit') }}</th>
                   <th>{{ __('tables.columns.current_stock') }}</th>
+                  @if($canViewValue)
                   <th>{{ __('tables.columns.buying_price') }}</th>
+                  @endif
                   <th>{{ __('tables.columns.selling_price') }}</th>
                   @if($canViewValue)
                   <th>{{ __('stock.export.col_expected_revenue') }}</th>
@@ -557,9 +561,11 @@
                   <td>
                     <strong class="text-{{ $item['status_color'] }}">{{ $item['stock_display'] }}</strong>
                   </td>
+                  @if($canViewValue)
                   <td>
                     {{ $item['cost_price'] > 0 ? money($item['cost_price']) : __('stock.card.not_set') }}
                   </td>
+                  @endif
                   <td>
                     @if($item['has_multi_packaging'])
                       @foreach($item['packaging_prices'] as $pkgPrice)

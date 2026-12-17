@@ -375,7 +375,8 @@ class DayClosingController extends ApiController
 
     public function verify(Request $request, DayClosing $dayClosing): JsonResponse
     {
-        if ($request->user()->role !== 'owner') {
+        $user = $request->user();
+        if (! in_array($user->role, ['owner', 'super_admin'], true) && ! $user->can('verify_day_closing')) {
             return $this->forbidden('Only the business owner can verify staff handovers.');
         }
 

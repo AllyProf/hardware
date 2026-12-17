@@ -960,26 +960,8 @@ document.addEventListener('DOMContentLoaded', function () {
               <h5 class="mb-1"><i class="fa fa-info-circle"></i> No active shift</h5>
               <p class="mb-0">Open a shift from <a href="{{ ($serviceMenuContext ?? false) ? route('sales.create') : route('shifts.index') }}" class="alert-link font-weight-bold">{{ ($serviceMenuContext ?? false) ? 'Point of Sale' : 'Sales Shifts' }}</a> before you can submit handover.</p>
             </div>
-          @else
-          <div class="alert alert-warning">
-            <h5><i class="fa fa-warning"></i> {{ ($shift ?? null) ? 'Ready to Submit Shift Handover?' : 'Ready to Close Your Day?' }}</h5>
-            <p>
-              @if($shift ?? null)
-                Confirm collections from <strong>Shift #{{ $shift->id }}</strong> for <strong>{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}</strong>.
-                @if($shift->isOpen())
-                  Submitting handover will <strong>close your shift</strong>.
-                @endif
-              @else
-                Confirm collections by platform (M-Pesa, CRDB, cash, etc.) for <strong>{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}</strong>.
-              @endif
-            </p>
-          </div>
           @endif
 
-          <h6 class="text-muted text-uppercase mb-1">Collection Breakdown by Platform</h6>
-          <p class="small text-muted mb-3">
-            <i class="fa fa-lock"></i> Includes this shift's sales plus any credit payments you collected today. Amounts cannot be edited — use <strong>Record Expense</strong> to deduct shift expenses.
-          </p>
           <div class="row">
             @forelse($platformBreakdown as $key => $platform)
               @if($platform['amount'] != 0)
@@ -1006,17 +988,22 @@ document.addEventListener('DOMContentLoaded', function () {
             @endforelse
           </div>
 
-          <div class="d-flex justify-content-end mt-3 mb-2">
-            @if($canSubmitHandover ?? true)
-            <button type="button" class="btn btn-sm btn-outline-primary" id="recordExpenseBtn">
-              <i class="fa fa-plus-circle"></i> Record Expense
-            </button>
-            @endif
-          </div>
-
-          <div id="expenseHiddenFields"></div>
-          <div id="recordedExpensesWrap" class="mb-3" style="display: none;">
-            <ul id="expenseListItems" class="list-group list-group-flush border rounded"></ul>
+          <div class="border rounded mb-3" id="recordedExpensesWrap">
+            <div class="d-flex flex-wrap align-items-center justify-content-between px-3 py-2 bg-light border-bottom">
+              <div>
+                <strong>Expenses</strong>
+                <div class="small text-muted mb-0">Deducted from this shift before handover</div>
+              </div>
+              @if($canSubmitHandover ?? true)
+              <button type="button" class="btn btn-sm btn-outline-primary mt-2 mt-sm-0" id="recordExpenseBtn">
+                <i class="fa fa-plus-circle"></i> Record Expense
+              </button>
+              @endif
+            </div>
+            <div id="expenseHiddenFields"></div>
+            <ul id="expenseListItems" class="list-group list-group-flush mb-0">
+              <li class="list-group-item text-muted" id="expenseEmptyState">No expenses recorded yet.</li>
+            </ul>
           </div>
 
           <div class="final-handover-banner mb-3 rounded overflow-hidden shadow-sm">
@@ -1078,7 +1065,8 @@ jQuery(function($) {
   const allDaySales = @json($allDaySales);
   const shiftIsOpen = @json(($shift ?? null) && $shift->isOpen());
   const platformOptions = @json(collect($platformBreakdown)->map(fn($p, $k) => ['key' => $k, 'label' => $p['label']])->values());
-  let expenses = [];
+  const draftExpensesUrl = @json(route('day-closing.draft-expenses'));
+  let expenses = @json($draftExpenses ?? []);
   const originalPlatforms = {};
 
   $('.handover-hidden').each(function() {
@@ -1128,12 +1116,11 @@ jQuery(function($) {
     });
   }
 
-  function renderExpenseList() {
-    const wrap = $('#recordedExpensesWrap');
+  function renderExpenseList(persist) {
     const list = $('#expenseListItems').empty();
 
     if (!expenses.length) {
-      wrap.hide();
+      list.append('<li class="list-group-item text-muted" id="expenseEmptyState">No expenses recorded yet.</li>');
     } else {
       expenses.forEach((exp, i) => {
         const label = platformOptions.find(p => p.key === exp.payment_method)?.label || exp.payment_method;
@@ -1149,11 +1136,27 @@ jQuery(function($) {
             </div>
           </li>`);
       });
-      wrap.show();
     }
 
     syncExpenseHiddenFields();
     refreshPlatformAmounts();
+    if (persist !== false) {
+      persistExpenseDraft();
+    }
+  }
+
+  function persistExpenseDraft() {
+    const token = $('#handoverForm input[name="_token"]').val();
+    $.ajax({
+      url: draftExpensesUrl,
+      method: 'POST',
+      data: {
+        _token: token,
+        closing_date: $('#handoverForm input[name="closing_date"]').val(),
+        shift_id: $('#handoverForm input[name="shift_id"]').val() || '',
+        expenses: expenses
+      }
+    });
   }
 
   function buildPlatformSelectOptions() {
@@ -1280,7 +1283,11 @@ jQuery(function($) {
     }).then(r => { if (r.isConfirmed) $('#handoverForm').submit(); });
   });
 
-  updateHandoverTotal();
+  if (expenses.length) {
+    renderExpenseList(false);
+  } else {
+    updateHandoverTotal();
+  }
 });
 </script>
 @else

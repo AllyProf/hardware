@@ -454,7 +454,7 @@ class DayClosingHandoverService extends DayClosingController
 
     public function verifyHandover(User $owner, DayClosing $dayClosing, array $data): DayClosing
     {
-        if ($owner->role !== 'owner') {
+        if (! in_array($owner->role, ['owner', 'super_admin'], true) && ! $owner->can('verify_day_closing')) {
             throw ValidationException::withMessages(['verify' => 'Only the business owner can verify staff handovers.']);
         }
 
