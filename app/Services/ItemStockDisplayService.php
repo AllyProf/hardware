@@ -151,7 +151,9 @@ class ItemStockDisplayService
             }
 
             $pieceCount = (int) round($remaining);
-            $parts[] = $pieceCount.' '.$name;
+            if ($pieceCount > 0 || $parts === []) {
+                $parts[] = $pieceCount.' '.$name;
+            }
             $remaining = 0;
         }
 
