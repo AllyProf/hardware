@@ -23,7 +23,7 @@
       <h3 class="tile-title"><i class="fa fa-list mr-2"></i> Trial / Expiring Businesses</h3>
       <div class="tile-body">
         <table class="table table-hover table-bordered">
-          <thead style="background-color: #940000; color: white;">
+          <thead style="background-color: #1565C0; color: white;">
             <tr>
               <th>{{ __('tables.columns.business') }}</th>
               <th>Current Plan</th>

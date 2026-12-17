@@ -352,7 +352,7 @@ jQuery(function($) {
           '<div class="p-3 mb-2" style="background:#f8f9fa;border-radius:6px;font-family:monospace;font-size:1.15rem;letter-spacing:1px;">{{ session('generated_password') }}</div>' +
           '<small class="text-muted">Copy and share securely. It will not be shown again.</small>',
     icon: 'success',
-    confirmButtonColor: '#940000',
+    confirmButtonColor: '#1565C0',
     confirmButtonText: 'Done'
   });
 });

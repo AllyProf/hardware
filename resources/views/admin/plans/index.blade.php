@@ -44,7 +44,7 @@
         @else
         <div class="table-responsive">
           <table class="table table-hover table-bordered table-sm mb-0">
-            <thead style="background-color: #940000; color: #fff;">
+            <thead style="background-color: #1565C0; color: #fff;">
               <tr>
                 <th>Plan Name</th>
                 <th>Billing</th>

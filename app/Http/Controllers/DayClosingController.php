@@ -730,7 +730,8 @@ class DayClosingController extends Controller
 
     public function postOwnerDirectSales(Request $request)
     {
-        if (! $this->isBossReviewMode() || Auth::user()->role !== 'owner') {
+        // Match the day-closing UI gate: boss-review users (owner / super_admin / equivalent) posting their own POS sales.
+        if (! $this->isBossReviewMode()) {
             abort(403, 'Only the business owner can post direct POS sales to the Master Sheet.');
         }
 
@@ -1280,14 +1281,15 @@ class DayClosingController extends Controller
 
     protected function isBusinessOwner(): bool
     {
-        return Auth::user()->role === 'owner';
+        return in_array(Auth::user()->role, ['owner', 'super_admin'], true);
     }
 
     protected function isOwnerDirectClosing(DayClosing $closing): bool
     {
         $closing->loadMissing('user');
 
-        return $closing->shift_id === null && ($closing->user->role ?? '') === 'owner';
+        return $closing->shift_id === null
+            && in_array($closing->user->role ?? '', ['owner', 'super_admin'], true);
     }
 
     protected function markOwnerStaffRowPosted(array $staffRows, DayClosing $ownerDirectClosing): array
@@ -1369,7 +1371,7 @@ class DayClosingController extends Controller
                 $row['status'] = 'posted';
             } elseif (in_array($closingStatus, ['submitted', 'disputed'], true)) {
                 $row['status'] = 'awaiting_verify';
-            } elseif ($role === 'owner' && $canPostOwnerDirectSales && $uid === (int) Auth::id()) {
+            } elseif (in_array($role, ['owner', 'super_admin'], true) && $canPostOwnerDirectSales && $uid === (int) Auth::id()) {
                 $row['status'] = 'needs_close';
             } elseif (in_array($uid, $awaitingUserIds, true)) {
                 $row['status'] = 'needs_handover';

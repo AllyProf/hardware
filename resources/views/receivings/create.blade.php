@@ -150,13 +150,13 @@
 @section('content')
 @php
   $multiBusiness = count($businessTypes ?? []) > 1;
-  $multiBranch = ($branches ?? collect())->count() > 1;
-  $receiptCol = $multiBusiness ? 3 : ($multiBranch ? 3 : 4);
+  $showReceiveLocation = business_has_main_store() && ($branches ?? collect())->count() > 1;
+  $receiptCol = $multiBusiness ? 3 : ($showReceiveLocation ? 3 : 4);
 @endphp
 <div class="app-title">
   <div>
-    <h1><i class="fa fa-download text-success"></i> Stock Reception</h1>
-    <p>Transfer product from Supplier to Warehouse stock</p>
+    <h1><i class="fa fa-download text-success"></i> Receive Stock</h1>
+    <p>{{ business_has_main_store() ? 'Add stock from a supplier into Store Stock' : 'Add stock from a supplier into shop stock' }}</p>
   </div>
   <ul class="app-breadcrumb breadcrumb">
     @include('layouts.partials._breadcrumb_manual')
@@ -167,25 +167,11 @@
   </ul>
 </div>
 
-@if($multiBusiness)
-<div class="alert alert-light border mb-3 py-2">
-  <i class="fa fa-info-circle text-primary"></i>
-  <strong>Multi-department shop:</strong> choose branch, then business type, then pick a category to load items.
-</div>
-@endif
-
-@if($multiBranch)
-<div class="alert alert-light border mb-3 py-2">
-  <i class="fa fa-map-marker text-primary"></i>
-  Select the <strong>branch</strong> receiving this stock. It controls where the stock-in appears in branch reports.
-</div>
-@endif
-
 <div class="row">
   <div class="col-md-12">
     <form method="POST" action="{{ route('receivings.store') }}" id="stockReceiptForm">
         @csrf
-        @if(!$multiBranch && $defaultBranchId)
+        @if(! $showReceiveLocation && $defaultBranchId)
           <input type="hidden" name="branch_id" id="branch_id" value="{{ $defaultBranchId }}">
         @endif
       <div class="row">
@@ -197,10 +183,10 @@
             </div>
 
             <div class="row">
-              @if($multiBranch)
+              @if($showReceiveLocation)
               <div class="col-md-{{ $receiptCol }}">
                 <div class="form-group">
-                  <label class="font-weight-bold small text-uppercase">Receiving Branch *</label>
+                  <label class="font-weight-bold small text-uppercase">Receive into *</label>
                   <select class="form-control" name="branch_id" id="branch_id" required>
                     @foreach($branches as $branch)
                       <option value="{{ $branch->id }}" {{ (string) old('branch_id', $defaultBranchId) === (string) $branch->id ? 'selected' : '' }}>
@@ -208,13 +194,12 @@
                       </option>
                     @endforeach
                   </select>
-                  <small class="text-muted">Stock-in will appear under this branch in history.</small>
                 </div>
               </div>
               @endif
               <div class="col-md-{{ $receiptCol }}">
             <div class="form-group">
-                  <label class="font-weight-bold small text-uppercase">Supplier / Distributor *</label>
+                  <label class="font-weight-bold small text-uppercase">Supplier *</label>
                   <select class="form-control" name="supplier_id" id="supplier_id" required>
                 <option value="">-- Select Supplier --</option>
                 @foreach($suppliers as $supplier)
@@ -225,7 +210,7 @@
           </div>
               <div class="col-md-{{ $receiptCol }}">
                 <div class="form-group">
-                  <label class="font-weight-bold small text-uppercase">Receiving Date *</label>
+                  <label class="font-weight-bold small text-uppercase">Date *</label>
                   <input type="date" class="form-control" name="received_date" id="received_date" value="{{ date('Y-m-d') }}" required>
                 </div>
               </div>
@@ -239,7 +224,6 @@
                       <option value="{{ $type['key'] }}">{{ $type['label'] }}</option>
                     @endforeach
                   </select>
-                  <small class="text-muted d-block">Business types for the selected branch.</small>
             </div>
           </div>
               @else
@@ -429,7 +413,7 @@
   const itemsByCategory = @json($itemsByCategory);
   const importedTypesByBranch = @json($importedTypesByBranch ?? []);
   const categoryBranchMap = @json($categoryBranchMap ?? []);
-  const fixedBranchId = @json($multiBranch ? null : ($defaultBranchId ?? null));
+  const fixedBranchId = @json($showReceiveLocation ? null : ($defaultBranchId ?? null));
   let hasMultipleBusinessTypes = @json($multiBusiness);
 
   $(document).ready(function () {

@@ -449,7 +449,7 @@ class PlatformMailService
 
     private function platformName(): string
     {
-        return (string) $this->settings->get('platform_name', 'Mauzo Link');
+        return (string) $this->settings->get('platform_name', config('app.name', 'Hardware'));
     }
 
     private function reminderChannelIncludesEmail(): bool

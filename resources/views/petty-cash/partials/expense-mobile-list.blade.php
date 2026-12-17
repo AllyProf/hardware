@@ -41,5 +41,5 @@
     </div>
   </div>
 @empty
-  <p class="text-center text-muted py-4 mb-0">No petty cash issued yet{{ ($activeBusinessType ?? false) ? ' for this business' : '' }}.</p>
+  <p class="text-center text-muted py-4 mb-0">No expenses recorded yet{{ ($activeBusinessType ?? false) ? ' for this business' : '' }}.</p>
 @endforelse

@@ -1,38 +1,27 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\BusinessRegistrationController;
-use App\Http\Controllers\LandingController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Hardware Owner App
+|--------------------------------------------------------------------------
+| Single-shop operational app. No public website / SaaS platform admin
+| (businesses, payments, support tickets, plans, etc.).
+*/
 
 Route::match(['get', 'post'], '/locale/{locale}', [App\Http\Controllers\LocaleController::class, 'switch'])->name('locale.switch');
 
-Route::get('/sitemap.xml', [App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
-Route::get('/robots.txt', [App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
-
-Route::get('/', [LandingController::class, 'index'])->name('landing.index');
-Route::get('/privacy-policy', [LandingController::class, 'privacy'])->name('landing.privacy');
-Route::post('/request-demo', [App\Http\Controllers\LandingLeadController::class, 'store'])->name('landing.lead.store');
-
-Route::get('/site/{slug}', [App\Http\Controllers\PublicBusinessSiteController::class, 'home'])->name('public.site.home');
-Route::get('/site/{slug}/{page}', [App\Http\Controllers\PublicBusinessSiteController::class, 'page'])
-    ->where('page', 'about|contact|order|products')
-    ->name('public.site.page');
-Route::post('/site/{slug}/contact', [App\Http\Controllers\PublicBusinessSiteController::class, 'submitContact'])->name('public.site.contact.submit');
-Route::get('/site-media/{path}', [App\Http\Controllers\BusinessWebsiteMediaController::class, 'show'])
-    ->where('path', '.*')
-    ->name('public.site.media');
+Route::get('/', function () {
+    return Auth::check() ? redirect('/home') : redirect()->route('login');
+})->name('home.redirect');
 
 // Authentication Routes
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-
-// Business Registration
-Route::get('/register-business', [BusinessRegistrationController::class, 'showRegistrationForm'])->name('register.business');
-Route::post('/register-business/send-code', [BusinessRegistrationController::class, 'sendVerificationCode'])->name('register.business.send-code');
-Route::post('/register-business', [BusinessRegistrationController::class, 'register'])->name('register.business.store');
-Route::get('/register', fn () => redirect()->route('register.business'))->name('landing.register');
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->middleware(['auth', 'check.user.active']);
 Route::get('/home/stats', [App\Http\Controllers\HomeController::class, 'stats'])->middleware(['auth', 'check.user.active'])->name('home.stats');
@@ -42,138 +31,16 @@ Route::middleware(['auth', 'check.user.active'])->group(function () {
     Route::get('/global-search', App\Http\Controllers\GlobalSearchController::class)->name('global-search');
     Route::post('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/password', [App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.update-password');
-
-    Route::post('/support/quick', [App\Http\Controllers\SupportTicketController::class, 'quickStore'])->name('tickets.quick-store');
     Route::get('/activity-log', [App\Http\Controllers\BusinessAuditLogController::class, 'index'])->name('business.activity-log');
+    Route::post('/setup/shop', [App\Http\Controllers\ShopSetupController::class, 'store'])->name('setup.shop');
 });
 
-// Admin / Software Owner Routes
-Route::middleware(['auth', 'check.user.active', 'check.platform.admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [App\Http\Controllers\Admin\AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [App\Http\Controllers\Admin\AdminDashboardController::class, 'index']);
-
-    Route::get('/businesses', [App\Http\Controllers\Admin\BusinessController::class, 'index'])->name('businesses.index');
-    Route::get('/businesses/create', [App\Http\Controllers\Admin\BusinessController::class, 'create'])->name('businesses.create');
-    Route::post('/businesses', [App\Http\Controllers\Admin\BusinessController::class, 'store'])->name('businesses.store');
-    Route::get('/businesses/{business}/edit', [App\Http\Controllers\Admin\BusinessController::class, 'edit'])->name('businesses.edit');
-    Route::put('/businesses/{business}', [App\Http\Controllers\Admin\BusinessController::class, 'update'])->name('businesses.update');
-    Route::post('/businesses/{business}/toggle-status', [App\Http\Controllers\Admin\BusinessController::class, 'toggleStatus'])->name('businesses.toggle-status');
-    Route::post('/businesses/{business}/approve', [App\Http\Controllers\Admin\BusinessController::class, 'approveRegistration'])->name('businesses.approve');
-    Route::post('/businesses/{business}/reject', [App\Http\Controllers\Admin\BusinessController::class, 'rejectRegistration'])->name('businesses.reject');
-    Route::post('/businesses/{business}/reset-owner-password', [App\Http\Controllers\Admin\BusinessController::class, 'resetOwnerPassword'])->name('businesses.reset-owner-password');
-    Route::post('/businesses/{business}/purge-data', [App\Http\Controllers\Admin\BusinessController::class, 'purgeData'])->name('businesses.purge-data');
-    Route::delete('/businesses/{business}', [App\Http\Controllers\Admin\BusinessController::class, 'destroy'])->name('businesses.destroy');
-    
-    Route::get('/plans', [App\Http\Controllers\Admin\PlanController::class, 'index'])->name('plans.index');
-    Route::get('/plans/{plan}/edit', [App\Http\Controllers\Admin\PlanController::class, 'edit'])->name('plans.edit');
-    Route::put('/plans/{plan}', [App\Http\Controllers\Admin\PlanController::class, 'update'])->name('plans.update');
-    Route::get('/plans/create', [App\Http\Controllers\Admin\PlanController::class, 'create'])->name('plans.create');
-    Route::post('/plans', [App\Http\Controllers\Admin\PlanController::class, 'store'])->name('plans.store');
-
-    Route::get('/broadcasts', [App\Http\Controllers\Admin\BroadcastController::class, 'index'])->name('broadcasts.index');
-    Route::post('/broadcasts', [App\Http\Controllers\Admin\BroadcastController::class, 'store'])->name('broadcasts.store');
-    Route::put('/broadcasts/{broadcast}', [App\Http\Controllers\Admin\BroadcastController::class, 'update'])->name('broadcasts.update');
-    Route::post('/broadcasts/{broadcast}/activate', [App\Http\Controllers\Admin\BroadcastController::class, 'activate'])->name('broadcasts.activate');
-    Route::delete('/broadcasts/{broadcast}', [App\Http\Controllers\Admin\BroadcastController::class, 'destroy'])->name('broadcasts.destroy');
-
-    Route::get('/tickets', [App\Http\Controllers\Admin\AdminTicketController::class, 'index'])->name('tickets.index');
-    Route::get('/tickets/{ticket}', [App\Http\Controllers\Admin\AdminTicketController::class, 'show'])->name('tickets.show');
-    Route::put('/tickets/{ticket}', [App\Http\Controllers\Admin\AdminTicketController::class, 'update'])->name('tickets.update');
-
-    Route::get('/audit-logs', [App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
-    Route::get('/audit-logs/feed', [App\Http\Controllers\Admin\AuditLogController::class, 'feed'])->name('audit-logs.feed');
-    Route::get('/audit-logs/export', [App\Http\Controllers\Admin\AuditLogController::class, 'export'])->name('audit-logs.export');
-    Route::get('/audit-logs/{auditLog}', [App\Http\Controllers\Admin\AuditLogController::class, 'show'])->name('audit-logs.show');
-
-    Route::get('/payments', [App\Http\Controllers\Admin\PaymentReportController::class, 'index'])->name('payments.index');
-    Route::post('/payments/generate', [App\Http\Controllers\Admin\PaymentReportController::class, 'generateInvoices'])->name('payments.generate');
-    Route::post('/payments/manual', [App\Http\Controllers\Admin\PaymentReportController::class, 'storeManual'])->name('payments.manual');
-    Route::post('/payments/{invoice}/mark-paid', [App\Http\Controllers\Admin\PaymentReportController::class, 'markPaid'])->name('payments.mark-paid');
-    Route::put('/payments/{invoice}/expiry', [App\Http\Controllers\Admin\PaymentReportController::class, 'updateExpiry'])->name('payments.update-expiry');
-    Route::get('/payments/{invoice}/pdf', [App\Http\Controllers\Admin\PaymentReportController::class, 'downloadPdf'])->name('payments.pdf');
-    Route::post('/payments/{invoice}/resend', [App\Http\Controllers\Admin\PaymentReportController::class, 'resendInvoice'])->name('payments.resend');
-
-    Route::get('/reports', [App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-    Route::get('/regional', [App\Http\Controllers\Admin\RegionalReportController::class, 'index'])->name('regional.index');
-    Route::get('/monitor', [App\Http\Controllers\Admin\PlatformMonitorController::class, 'index'])->name('monitor.index');
-    Route::get('/funnel', [App\Http\Controllers\Admin\RegistrationFunnelController::class, 'index'])->name('funnel.index');
-    Route::get('/leads', [App\Http\Controllers\Admin\PlatformLeadController::class, 'index'])->name('leads.index');
-    Route::put('/leads/{lead}', [App\Http\Controllers\Admin\PlatformLeadController::class, 'update'])->name('leads.update');
-    Route::get('/businesses/{business}/onboarding', [App\Http\Controllers\Admin\BusinessOnboardingController::class, 'show'])->name('onboarding.show');
-
-    Route::get('/security/failed-logins', [App\Http\Controllers\Admin\FailedLoginController::class, 'index'])->name('security.failed-logins');
-    Route::get('/staff', [App\Http\Controllers\Admin\PlatformStaffController::class, 'index'])->name('staff.index');
-    Route::post('/staff', [App\Http\Controllers\Admin\PlatformStaffController::class, 'store'])->name('staff.store');
-    Route::put('/staff/{user}', [App\Http\Controllers\Admin\PlatformStaffController::class, 'update'])->name('staff.update');
-    Route::delete('/staff/{user}', [App\Http\Controllers\Admin\PlatformStaffController::class, 'destroy'])->name('staff.destroy');
-    Route::get('/platform-roles', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'index'])->name('platform-roles.index');
-    Route::get('/platform-roles/create', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'create'])->name('platform-roles.create');
-    Route::post('/platform-roles', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'store'])->name('platform-roles.store');
-    Route::get('/platform-roles/{platformRole}/edit', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'edit'])->name('platform-roles.edit');
-    Route::put('/platform-roles/{platformRole}', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'update'])->name('platform-roles.update');
-    Route::delete('/platform-roles/{platformRole}', [App\Http\Controllers\Admin\PlatformAdminRoleController::class, 'destroy'])->name('platform-roles.destroy');
-    Route::get('/sessions', [App\Http\Controllers\Admin\AdminSessionController::class, 'index'])->name('sessions.index');
-    Route::delete('/sessions/{sessionId}', [App\Http\Controllers\Admin\AdminSessionController::class, 'destroy'])->name('sessions.destroy');
-
-    Route::get('/free-trials', [App\Http\Controllers\Admin\FreeTrialController::class, 'index'])->name('free-trials.index');
-    Route::post('/free-trials/{business}/extend', [App\Http\Controllers\Admin\FreeTrialController::class, 'extendTrial'])->name('free-trials.extend');
-    Route::post('/free-trials/{business}/convert', [App\Http\Controllers\Admin\FreeTrialController::class, 'convertToPaid'])->name('free-trials.convert');
-
-    Route::post('/impersonate/{business}', [App\Http\Controllers\Admin\ImpersonationController::class, 'impersonate'])->name('impersonate');
-
-    Route::get('/communication', [App\Http\Controllers\Admin\PlatformCommunicationController::class, 'index'])->name('communication.index');
-    Route::post('/communication/send-broadcast', [App\Http\Controllers\Admin\PlatformCommunicationController::class, 'sendBroadcast'])->name('communication.send-broadcast');
-    Route::post('/communication/update-templates', [App\Http\Controllers\Admin\PlatformCommunicationController::class, 'updateTemplates'])->name('communication.update-templates');
-    Route::post('/communication/cancel-scheduled/{id}', [App\Http\Controllers\Admin\PlatformCommunicationController::class, 'cancelScheduled'])->name('communication.cancel-scheduled');
-    Route::post('/communication/cancel-all-scheduled', [App\Http\Controllers\Admin\PlatformCommunicationController::class, 'cancelAllScheduled'])->name('communication.cancel-all-scheduled');
-
-    Route::get('/businesses/{business}/export', [App\Http\Controllers\Admin\BusinessController::class, 'exportData'])->name('businesses.export');
-
-    Route::get('/help-articles', [App\Http\Controllers\Admin\HelpArticleController::class, 'index'])->name('help-articles.index');
-    Route::get('/help-articles/create', [App\Http\Controllers\Admin\HelpArticleController::class, 'create'])->name('help-articles.create');
-    Route::post('/help-articles', [App\Http\Controllers\Admin\HelpArticleController::class, 'store'])->name('help-articles.store');
-    Route::get('/help-articles/{helpArticle}/edit', [App\Http\Controllers\Admin\HelpArticleController::class, 'edit'])->name('help-articles.edit');
-    Route::put('/help-articles/{helpArticle}', [App\Http\Controllers\Admin\HelpArticleController::class, 'update'])->name('help-articles.update');
-    Route::delete('/help-articles/{helpArticle}', [App\Http\Controllers\Admin\HelpArticleController::class, 'destroy'])->name('help-articles.destroy');
-    Route::post('/help-articles/{helpArticle}/toggle-publish', [App\Http\Controllers\Admin\HelpArticleController::class, 'togglePublish'])->name('help-articles.toggle-publish');
-
-    Route::get('/reports/industry-insights', [App\Http\Controllers\Admin\ReportController::class, 'industryInsights'])->name('reports.industry-insights');
-
-    Route::get('/settings', [App\Http\Controllers\Admin\SystemSettingsController::class, 'index'])->name('settings.index');
-    Route::put('/settings/profile', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateProfile'])->name('settings.profile.update');
-    Route::put('/settings/registration', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateRegistration'])->name('settings.registration.update');
-    Route::put('/settings/subscription', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateSubscription'])->name('settings.subscription.update');
-    Route::get('/settings/invoice-preview', [App\Http\Controllers\Admin\SystemSettingsController::class, 'invoicePreview'])->name('settings.invoice-preview');
-    Route::put('/settings/mail', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateMail'])->name('settings.mail.update');
-    Route::put('/settings/security', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateSecurity'])->name('settings.security.update');
-    Route::put('/settings/appearance', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
-    Route::put('/settings/password', [App\Http\Controllers\Admin\SystemSettingsController::class, 'updatePassword'])->name('settings.password.update');
-});
 
 // Tenant Routes (Authenticated & Subscribed)
 Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(function () {
     Route::get('/subscription/upgrade', [App\Http\Controllers\SubscriptionController::class, 'upgrade'])->name('subscription.upgrade');
 
-    Route::get('/ai', [App\Http\Controllers\AiAssistantController::class, 'index'])
-        ->name('ai.index');
-    Route::post('/ai/assistant/ask', [App\Http\Controllers\AiAssistantController::class, 'ask'])
-        ->middleware('throttle:20,1')
-        ->name('ai.assistant.ask');
-    Route::post('/ai/transcribe', [App\Http\Controllers\AiAssistantController::class, 'transcribe'])
-        ->middleware('throttle:20,1')
-        ->name('ai.transcribe');
-    Route::delete('/ai/conversations/{conversation}', [App\Http\Controllers\AiAssistantController::class, 'destroy'])
-        ->name('ai.conversations.destroy');
-
     Route::middleware('check.plan.feature')->group(function () {
-    Route::get('/support', [App\Http\Controllers\SupportTicketController::class, 'index'])->name('tickets.index');
-    Route::get('/support/create', [App\Http\Controllers\SupportTicketController::class, 'create'])->name('tickets.create');
-    Route::post('/support', [App\Http\Controllers\SupportTicketController::class, 'store'])->name('tickets.store');
-    Route::get('/support/{ticket}', [App\Http\Controllers\SupportTicketController::class, 'show'])->name('tickets.show_tenant');
-
-    Route::get('/help', [App\Http\Controllers\TenantHelpController::class, 'index'])->name('help.index');
-    Route::get('/help/getting-started', [App\Http\Controllers\TenantHelpController::class, 'gettingStarted'])->name('help.getting-started');
-    Route::get('/help/{slug}', [App\Http\Controllers\TenantHelpController::class, 'show'])->name('help.show');
 
     Route::middleware('check.business.retail')->group(function () {
     // Items Management
@@ -234,36 +101,6 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::post('/stock-adjustments/{stockAdjustment}/cancel', [App\Http\Controllers\StockAdjustmentController::class, 'cancel'])->name('stock-adjustments.cancel');
     });
 
-    Route::middleware('check.business.services')->group(function () {
-    Route::get('/services', [App\Http\Controllers\ServiceCatalogController::class, 'index'])->name('services.index');
-    Route::get('/services/register', [App\Http\Controllers\ServiceCatalogController::class, 'register'])->name('services.register');
-    Route::get('/services/categories', [App\Http\Controllers\ServiceCatalogController::class, 'categories'])->name('services.categories');
-    Route::get('/services/materials', [App\Http\Controllers\ServiceCatalogController::class, 'materials'])->name('services.materials');
-    Route::post('/services/materials', [App\Http\Controllers\ServiceCatalogController::class, 'storeMaterial'])->name('services.materials.store');
-    Route::post('/services/materials/{material}/receive', [App\Http\Controllers\ServiceCatalogController::class, 'receiveMaterial'])->name('services.materials.receive');
-    Route::post('/services/categories', [App\Http\Controllers\ServiceCatalogController::class, 'storeCategory'])->name('services.categories.store');
-    Route::delete('/services/categories/{category}', [App\Http\Controllers\ServiceCatalogController::class, 'destroyCategory'])->name('services.categories.destroy');
-    Route::get('/services/sales', function () {
-        return redirect()->route('sales.index', request()->query());
-    })->name('services.sales.index');
-    Route::get('/services/handover', [App\Http\Controllers\DayClosingController::class, 'index'])->name('services.handover');
-    Route::get('/services/master-sheet', [App\Http\Controllers\OwnerDailyReportController::class, 'serviceIndex'])->name('services.master-sheet');
-    Route::post('/services/import-templates', [App\Http\Controllers\ServiceCatalogController::class, 'importTemplates'])->name('services.import-templates');
-    Route::post('/services/catalog', [App\Http\Controllers\ServiceCatalogController::class, 'storeService'])->name('services.store');
-    Route::put('/services/{service}', [App\Http\Controllers\ServiceCatalogController::class, 'updateService'])->name('services.update');
-    Route::delete('/services/{service}', [App\Http\Controllers\ServiceCatalogController::class, 'destroyService'])->name('services.destroy');
-    // Legacy service POS URLs → unified /sales/create
-    Route::redirect('/service-pos', '/sales/create')->name('service-pos.create');
-    Route::post('/service-pos', function () {
-        return redirect()->route('sales.create')
-            ->with('info', 'Use the unified Point of Sale at Sales → create. Services are available there.');
-    })->name('service-pos.store');
-    Route::get('/service-invoices', [App\Http\Controllers\ServiceInvoiceController::class, 'index'])->name('service-invoices.index');
-    Route::get('/service-invoices/create', [App\Http\Controllers\ServiceInvoiceController::class, 'create'])->name('service-invoices.create');
-    Route::post('/service-invoices', [App\Http\Controllers\ServiceInvoiceController::class, 'store'])->name('service-invoices.store');
-    Route::get('/service-invoices/{serviceInvoice}', [App\Http\Controllers\ServiceInvoiceController::class, 'show'])->name('service-invoices.show');
-    });
-
     // Notes & reminders
     Route::get('/notes', [App\Http\Controllers\BusinessNoteController::class, 'index'])->name('notes.index');
     Route::post('/notes', [App\Http\Controllers\BusinessNoteController::class, 'store'])->name('notes.store');
@@ -280,7 +117,7 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::get('/invoices/{invoice}', [App\Http\Controllers\InvoiceController::class, 'show'])->name('invoices.show');
     Route::get('/live-sales', [App\Http\Controllers\LiveSalesController::class, 'index'])->name('live-sales.index');
 
-    // Unified POS — retail products and/or services (no separate /service-pos screen)
+    // Unified POS ΓÇö retail products and/or services (no separate /service-pos screen)
     Route::resource('/sales', App\Http\Controllers\SaleController::class);
     Route::post('/sales/{sale}/pay', [App\Http\Controllers\SaleController::class, 'pay'])->name('sales.pay');
     Route::get('/cashier/queue', [App\Http\Controllers\CashierController::class, 'queue'])->name('cashier.queue');
@@ -327,6 +164,7 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::put('/settings/profile', [App\Http\Controllers\BusinessSettingsController::class, 'updateProfile'])->name('settings.profile.update');
     Route::match(['get', 'post', 'put'], '/settings/invoice-preview', [App\Http\Controllers\BusinessSettingsController::class, 'invoicePreview'])->name('settings.invoice-preview');
     Route::put('/settings/finance', [App\Http\Controllers\BusinessSettingsController::class, 'updateFinance'])->name('settings.finance.update');
+    Route::put('/settings/stock', [App\Http\Controllers\BusinessSettingsController::class, 'updateStock'])->name('settings.stock.update');
     Route::put('/settings/appearance', [App\Http\Controllers\BusinessSettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
     Route::put('/settings/automation', [App\Http\Controllers\BusinessSettingsController::class, 'updateAutomation'])->name('settings.automation.update');
     Route::put('/settings/shift-rules', [App\Http\Controllers\BusinessSettingsController::class, 'updateShiftRules'])->name('settings.shift-rules.update');
@@ -372,7 +210,7 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::delete('/owner-reports/{date}/expenses/{expense}', [App\Http\Controllers\OwnerDailyReportController::class, 'destroyExpense'])->name('owner-reports.expenses.destroy')->where('date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
     Route::post('/owner-reports/{date}/finalize', [App\Http\Controllers\OwnerDailyReportController::class, 'finalize'])->name('owner-reports.finalize')->where('date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
 
-    // Petty Cash (Owner)
+    // Expenses (Owner)
     Route::get('/petty-cash', [App\Http\Controllers\PettyCashController::class, 'index'])->name('petty-cash.index');
     Route::get('/petty-cash/balances', [App\Http\Controllers\PettyCashController::class, 'balances'])->name('petty-cash.balances');
     Route::post('/petty-cash', [App\Http\Controllers\PettyCashController::class, 'store'])->name('petty-cash.store');

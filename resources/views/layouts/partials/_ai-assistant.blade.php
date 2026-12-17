@@ -53,8 +53,8 @@
 
 <style>
   :root {
-    --ai-brand: #940000;
-    --ai-brand-dark: #7a0000;
+    --ai-brand: #1565C0;
+    --ai-brand-dark: #0D47A1;
     --ai-brand-soft: rgba(148, 0, 0, 0.10);
   }
   .ai-brand-tint {
@@ -70,7 +70,7 @@
     padding: 0;
     border: 3px solid #fff;
     border-radius: 50%;
-    background: #940000;
+    background: #1565C0;
     box-shadow: 0 6px 20px rgba(148, 0, 0, 0.5);
     overflow: hidden;
     cursor: pointer;
@@ -184,7 +184,7 @@
     object-fit: cover;
     flex-shrink: 0;
     border: 1px solid #e5e7eb;
-    background: #940000;
+    background: #1565C0;
   }
   .ai-chat-stack {
     display: flex;
@@ -235,7 +235,7 @@
     width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0; min-width: 240px;
   }
   .ai-chat-bubble table.ai-table th {
-    background: #940000; color: #fff; font-weight: 600; text-align: left;
+    background: #1565C0; color: #fff; font-weight: 600; text-align: left;
     padding: 7px 8px; white-space: nowrap;
   }
   .ai-chat-bubble table.ai-table td {

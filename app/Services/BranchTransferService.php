@@ -28,6 +28,11 @@ class BranchTransferService
 
     public function mainBranch(int $businessId): ?Branch
     {
+        $business = Business::query()->find($businessId);
+        if ($business && $business->hasMainStore()) {
+            return Branch::ensureMainAndSellingStock($business)['main'];
+        }
+
         return Branch::query()
             ->where('business_id', $businessId)
             ->where('is_active', true)
@@ -36,12 +41,31 @@ class BranchTransferService
             ->first();
     }
 
+    public function sellingStock(int $businessId): ?Branch
+    {
+        $business = Business::query()->find($businessId);
+        if ($business && $business->hasMainStore()) {
+            return Branch::ensureMainAndSellingStock($business)['selling'];
+        }
+
+        return null;
+    }
+
     public function businessHasBranches(int $businessId): bool
     {
-        return once(fn () => Branch::query()
-            ->where('business_id', $businessId)
-            ->where('is_active', true)
-            ->count() >= 2);
+        return once(function () use ($businessId) {
+            $business = Business::query()->find($businessId);
+            if (! $business || ! $business->hasMainStore()) {
+                return false;
+            }
+
+            Branch::ensureMainAndSellingStock($business);
+
+            return Branch::query()
+                ->where('business_id', $businessId)
+                ->where('is_active', true)
+                ->count() >= 2;
+        });
     }
 
     /**

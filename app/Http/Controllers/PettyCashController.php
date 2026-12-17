@@ -203,7 +203,7 @@ class PettyCashController extends Controller
             ->first();
 
         if ($report && $report->status === 'finalized') {
-            return redirect()->back()->with('error', 'That day is finalized. Petty cash cannot be changed for finalized days.');
+            return redirect()->back()->with('error', 'That day is finalized. Expenses cannot be changed for finalized days.');
         }
 
         $balances = $this->reportService->getPettyCashBalances($business, $parsedDate, $businessTypeKey);
@@ -247,11 +247,11 @@ class PettyCashController extends Controller
             return redirect()->route('petty-cash.index', array_filter([
                 'date' => $parsedDate,
                 'business_type' => $businessTypeKey,
-            ]))->with('success', 'Petty cash issued successfully.');
+            ]))->with('success', 'Expense recorded successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return redirect()->back()->with('error', 'Failed to issue petty cash: '.$e->getMessage());
+            return redirect()->back()->with('error', 'Failed to record expense: '.$e->getMessage());
         }
     }
 
@@ -265,12 +265,12 @@ class PettyCashController extends Controller
 
         if ($branchFilterId = active_branch_id()) {
             if ($expense->branch_id && (int) $expense->branch_id !== (int) $branchFilterId) {
-                abort(403, 'This petty cash entry belongs to another branch.');
+                abort(403, 'This expense belongs to another branch.');
             }
         }
 
         if ($expense->report && $expense->report->status === 'finalized') {
-            return redirect()->back()->with('error', 'Cannot remove petty cash from a finalized day.');
+            return redirect()->back()->with('error', 'Cannot remove an expense from a finalized day.');
         }
 
         $parsedDate = $expense->expense_date->toDateString();
@@ -286,7 +286,7 @@ class PettyCashController extends Controller
         return redirect()->route('petty-cash.index', array_filter([
             'date' => $parsedDate,
             'business_type' => $businessTypeKey,
-        ]))->with('success', 'Petty cash entry removed.');
+        ]))->with('success', 'Expense removed.');
     }
 
     private function ensureOwner(): void

@@ -135,7 +135,7 @@ class DayClosingController extends ApiController
 
     public function ownerDirectPreview(Request $request): JsonResponse
     {
-        if ($request->user()->role !== 'owner') {
+        if (! in_array($request->user()->role, ['owner', 'super_admin'], true)) {
             return $this->forbidden('Only the business owner can post direct POS sales.');
         }
 
@@ -160,7 +160,7 @@ class DayClosingController extends ApiController
 
     public function postOwnerDirectSales(Request $request): JsonResponse
     {
-        if ($request->user()->role !== 'owner') {
+        if (! in_array($request->user()->role, ['owner', 'super_admin'], true)) {
             return $this->forbidden('Only the business owner can post direct POS sales.');
         }
 

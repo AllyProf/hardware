@@ -43,6 +43,11 @@ class ItemStockDisplayService
             $bulkName = $unitName;
         }
 
+        // Avoid "72 pcs · 2 Piece" — if bulk unit is just Piece/Pcs, use Carton.
+        if ($packSize > 1 && preg_match('/^(piece|pieces|pc|pcs)(\s|$|\()/i', trim((string) $bulkName))) {
+            $bulkName = 'Carton';
+        }
+
         $hasBulkStock = $packSize > 1;
         $bulkCount = $hasBulkStock ? (int) floor($pieces / $packSize) : 0;
 

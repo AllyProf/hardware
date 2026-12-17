@@ -98,8 +98,8 @@
       margin-bottom: 0;
       transition: border-color 0.2s, background 0.2s;
     }
-    .billing-option-card:hover { border-color: #940000; background: #fffafa; }
-    .billing-option-card.active { border-color: #940000; background: #fff5f5; }
+    .billing-option-card:hover { border-color: #1565C0; background: #fffafa; }
+    .billing-option-card.active { border-color: #1565C0; background: #E3F2FD; }
     .billing-option-card input { margin-right: 6px; }
   </style>
   @endpush

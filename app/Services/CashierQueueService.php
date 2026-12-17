@@ -188,7 +188,7 @@ class CashierQueueService
             'amount_paid' => (float) $sale->amount_paid,
             'balance' => $balance,
             'text' => $text,
-            'print_url' => route('sales.show', ['sale' => $sale->id, 'print' => 1]),
+            'print_url' => route('sales.show', ['sale' => $sale->id, 'print' => 1]), // thermal 80mm Bluetooth receipt
             'whatsapp_url' => 'https://wa.me/'.($digits ?? '').'?text='.rawurlencode($text),
             'sms_url' => $phone ? 'sms:'.$phone.'?body='.rawurlencode($text) : null,
         ];

@@ -60,6 +60,6 @@
 
 <div class="mt-3">
   <a href="{{ route('admin.staff.index') }}" class="btn btn-outline-secondary"><i class="fa fa-users"></i> Manage Staff</a>
-  <a href="{{ route('admin.platform-roles.create') }}" class="btn btn-primary" style="background:#940000;border-color:#940000"><i class="fa fa-plus"></i> Create Role</a>
+  <a href="{{ route('admin.platform-roles.create') }}" class="btn btn-primary" style="background:#1565C0;border-color:#1565C0"><i class="fa fa-plus"></i> Create Role</a>
 </div>
 @endsection

@@ -43,7 +43,7 @@
       <td class="text-center small">{{ $lastPayment?->created_at?->format('M d, h:i A') ?? '—' }}</td>
       <td class="text-center text-nowrap">
         <a href="{{ route('sales.show', $sale->id) }}" class="btn btn-sm btn-secondary" title="View Receipt"><i class="fa fa-eye"></i></a>
-        <a href="{{ route('sales.show', ['sale' => $sale->id, 'print' => 1]) }}" target="_blank" class="btn btn-sm btn-info" title="Print Receipt"><i class="fa fa-print"></i></a>
+        <a href="{{ route('sales.show', ['sale' => $sale->id, 'print' => 1]) }}" target="_blank" class="btn btn-sm btn-info" title="Print thermal receipt"><i class="fa fa-print"></i></a>
       </td>
     @else
     <td class="text-right">{{ money($sale->amount_paid) }}</td>

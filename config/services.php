@@ -57,4 +57,8 @@ return [
         ))),
     ],
 
+    'sms' => [
+        'from' => env('SMS_FROM', 'Hardware'),
+    ],
+
 ];

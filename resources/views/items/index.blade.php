@@ -228,22 +228,8 @@
           <h3 class="mb-0">All Items</h3>
         </div>
         <div class="d-flex align-items-center items-toolbar-side flex-shrink-0">
-            @php
-                $maxItems = $business->plan->max_items ?? 0;
-                $currentItems = $items->count();
-                $percentage = $maxItems > 0 ? min(100, ($currentItems / $maxItems) * 100) : 0;
-                $progressColor = $percentage >= 90 ? 'danger' : ($percentage >= 70 ? 'warning' : 'success');
-            @endphp
-            @if($maxItems > 0)
-                <div class="mr-md-4 items-plan-usage" style="width: 200px;">
-                    <small>Plan Usage: <strong>{{ $currentItems }}/{{ $maxItems }}</strong> items</small>
-                    <div class="progress" style="height: 10px;">
-                        <div class="progress-bar bg-{{ $progressColor }}" role="progressbar" style="width: {{ $percentage }}%" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-            @endif
             @can('add_items')
-            <p class="mb-0 items-add-wrap"><a class="btn btn-primary icon-btn {{ ($maxItems > 0 && $currentItems >= $maxItems) ? 'disabled' : '' }}" href="{{ route('items.create') }}">
+            <p class="mb-0 items-add-wrap"><a class="btn btn-primary icon-btn" href="{{ route('items.create') }}">
                 <i class="fa fa-plus"></i> Add Item
             </a></p>
             @endcan

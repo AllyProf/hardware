@@ -1,4 +1,4 @@
-@if(Auth::check() && Auth::user()->role !== 'super_admin' && Auth::user()->business_id)
+@if(false && Auth::check() && Auth::user()->role !== 'super_admin' && Auth::user()->business_id)
 <button type="button" class="support-fab" id="supportFabBtn" title="{{ __('common.contact_support') }}" aria-label="{{ __('common.contact_support') }}">
   <img src="{{ asset('gp-assets/img/support-fab.png') }}" alt="" class="support-fab-img" aria-hidden="true">
 </button>
@@ -45,7 +45,7 @@
     padding: 0;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: #940000;
+    background: #1565C0;
     color: #fff;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
     overflow: hidden;
@@ -64,7 +64,7 @@
   }
   .support-fab:hover,
   .support-fab:focus {
-    background: #7a0000;
+    background: #0D47A1;
     transform: translateY(-3px) scale(1.06);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     animation-play-state: paused;
@@ -105,7 +105,7 @@
     font-size: 1rem;
   }
   #supportQuickModal .text-primary {
-    color: #940000 !important;
+    color: #1565C0 !important;
   }
 </style>
 

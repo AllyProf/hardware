@@ -92,6 +92,39 @@
     .place-order-btn:hover { background: #7a0000; }
     .place-order-btn:disabled { background: #ced4da; cursor: not-allowed; color: #6c757d;}
 
+    .pos-customer-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        border: 1px solid #dee2e6;
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+    }
+    .pos-customer-btn:hover { border-color: #1565C0; background: #eef5fc; }
+    .pos-customer-btn.has-customer { border-color: #1565C0; background: #e3f2fd; }
+    .pos-customer-btn .pc-icon {
+        width: 34px; height: 34px; border-radius: 50%;
+        background: #1565C0; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+    }
+    .pos-customer-btn .pc-text { flex: 1; min-width: 0; }
+    .pos-customer-btn .pc-label { display: block; font-size: 11px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.03em; }
+    .pos-customer-btn .pc-name { display: block; font-weight: 700; color: #212529; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pos-customer-btn .pc-phone { display: block; font-size: 12px; color: #6c757d; }
+    .pos-customer-btn .pc-chevron { color: #6c757d; }
+
+    #posCustomerModal .modal-header { background: #1565C0; color: #fff; border-bottom: none; }
+    #posCustomerModal .modal-header .close { color: #fff; opacity: 0.9; text-shadow: none; }
+    #posCustomerModal .modal-dialog { max-width: 480px; }
+    #posCustomerModal .select2-container { width: 100% !important; }
+
     #addToCartModal .modal-header { background: #940000; color: #fff; border-bottom: none; }
     #addToCartModal .modal-header .close { color: #fff; opacity: 1; }
     #addToCartModal .modal-title { font-weight: 700; font-size: 1rem; }
@@ -441,14 +474,7 @@
 <div class="alert alert-success mb-3 py-2">
   <i class="fa fa-clock-o"></i> <strong>Shift #{{ $openShift->id }}</strong> open since {{ $openShift->opened_at->format('h:i A') }}
   <a href="{{ route('shifts.show', $openShift) }}" class="alert-link ml-2">View shift</a>
-  @if($retailEnabled && $servicesEnabled)
-    <a href="{{ route('day-closing.index', ['shift' => $openShift->id]) }}" class="alert-link ml-2">Products handover</a>
-    <a href="{{ route('services.handover', ['shift' => $openShift->id]) }}" class="alert-link ml-2">Services handover</a>
-  @elseif($servicesEnabled)
-    <a href="{{ route('services.handover', ['shift' => $openShift->id]) }}" class="alert-link ml-2">End shift / handover</a>
-  @else
-    <a href="{{ route('day-closing.index', ['shift' => $openShift->id]) }}" class="alert-link ml-2">End shift / handover</a>
-  @endif
+  <a href="{{ route('day-closing.index', ['shift' => $openShift->id]) }}" class="alert-link ml-2">End shift / handover</a>
 </div>
 @endif
 @if(($multiBusiness ?? false) || ($multiServiceBusiness ?? false))
@@ -555,31 +581,19 @@
                 <input type="hidden" name="sale_date" value="{{ date('Y-m-d') }}">
                 <div id="hiddenCartInputs"></div>
 
-                <div class="mb-2">
-                    <label style="font-size: 11px; color: #6c757d; margin-bottom: 2px;">Customer</label>
-                    <select name="customer_id" id="posCustomerSelect" class="form-control form-control-sm">
-                        <option value="">Walk-in / Manual entry</option>
-                        @foreach($customers as $customer)
-                        <option value="{{ $customer->id }}">{{ $customer->name }} — {{ $customer->phone }}</option>
-                        @endforeach
-                    </select>
-                    @if($customers->isEmpty())
-                    <small class="text-muted d-block mt-1">
-                        <a href="{{ route('customers.create') }}" target="_blank">Register a customer</a> for quick selection.
-                    </small>
-                    @endif
-                </div>
-                <div id="posCustomerManual" class="mb-2">
-                    <div class="mb-2">
-                        <label style="font-size: 11px; color: #6c757d; margin-bottom: 2px;">Name</label>
-                        <input type="text" name="customer_name" id="posCustomerName" class="form-control form-control-sm" placeholder="Optional">
-                    </div>
-                    <div>
-                        <label style="font-size: 11px; color: #6c757d; margin-bottom: 2px;">Phone</label>
-                        @include('partials.phone-country-input', ['id' => 'posCustomerPhone', 'nameless' => true, 'size' => 'sm', 'placeholder' => '712345678'])
-                        <input type="hidden" name="customer_phone" id="posCustomerPhoneHidden">
-                    </div>
-                </div>
+                <input type="hidden" name="customer_id" id="posCustomerId" value="">
+                <input type="hidden" name="customer_name" id="posCustomerName" value="">
+                <input type="hidden" name="customer_phone" id="posCustomerPhoneHidden" value="">
+
+                <button type="button" class="pos-customer-btn" id="posCustomerBtn" data-toggle="modal" data-target="#posCustomerModal">
+                    <span class="pc-icon"><i class="fa fa-user"></i></span>
+                    <span class="pc-text">
+                        <span class="pc-label">Customer</span>
+                        <span class="pc-name" id="posCustomerBtnName">Walk-in customer</span>
+                        <span class="pc-phone" id="posCustomerBtnPhone" style="display:none;"></span>
+                    </span>
+                    <span class="pc-chevron"><i class="fa fa-chevron-right"></i></span>
+                </button>
 
                 <div class="totals-row">
                     <span>Subtotal</span>
@@ -609,6 +623,59 @@
   <button type="button" class="btn btn-primary pos-mobile-bar-btn" id="posMobileViewCart">
     View Cart (<span id="mobileBarCount">0</span>)
   </button>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal fade" id="posCustomerModal" tabindex="-1" role="dialog" aria-labelledby="posCustomerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="posCustomerModalLabel"><i class="fa fa-user"></i> Customer</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="font-weight-bold">Registered customer</label>
+          <select id="posCustomerSelect" class="form-control">
+            <option value="">Walk-in / enter details below</option>
+            @foreach($customers as $customer)
+              <option value="{{ $customer->id }}"
+                data-name="{{ $customer->name }}"
+                data-phone="{{ $customer->phone }}">
+                {{ $customer->name }} — {{ $customer->phone }}
+              </option>
+            @endforeach
+          </select>
+          @if($customers->isEmpty())
+            <small class="text-muted d-block mt-1">No registered customers yet. Enter name and phone below.</small>
+          @endif
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="font-weight-bold">Name</label>
+              <input type="text" id="posCustomerModalName" class="form-control" placeholder="Customer name" maxlength="255">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group mb-0">
+              <label class="font-weight-bold">Phone</label>
+              @include('partials.phone-country-input', ['id' => 'posCustomerPhone', 'nameless' => true, 'placeholder' => '712345678'])
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" id="posCustomerClearBtn">Walk-in</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="posCustomerApplyBtn" style="background-color:#1565C0;border-color:#1565C0;">
+          <i class="fa fa-check"></i> Apply
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Add to Order Modal -->
@@ -1022,7 +1089,7 @@
         container.removeClass('items-list').addClass('items-grid');
 
         if (services.length === 0) {
-            container.html('<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #adb5bd;"><i class="fa fa-briefcase fa-3x mb-3"></i><br>No services found. <a href="{{ route('services.categories') }}">Configure services</a></div>');
+            container.html('<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #adb5bd;"><i class="fa fa-briefcase fa-3x mb-3"></i><br>No services found.</div>');
             return;
         }
 
@@ -1416,19 +1483,92 @@
     syncServiceCategoryPillsVisibility();
     setCatalogMode(catalogMode);
 
+    function getPosCustomerPhone() {
+        const $phone = $('#posCustomerPhone');
+        if ($phone.closest('[data-phone-country]').length > 0 && window.phoneCountryInput) {
+            return window.phoneCountryInput.get($phone) || '';
+        }
+        const digits = String($phone.val() || '').replace(/\D/g, '').replace(/^0+/, '');
+        return digits ? '+255' + digits : '';
+    }
+
+    function setPosCustomerPhone(value) {
+        const $phone = $('#posCustomerPhone');
+        if ($phone.closest('[data-phone-country]').length > 0 && window.phoneCountryInput) {
+            window.phoneCountryInput.set($phone, value || '');
+            return;
+        }
+        $phone.val(formatPhoneForDisplay(value || ''));
+    }
+
+    function updatePosCustomerButton(name, phone) {
+        const hasCustomer = !!(name || phone);
+        $('#posCustomerBtn').toggleClass('has-customer', hasCustomer);
+        $('#posCustomerBtnName').text(name || 'Walk-in customer');
+        if (phone) {
+            $('#posCustomerBtnPhone').text(phone).show();
+        } else {
+            $('#posCustomerBtnPhone').hide().text('');
+        }
+    }
+
+    function applyPosCustomerFromModal() {
+        const selectedId = $('#posCustomerSelect').val() || '';
+        const name = $.trim($('#posCustomerModalName').val() || '');
+        const phone = getPosCustomerPhone();
+
+        $('#posCustomerId').val(selectedId);
+        $('#posCustomerName').val(name);
+        $('#posCustomerPhoneHidden').val(phone);
+        updatePosCustomerButton(name, phone);
+        $('#posCustomerModal').modal('hide');
+    }
+
+    function clearPosCustomer() {
+        $('#posCustomerSelect').val('').trigger('change');
+        $('#posCustomerModalName').val('');
+        setPosCustomerPhone('');
+        $('#posCustomerId').val('');
+        $('#posCustomerName').val('');
+        $('#posCustomerPhoneHidden').val('');
+        updatePosCustomerButton('', '');
+        $('#posCustomerModal').modal('hide');
+    }
+
     $('#posCustomerSelect').select2({
         width: '100%',
         placeholder: 'Search registered customer...',
         allowClear: true,
+        dropdownParent: $('#posCustomerModal'),
     });
 
-    initCustomerPicker({
-        select: '#posCustomerSelect',
-        nameInput: '#posCustomerName',
-        phoneInput: '#posCustomerPhone',
-        phoneHidden: '#posCustomerPhoneHidden',
+    $('#posCustomerSelect').on('change', function () {
+        const id = $(this).val();
+        if (!id) {
+            $('#posCustomerModalName').prop('readonly', false);
+            $('#posCustomerPhone').prop('readonly', false);
+            return;
+        }
+        const $opt = $(this).find('option:selected');
+        $('#posCustomerModalName').val($opt.data('name') || '').prop('readonly', true);
+        setPosCustomerPhone($opt.data('phone') || '');
+        $('#posCustomerPhone').prop('readonly', true);
     });
 
+    $('#posCustomerModal').on('shown.bs.modal', function () {
+        const currentId = $('#posCustomerId').val() || '';
+        $('#posCustomerSelect').val(currentId).trigger('change');
+        if (!currentId) {
+            $('#posCustomerModalName').val($('#posCustomerName').val() || '').prop('readonly', false);
+            setPosCustomerPhone($('#posCustomerPhoneHidden').val() || '');
+            $('#posCustomerPhone').prop('readonly', false);
+        }
+    });
+
+    $('#posCustomerApplyBtn').on('click', applyPosCustomerFromModal);
+    $('#posCustomerClearBtn').on('click', clearPosCustomer);
+
+    updatePosCustomerButton('', '');
     updateMobilePosChrome(0);
 </script>
 @endsection

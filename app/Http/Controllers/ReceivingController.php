@@ -77,10 +77,13 @@ class ReceivingController extends Controller
             ->orderBy('name')
             ->get();
 
-        $defaultBranchId = active_branch_id()
-            ?? Auth::user()->branch_id
-            ?? $branches->firstWhere('is_default', true)?->id
-            ?? $branches->first()?->id;
+        $defaultBranchId = $business->hasMainStore()
+            ? (active_branch_id()
+                ?? Auth::user()->branch_id
+                ?? $branches->firstWhere('is_default', true)?->id
+                ?? $branches->first()?->id)
+            : ($branches->firstWhere('is_default', true)?->id
+                ?? $branches->first()?->id);
 
         $selectedBranchId = (int) old('branch_id', $defaultBranchId);
         $importedTypesByBranch = $this->importedTypesByBranch($business, $branches);
@@ -423,6 +426,17 @@ class ReceivingController extends Controller
     private function resolveReceivingBranchId(Request $request): ?int
     {
         $businessId = Auth::user()->business_id;
+        $business = Auth::user()->business;
+
+        // Main Store off → always receive into the default shop stock.
+        if ($business && ! $business->hasMainStore()) {
+            return Branch::query()
+                ->where('business_id', $businessId)
+                ->where('is_active', true)
+                ->orderByDesc('is_default')
+                ->orderBy('id')
+                ->value('id');
+        }
 
         if (! $this->actsAsBusinessWideViewer() && Auth::user()->branch_id) {
             return (int) Auth::user()->branch_id;

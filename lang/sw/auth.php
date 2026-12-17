@@ -2,9 +2,11 @@
 
 return [
     'sign_in' => 'Ingia',
+    'username' => 'Jina la mtumiaji',
     'email' => 'Barua Pepe',
     'password' => 'Nenosiri',
     'remember_me' => 'Nikumbuke',
+    'stay_signed_in' => 'Kaa umeingia',
     'email_placeholder' => 'Weka barua pepe yako',
     'password_placeholder' => 'Weka nenosiri lako',
     'signing_in' => 'Inaingia...',
@@ -12,7 +14,7 @@ return [
     'hide_password' => 'Ficha nenosiri',
     'login_title' => 'Ingia',
     'seo' => [
-        'login_description' => 'Ingia kwenye akaunti yako ya biashara Mauzo Link — POS, bidhaa ghala na ripoti za mmiliki.',
+        'login_description' => 'Ingia kwenye paneli ya mmiliki wa jukwaa Mauzo Link.',
         'register_description' => 'Sajili duka lako kwenye Mauzo Link — POS ya wingu Tanzania yenye matawi, madeni, ankara, kufunga siku na mauzo kwenye simu.',
     ],
     'pending_approval' => 'Usajili wako unasubiri uidhinishwe. Tutakujulisha akaunti yako itakapoanzishwa.',
@@ -21,6 +23,7 @@ return [
     'account_inactive' => 'Akaunti yako haifanyi kazi. Tafadhali wasiliana na msimamizi wako.',
     'account_deactivated' => 'Akaunti yako imezimwa. Wasiliana na msimamizi wako.',
     'invalid_credentials' => 'Taarifa za kuingia hazilingani na rekodi zetu.',
+    'owner_app_only' => 'Portal hii ni kwa wamiliki wa jukwaa tu. Watumiaji wa biashara wanapaswa kuingia kwenye app ya biashara.',
     'attempts_remaining' => 'Nenosiri si sahihi. Umebakiza jaribio :count kabla akaunti yako haijafungwa kwa saa 24.',
     'ip_blocked' => 'Majaribio mengi ya kuingia yameshindwa kutoka mtandao huu. Kuingia kumezuiwa hadi :time, au wasiliana na msimamizi.',
     'account_locked' => 'Akaunti yako imefungwa kwa sababu ya kukosea nenosiri mara nyingi. Itafunguliwa :time, au wasiliana na msimamizi aifungue.',

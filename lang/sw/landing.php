@@ -184,7 +184,7 @@ return [
             'Kufungua zamu, kufunga siku na kukabidhi pesa',
             'Madeni na ufuatiliaji wa mikopo ya wateja',
             'Ankara na njia za malipo',
-            'Matumizi, petty cash na mzunguko dhidi ya faida',
+            'Gharama na mzunguko dhidi ya faida',
             'Wafanyakazi, majukumu na ufikiaji wa matawi',
             'Dashibodi za mmiliki na ripoti za kusafirisha',
             'Malengo ya mauzo na Live Sales Pulse',

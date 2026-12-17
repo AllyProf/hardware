@@ -457,7 +457,7 @@ class BusinessSalesReportEmailService
             'business' => $business,
             'reportTitle' => $reportTitle,
             'periodLabel' => $periodLabel,
-            'generatedBy' => 'Mauzo Link',
+            'generatedBy' => $business->name ?: (string) config('app.name', 'Hardware'),
             'generatedAt' => now(),
             'refCode' => 'SR-'.strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $business->name) ?: 'BIZ', 0, 3)).'-'.str_replace('-', '', $to),
             'submitterName' => null,

@@ -9,7 +9,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('panel-assets/css/main.css') }}">
     <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
     <style>
-        :root { --brand: #940000; --white: #ffffff; --black: #000000; }
+        :root { --brand: #1565C0; --white: #ffffff; --black: #000000; }
         body {
             font-family: 'Century Gothic', 'Segoe UI', sans-serif !important;
             background: var(--white);
@@ -55,8 +55,8 @@
         }
         .credit-btn:hover,
         .btn.credit-btn:hover {
-            background-color: #7a0000 !important;
-            border-color: #7a0000 !important;
+            background-color: #0D47A1 !important;
+            border-color: #0D47A1 !important;
             color: var(--white) !important;
         }
         .register-hero {

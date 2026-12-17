@@ -15,8 +15,8 @@ class PlatformSettingsService
     public function defaults(): array
     {
         return [
-            'platform_name' => 'Mauzo Link',
-            'brand_color' => '#940000',
+            'platform_name' => 'Hardware',
+            'brand_color' => '#1565C0',
             'support_email' => 'emca@emca.tech',
             'support_phone' => '+255 749 719 998',
             'support_whatsapp' => '',

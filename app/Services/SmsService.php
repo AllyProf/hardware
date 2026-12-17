@@ -8,20 +8,19 @@ class SmsService
 
     private string $password = 'Emca@#12';
 
-    private string $from = 'MauzoLink';
-
     private string $baseUrl = 'https://messaging-service.co.tz/link/sms/v1/text/single';
 
     /**
      * @return array{success: bool, error?: string, response?: mixed, http_code?: int}
      */
-    public function sendSms(string $phoneNumber, string $message): array
+    public function sendSms(string $phoneNumber, string $message, ?string $from = null): array
     {
         $phoneNo = $this->formatPhoneNumber($phoneNumber);
         $text = urlencode($message);
+        $sender = $this->resolveSenderId($from);
         $url = $this->baseUrl.'?username='.$this->username
             .'&password='.urlencode($this->password)
-            .'&from='.$this->from
+            .'&from='.urlencode($sender)
             .'&to='.$phoneNo
             .'&text='.$text;
 
@@ -76,5 +75,26 @@ class SmsService
         }
 
         return $phone;
+    }
+
+    /**
+     * Alphanumeric SMS sender ID (max 11 chars). Mauzo Link branding removed.
+     */
+    public function resolveSenderId(?string $from = null): string
+    {
+        $candidate = trim((string) ($from
+            ?: config('services.sms.from')
+            ?: env('SMS_FROM')
+            ?: env('APP_NAME')
+            ?: 'Hardware'));
+
+        $candidate = preg_replace('/[^A-Za-z0-9 ]/', '', $candidate) ?? '';
+        $candidate = preg_replace('/\s+/', '', $candidate) ?? '';
+
+        if ($candidate === '' || preg_match('/^mauzolink$/i', $candidate)) {
+            $candidate = 'Hardware';
+        }
+
+        return substr($candidate, 0, 11);
     }
 }

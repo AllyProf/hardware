@@ -23,7 +23,7 @@
             font-family: 'Century Gothic', 'Segoe UI', sans-serif !important;
         }
         .app-header {
-            background-color: #940000 !important;
+            background-color: #1565C0 !important;
         }
         /* Page titles use negative top margin; cancel it when renewal banner is above page content */
         .app-content > .subscription-renewal-banner {
@@ -118,7 +118,7 @@
             text-decoration: none;
         }
         .breadcrumb-manual-link.is-active {
-            background: #940000;
+            background: #1565C0;
             color: #fff;
             box-shadow: 0 0 0 2px rgba(148, 0, 0, 0.2);
         }
@@ -157,7 +157,7 @@
             color: #fff;
         }
         html.theme-dark .breadcrumb-manual-link.is-active {
-            background: #940000;
+            background: #1565C0;
             color: #fff;
         }
         /* Page manual modal (breadcrumb book icon) — brand-aligned layout */
@@ -184,7 +184,7 @@
             transition: background 0.15s, border-color 0.15s, color 0.15s;
         }
         .page-manual-modal-zoom__btn:hover:not(:disabled) {
-            background: var(--pm-brand-light, #fff5f5); border-color: var(--pm-brand, #940000); color: var(--pm-brand, #940000);
+            background: var(--pm-brand-light, #E3F2FD); border-color: var(--pm-brand, #1565C0); color: var(--pm-brand, #1565C0);
         }
         .page-manual-modal-zoom__btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .page-manual-modal-zoom__pct {
@@ -220,9 +220,9 @@
             border-color: #ced4da;
         }
         .page-manual-modal__content {
-            --pm-brand: #940000;
+            --pm-brand: #1565C0;
             --pm-brand-dark: #6d0000;
-            --pm-brand-light: #fff5f5;
+            --pm-brand-light: #E3F2FD;
             --pm-brand-soft: #fdeaea;
             border: 2px solid var(--pm-brand); border-radius: 4px; overflow: hidden; background: #fff;
         }
@@ -233,7 +233,7 @@
         }
         .page-manual-modal__header-brand {
             flex: 0 0 auto; min-width: 220px;
-            background: linear-gradient(135deg, var(--pm-brand) 0%, #c0392b 100%);
+            background: linear-gradient(135deg, var(--pm-brand) 0%, #1976D2 100%);
             display: flex; align-items: center; justify-content: space-between;
             padding: 0 12px 0 14px; border-left: 2px solid var(--pm-brand-dark);
         }
@@ -340,7 +340,7 @@
         }
         .page-manual-pin__num {
             min-width: 26px; height: 26px; padding: 0 6px; border-radius: 3px;
-            background: var(--pm-brand, #940000); color: #fff;
+            background: var(--pm-brand, #1565C0); color: #fff;
             font-weight: 800; font-size: 14px; line-height: 1;
             display: inline-flex; align-items: center; justify-content: center;
             border: 2px solid #fff; outline: 1px solid var(--pm-brand-dark, #6d0000);
@@ -396,7 +396,7 @@
         .pmwf-data-table--receiving { font-size: 9px; margin-bottom: 0; }
         .pmwf-receiving-summary {
             flex: 1; min-height: 100px; border-radius: 6px;
-            background: linear-gradient(135deg, #940000 0%, #c0392b 100%);
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
             border: 1px solid #6d0000;
         }
         .page-manual-modal__content .page-manual-callout {
@@ -408,11 +408,11 @@
         }
         .page-manual-modal.show { display: block !important; }
         body.page-manual-open .modal-backdrop { opacity: 0.55; }
-        .pmwf-bar { height: 10px; background: #940000; }
+        .pmwf-bar { height: 10px; background: #1565C0; }
         .pmwf-bar--muted { background: #e9ecef; height: 8px; }
         .pmwf-toolbar { display: flex; gap: 8px; padding: 10px; align-items: center; }
         .pmwf-search { flex: 1; height: 28px; background: #f1f3f5; border-radius: 4px; border: 1px solid #dee2e6; }
-        .pmwf-btn--primary { background: #940000; height: 28px; border-radius: 4px; min-width: 56px; }
+        .pmwf-btn--primary { background: #1565C0; height: 28px; border-radius: 4px; min-width: 56px; }
         .pmwf-btn--inline { display: inline-block; width: 48px; }
         .pmwf-btn--bottom { position: absolute; bottom: 12px; right: 12px; width: 56px; height: 28px; }
         .pmwf-ghost-label { font-size: 0; }
@@ -447,7 +447,7 @@
         .pmwf-pos-tile { width: calc(33.33% - 4px); height: 40px; background: #f8f9fa; border: 1px solid #eee; border-radius: 4px; }
         .pmwf-pos-cart { border-top: 1px solid #dee2e6; padding: 10px; margin-top: 8px; }
         .pmwf-dash-cards { display: flex; gap: 10px; padding: 14px; }
-        .pmwf-dash-card { flex: 1; height: 56px; background: linear-gradient(135deg, #fff5f5, #f8f9fa); border: 1px solid #dee2e6; border-radius: 6px; }
+        .pmwf-dash-card { flex: 1; height: 56px; background: linear-gradient(135deg, #E3F2FD, #f8f9fa); border: 1px solid #dee2e6; border-radius: 6px; }
         .pmwf-dash-links { padding: 0 14px 14px; }
         .pmwf-dash-link { height: 32px; background: #f1f3f5; border-radius: 4px; margin-bottom: 8px; }
         html.theme-dark .page-manual-modal__content { background: var(--dm-surface, #1b2023); border-color: var(--dm-border, #363d43); }
@@ -520,7 +520,7 @@
             }
         }
         .app-header__logo {
-            background-color: #940000 !important;
+            background-color: #1565C0 !important;
             font-family: 'Century Gothic', 'Segoe UI', sans-serif !important;
             font-weight: 700 !important;
             font-size: 14px !important;
@@ -720,7 +720,7 @@
             object-fit: cover;
         }
         .app-sidebar__user-initial {
-            background: #940000;
+            background: #1565C0;
             color: #fff;
             font-size: 20px;
             font-weight: 700;
@@ -749,13 +749,13 @@
         }
         .app-menu__item.active, .app-menu__item:hover, .app-menu__item:focus {
             background: #0d1214 !important;
-            border-left-color: #940000 !important;
+            border-left-color: #1565C0 !important;
             color: #fff !important;
         }
         .app-menu > li.treeview.has-active > .app-menu__item,
         .app-menu > li.treeview.is-expanded > .app-menu__item {
             background: #0d1214 !important;
-            border-left-color: #940000 !important;
+            border-left-color: #1565C0 !important;
         }
         .danger-zone-menu > .danger-zone-menu__toggle,
         .danger-zone-menu > .danger-zone-menu__toggle .app-menu__icon,
@@ -828,7 +828,7 @@
         .app-sidebar .treeview-item:focus,
         .app-sidebar .treeview-item.active {
             background: #0d1214 !important;
-            border-left-color: #940000 !important;
+            border-left-color: #1565C0 !important;
         }
         .app-sidebar .treeview-item .icon {
             width: 14px;
@@ -847,7 +847,7 @@
             color: #fff !important;
             text-decoration: none;
         }
-        .btn-primary, .bg-primary, .badge-primary { background-color: #940000 !important; border-color: #940000 !important; }
+        .btn-primary, .bg-primary, .badge-primary { background-color: #1565C0 !important; border-color: #1565C0 !important; }
         .app-sidebar__toggle:hover,
         .app-sidebar__toggle:focus,
         .app-sidebar__toggle:active {
@@ -864,9 +864,9 @@
             border-color: #6b0000 !important;
         }
         a.text-primary:hover, a.text-primary:focus { color: #6b0000 !important; }
-        ::selection { color: #fff; background-color: #940000; }
-        ::-moz-selection { color: #fff; background-color: #940000; }
-        .text-primary { color: #940000 !important; }
+        ::selection { color: #fff; background-color: #1565C0; }
+        ::-moz-selection { color: #fff; background-color: #1565C0; }
+        .text-primary { color: #1565C0 !important; }
         .sweet-overlay {
             background-color: rgba(0, 0, 0, 0.7) !important; /* Darker, more professional overlay */
         }
@@ -945,7 +945,7 @@
         .header-switch-menu .dropdown-item.active,
         .header-switch-menu .dropdown-item:active {
             background: rgba(148, 0, 0, 0.1);
-            color: #940000;
+            color: #1565C0;
             font-weight: 600;
         }
         .header-switch-menu__icon {
@@ -958,7 +958,7 @@
             margin-right: 10px;
             border-radius: 50%;
             background: rgba(148, 0, 0, 0.08);
-            color: #940000;
+            color: #1565C0;
             font-size: 13px;
         }
         .header-switch-menu__icon--flag { background: transparent; }
@@ -977,7 +977,7 @@
         }
         .header-switch-menu__check {
             margin-left: 10px;
-            color: #940000;
+            color: #1565C0;
             visibility: hidden;
         }
         .header-switch-menu .dropdown-item.active .header-switch-menu__check { visibility: visible; }
@@ -1041,7 +1041,7 @@
             background: #fff !important;
             color: #212529 !important;
             border: 1px solid #e3e3e3;
-            border-top: 2px solid #940000 !important;
+            border-top: 2px solid #1565C0 !important;
             border-radius: 2px !important;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
             overflow: hidden;
@@ -1107,7 +1107,7 @@
             margin: -30px -30px 20px;
             padding: 0;
             height: 40px;
-            background: #940000;
+            background: #1565C0;
             color: #fff;
             border: 0;
             border-radius: 0;
@@ -1178,7 +1178,7 @@
             background: #fff !important;
             color: #212529 !important;
             border: 1px solid #e3e3e3;
-            border-top: 2px solid #940000 !important;
+            border-top: 2px solid #1565C0 !important;
             border-radius: 2px !important;
             box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
             transform: none !important;
@@ -1330,12 +1330,7 @@
       @yield('content')
     </main>
 
-    @include('layouts.partials._ai-assistant')
     @include('layouts.partials._support-fab')
-
-    @if(tenant_system_guide_visible())
-      @include('help.partials.page-manual-modal')
-    @endif
 
     <!-- Essential javascripts for application to work-->
     <script src="{{ asset('panel-assets/js/jquery-3.2.1.min.js') }}"></script>
@@ -1734,7 +1729,7 @@
           text: text,
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonColor: '#940000',
+          confirmButtonColor: '#1565C0',
           cancelButtonColor: '#6c757d',
           confirmButtonText: 'Yes, proceed!',
           cancelButtonText: 'No, cancel!'

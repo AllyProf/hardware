@@ -154,6 +154,19 @@ class BranchTransferController extends Controller
                 $request->items,
                 $request->notes
             );
+
+            // Same-shop Main Store → Selling Stock: move stock in one step.
+            $toBranch = $transfer->toBranch;
+            if ($toBranch && $toBranch->isSellingStock()) {
+                $this->transfers->receive($transfer, Auth::user());
+                $transfer = $transfer->fresh(['fromBranch', 'toBranch']);
+
+                return redirect()->route('branch-transfers.show', $transfer)
+                    ->with('success', __('branch_transfers.moved', [
+                        'ref' => $transfer->reference_no,
+                        'to' => $toBranch->name,
+                    ]));
+            }
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput()
                 ->with('error', collect($e->errors())->flatten()->first());

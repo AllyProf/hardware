@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Business;
 use App\Models\User;
 use App\Services\LoginSecurityService;
-use App\Services\TurnstileVerifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,7 +14,6 @@ class LoginController extends Controller
 {
     public function __construct(
         private LoginSecurityService $security,
-        private TurnstileVerifier $turnstile,
     ) {
     }
 
@@ -27,8 +26,6 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $this->turnstile->assertValid($request, 'login');
-
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
@@ -74,6 +71,14 @@ class LoginController extends Controller
             return back()->withErrors([
                 'email' => __('auth.account_deactivated'),
             ])->onlyInput('email');
+        }
+
+        // Single-shop Hardware app: ensure platform admins have a business context.
+        if ($user->isPlatformAdmin() && ! $user->business_id) {
+            $businessId = Business::query()->orderBy('id')->value('id');
+            if ($businessId) {
+                $user->forceFill(['business_id' => $businessId])->save();
+            }
         }
 
         $request->session()->regenerate();

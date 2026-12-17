@@ -17,13 +17,26 @@ class BranchController extends Controller
         $this->authorizeAny(['manage_branches']);
 
         $business = $this->currentBusiness();
+        if ($business && $business->hasMainStore()) {
+            Branch::ensureMainAndSellingStock($business);
+        } elseif ($business) {
+            Branch::ensureSingleShopLocation($business);
+        }
+
         $ownerBusinesses = app(ActiveBusinessService::class)->businesses();
         $branches = Branch::query()
             ->with('businesses')
-            ->where('owner_user_id', Auth::id())
+            ->where(function ($query) use ($business) {
+                $query->where('owner_user_id', Auth::id());
+                if ($business) {
+                    $query->orWhere('business_id', $business->id);
+                }
+            })
             ->orderByDesc('is_default')
             ->orderBy('name')
-            ->get();
+            ->get()
+            ->unique('id')
+            ->values();
 
         return view('branches.index', compact('business', 'branches', 'ownerBusinesses'));
     }

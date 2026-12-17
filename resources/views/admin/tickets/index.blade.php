@@ -24,9 +24,9 @@
     </div>
   </div>
   <div class="col-md-4">
-    <div class="tile" style="border-left: 4px solid #940000;">
+    <div class="tile" style="border-left: 4px solid #1565C0;">
       <div class="tile-body d-flex align-items-center" style="gap:16px;">
-        <i class="fa fa-clock-o fa-2x" style="color:#940000;"></i>
+        <i class="fa fa-clock-o fa-2x" style="color:#1565C0;"></i>
         <div>
           <div class="h4 mb-0 font-weight-bold">{{ $avgResponseTime ? number_format($avgResponseTime, 0) : '—' }} <small>min</small></div>
           <small class="text-muted">Avg. First Response Time</small>

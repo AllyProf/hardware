@@ -168,7 +168,7 @@ class PettyCashApiService
 
         if ($report && $report->status === 'finalized') {
             throw ValidationException::withMessages([
-                'expense_date' => 'That day is finalized. Petty cash cannot be added to a finalized day.',
+                'expense_date' => 'That day is finalized. Expenses cannot be added to a finalized day.',
             ]);
         }
 
@@ -234,13 +234,13 @@ class PettyCashApiService
 
         if ($branchFilterId && $expense->branch_id && (int) $expense->branch_id !== $branchFilterId) {
             throw ValidationException::withMessages([
-                'expense' => 'This petty cash entry belongs to another branch.',
+                'expense' => 'This expense belongs to another branch.',
             ]);
         }
 
         if ($expense->report && $expense->report->status === 'finalized') {
             throw ValidationException::withMessages([
-                'expense' => 'Cannot remove petty cash from a finalized day.',
+                'expense' => 'Cannot remove an expense from a finalized day.',
             ]);
         }
 

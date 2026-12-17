@@ -55,7 +55,7 @@ return [
         'Reports & Finance' => [
             'view_reports' => 'All business reports (full access to every report type below)',
             'finalize_reports' => 'Finalize daily reports',
-            'manage_petty_cash' => 'Manage expense management (petty cash)',
+            'manage_petty_cash' => 'Manage expenses',
         ],
         'Report types' => [
             'view_report_master_sheet' => 'Master sheet (owner daily ledger)',

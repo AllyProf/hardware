@@ -184,7 +184,7 @@ return [
             'Shift opening, day closing & cash handover',
             'Debts & customer credit tracking',
             'Invoices & payment methods',
-            'Expenses, petty cash & circulation vs profit',
+            'Expenses & circulation vs profit',
             'Staff, roles & branch access',
             'Owner dashboards & exportable reports',
             'Sales targets & live sales pulse',

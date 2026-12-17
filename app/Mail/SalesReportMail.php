@@ -27,16 +27,18 @@ class SalesReportMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $fromAddress = (string) config('mail.from.address', 'mauzolink@mauzolink.co.tz');
-        $fromName = (string) (config('mail.from.name') ?: 'Mauzo Link');
-        if (strcasecmp($fromName, 'Laravel') === 0 || $fromName === '') {
-            $fromName = 'Mauzo Link';
+        $fromAddress = (string) config('mail.from.address', '');
+        $fromName = trim((string) ($this->business->name ?: config('mail.from.name') ?: config('app.name') ?: 'Hardware'));
+        if (strcasecmp($fromName, 'Laravel') === 0 || preg_match('/mauzo\s*link/i', $fromName)) {
+            $fromName = trim((string) ($this->business->name ?: 'Hardware'));
         }
 
-        return new Envelope(
-            from: new Address($fromAddress, $fromName),
-            subject: $this->subjectLine,
-        );
+        $envelope = ['subject' => $this->subjectLine];
+        if ($fromAddress !== '') {
+            $envelope['from'] = new Address($fromAddress, $fromName);
+        }
+
+        return new Envelope(...$envelope);
     }
 
     public function content(): Content

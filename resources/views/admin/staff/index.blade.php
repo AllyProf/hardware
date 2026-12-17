@@ -20,13 +20,13 @@
   }
   .password-toggle-btn:hover,
   .password-toggle-btn:focus {
-    color: #940000;
+    color: #1565C0;
     outline: none;
   }
   .staff-actions { white-space: nowrap; }
   .staff-actions .btn { margin-right: 4px; }
   .staff-edit-modal-header {
-    background: #940000;
+    background: #1565C0;
     color: #fff;
   }
   .staff-edit-modal-header .close {
@@ -107,7 +107,7 @@
             <small class="text-muted"><a href="{{ route('admin.platform-roles.index') }}">Manage roles & permissions</a></small>
             @endif
           </div>
-          <button class="btn btn-primary" style="background:#940000;border-color:#940000"><i class="fa fa-save"></i> Create</button>
+          <button class="btn btn-primary" style="background:#1565C0;border-color:#1565C0"><i class="fa fa-save"></i> Create</button>
         </form>
       </div>
     </div>
@@ -234,7 +234,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="background:#940000;border-color:#940000;">
+          <button type="submit" class="btn btn-primary" style="background:#1565C0;border-color:#1565C0;">
             <i class="fa fa-save"></i> Save changes
           </button>
         </div>

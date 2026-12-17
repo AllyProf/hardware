@@ -15,11 +15,30 @@
 
 @include('partials.branch-business-filters', ['filterHint' => 'Select a business tab to filter reconciliation history by department.'])
 
-<div class="row">
+<style>
+  .closing-history-page .history-actions {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .closing-history-page .history-actions .btn {
+    margin: 0;
+  }
+  .closing-history-page td.history-actions-cell {
+    width: 1%;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+</style>
+
+<div class="row closing-history-page">
   <div class="col-md-12">
     <div class="tile">
       <div class="tile-body">
-        <table class="table table-hover table-bordered">
+        <div class="table-responsive">
+        <table class="table table-hover table-bordered mb-0">
           <thead>
             <tr>
               <th>{{ __('tables.columns.date') }}</th>
@@ -60,23 +79,26 @@
                   @endif
                 </td>
                 <td>{{ $closing->submitted_at?->format('M d, Y h:i A') }}</td>
-                <td>
-                  @if($closing->status === 'verified')
-                  <a href="{{ route('owner-reports.index', ['start_date' => $closing->closing_date->format('Y-m-d'), 'end_date' => $closing->closing_date->format('Y-m-d'), 'highlight_date' => $closing->closing_date->format('Y-m-d')]) }}" class="btn btn-sm btn-primary mr-1">
-                    <i class="fa fa-list-alt"></i> Master Sheet
-                  </a>
-                  @endif
-                  <a href="{{ route('day-closing.show', $closing->id) }}" class="btn btn-sm btn-secondary">
-                    <i class="fa fa-eye"></i> Reconciliation
-                  </a>
+                <td class="history-actions-cell">
+                  <div class="history-actions">
+                    @if($closing->status === 'verified')
+                    <a href="{{ route('owner-reports.index', ['start_date' => $closing->closing_date->format('Y-m-d'), 'end_date' => $closing->closing_date->format('Y-m-d'), 'highlight_date' => $closing->closing_date->format('Y-m-d')]) }}" class="btn btn-sm btn-primary" title="Master Sheet">
+                      <i class="fa fa-list-alt"></i> Master Sheet
+                    </a>
+                    @endif
+                    <a href="{{ route('day-closing.show', $closing->id) }}" class="btn btn-sm btn-secondary" title="Reconciliation">
+                      <i class="fa fa-eye"></i> View
+                    </a>
+                  </div>
                 </td>
               </tr>
             @endforeach
             @if($closings->isEmpty())
-              <tr><td colspan="10" class="text-center">No reconciliation reports submitted yet.</td></tr>
+              <tr><td colspan="{{ ($multiBusiness ?? false) ? 11 : 10 }}" class="text-center">No reconciliation reports submitted yet.</td></tr>
             @endif
           </tbody>
         </table>
+        </div>
         <div class="mt-3 d-flex justify-content-center">
           {{ $closings->links('pagination::bootstrap-4') }}
         </div>

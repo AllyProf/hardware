@@ -131,15 +131,15 @@
     <h1><i class="fa fa-shopping-cart"></i> {{ __('pages.sales.title') }}</h1>
     <p>
       @if($showAllHistory ?? false)
-        Showing all your past sales — products and services
+        Showing all your past sales
       @elseif(($shiftContext ?? '') === 'current')
-        Current shift #{{ $openShift->id }} sales (products &amp; services), plus any unpaid orders from earlier shifts
+        Current shift #{{ $openShift->id }} sales, plus any unpaid orders from earlier shifts
       @elseif(($shiftContext ?? '') === 'none')
         Open a shift to record new sales — previous shift sales are in Shift History
       @elseif($scopedToSelf ?? false)
-        Your sales activity only (products &amp; services)
+        Your sales activity only
       @else
-        All sales — products and services
+        All sales
       @endif
     </p>
   </div>
@@ -295,24 +295,6 @@
 <div class="row">
   <div class="col-md-12">
     <div class="tile">
-      @php
-        $saleSourceFilter = $saleSourceFilter ?? 'all';
-        $sourceQuery = request()->except('source', 'page', 'cashier_id', 'user_id');
-      @endphp
-      <div class="business-type-tabs mb-3 px-3 pt-3" id="saleSourceTabs">
-        <a href="{{ route('sales.index', $sourceQuery + ['source' => 'all']) }}"
-           class="business-type-tab text-decoration-none {{ $saleSourceFilter === 'all' ? 'active' : '' }}">
-          <i class="fa fa-th-large"></i> All
-        </a>
-        <a href="{{ route('sales.index', $sourceQuery + ['source' => 'products']) }}"
-           class="business-type-tab text-decoration-none {{ $saleSourceFilter === 'products' ? 'active' : '' }}">
-          <i class="fa fa-cube"></i> Products
-        </a>
-        <a href="{{ route('sales.index', $sourceQuery + ['source' => 'services']) }}"
-           class="business-type-tab text-decoration-none {{ $saleSourceFilter === 'services' ? 'active' : '' }}">
-          <i class="fa fa-briefcase"></i> Services
-        </a>
-      </div>
       @if($multiBusiness ?? false)
       <div class="business-type-tabs mb-3 px-3" id="businessTypeTabs">
         <button type="button" class="business-type-tab active" data-business-type="all">

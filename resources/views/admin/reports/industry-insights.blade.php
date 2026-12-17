@@ -31,7 +31,7 @@
   .stat-card .stat-body { flex: 1; }
   .stat-card .stat-value { font-size: 1.55rem; font-weight: 700; line-height: 1.1; margin: 0; }
   .stat-card .stat-label { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .stat-card-primary  { background: linear-gradient(135deg, #940000 0%, #c0392b 100%); }
+  .stat-card-primary  { background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%); }
   .stat-card-success  { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
   .stat-card-warning  { background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); }
   .stat-card-info     { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); }

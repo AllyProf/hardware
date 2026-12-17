@@ -38,7 +38,7 @@
   .stat-card .stat-value { font-size: 1.55rem; font-weight: 700; line-height: 1.1; margin: 0; }
   .stat-card .stat-label { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
   .stat-card .stat-sub   { font-size: 0.8rem; opacity: 0.75; margin-top: 4px; }
-  .stat-card-primary  { background: linear-gradient(135deg, #940000 0%, #c0392b 100%); }
+  .stat-card-primary  { background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%); }
   .stat-card-success  { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
   .stat-card-warning  { background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%); }
   .stat-card-info     { background: linear-gradient(135deg, #2980b9 0%, #3498db 100%); }
@@ -55,7 +55,7 @@
     padding-bottom: 10px;
     margin-bottom: 0;
   }
-  .tile .tile-title i { color: #940000; }
+  .tile .tile-title i { color: #1565C0; }
 
   /* ── Period selector bar ─────────────────────────────── */
   .period-bar {
@@ -76,9 +76,9 @@
     transition: all 0.2s;
   }
   .period-bar a.active, .period-bar a:hover {
-    background-color: #940000;
+    background-color: #1565C0;
     color: #fff;
-    border-color: #940000;
+    border-color: #1565C0;
   }
 </style>
 @endsection
@@ -238,8 +238,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
 (function () {
-  const brand = '#940000';
-  const palette = ['#940000', '#28a745', '#ffc107', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997', '#6c757d'];
+  const brand = '#1565C0';
+  const palette = ['#1565C0', '#28a745', '#ffc107', '#17a2b8', '#6f42c1', '#fd7e14', '#20c997', '#6c757d'];
 
   const monthlyRevenue      = @json($data['monthlyRevenue']);
   const businessStatus      = @json($data['businessStatus']);

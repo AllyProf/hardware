@@ -327,6 +327,7 @@ class Business extends Model
             'default_debt_due_days' => 30,
             'notify_low_stock' => true,
             'low_stock_threshold' => 5,
+            'has_main_store' => true,
             'notify_pending_handover' => true,
             'notify_finalize_daily_report' => true,
             'notify_unclosed_shifts' => true,
@@ -584,6 +585,15 @@ class Business extends Model
             self::defaultAutomationSettings(),
             $this->automation_settings ?? []
         );
+    }
+
+    /**
+     * When true: warehouse (Main Store) + Selling Stock, with stock moves between them.
+     * When false: one shop stock — receive and sell from the same place.
+     */
+    public function hasMainStore(): bool
+    {
+        return (bool) ($this->automationSettings()['has_main_store'] ?? true);
     }
 
     public function users()

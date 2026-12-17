@@ -14,12 +14,12 @@
     transition: all 0.3s ease;
   }
   .nav-tabs .nav-link:hover {
-    color: #940000;
+    color: #1565C0;
     border-bottom: 3px solid #ffcdd2;
   }
   .nav-tabs .nav-link.active {
-    color: #940000 !important;
-    border-bottom: 3px solid #940000 !important;
+    color: #1565C0 !important;
+    border-bottom: 3px solid #1565C0 !important;
     background: transparent !important;
     font-weight: bold;
   }
@@ -28,8 +28,8 @@
     margin: 3px 2px;
     font-size: 0.8rem;
     font-family: monospace;
-    border: 1px dashed #940000;
-    color: #940000;
+    border: 1px dashed #1565C0;
+    color: #1565C0;
     background-color: #fff8f8;
     border-radius: 4px;
     padding: 3px 8px;
@@ -37,7 +37,7 @@
     transition: all 0.2s ease;
   }
   .placeholder-btn:hover {
-    background-color: #940000;
+    background-color: #1565C0;
     color: #fff;
     transform: translateY(-1px);
     box-shadow: 0 2px 4px rgba(148,0,0,0.15);
@@ -194,7 +194,7 @@
 
                 <div class="form-group">
                   <button type="submit" id="broadcastSubmitBtn" class="btn btn-primary btn-block btn-lg"
-                    style="background-color: #940000; border-color: #940000;"
+                    style="background-color: #1565C0; border-color: #1565C0;"
                     onclick="confirmBroadcast(event)">
                     <i class="fa fa-paper-plane mr-2"></i> <span id="submitBtnLabel">Send SMS Broadcast</span>
                   </button>
@@ -239,7 +239,7 @@
                 <h4 class="text-danger"><i class="fa fa-sliders mr-2"></i> Automated SMS Settings & Templates</h4>
                 <p class="text-muted">Edit the automated notification text messages dispatched by the system on events.</p>
               </div>
-              <button type="submit" class="btn btn-primary" style="background-color: #940000; border-color: #940000;">
+              <button type="submit" class="btn btn-primary" style="background-color: #1565C0; border-color: #1565C0;">
                 <i class="fa fa-save mr-2"></i> Save All Templates
               </button>
             </div>
@@ -374,7 +374,7 @@
             </div>
 
             <div class="tile-footer d-flex justify-content-end">
-              <button type="submit" class="btn btn-primary btn-lg" style="background-color: #940000; border-color: #940000;">
+              <button type="submit" class="btn btn-primary btn-lg" style="background-color: #1565C0; border-color: #1565C0;">
                 <i class="fa fa-save mr-2"></i> Save All Templates
               </button>
             </div>
@@ -583,7 +583,7 @@
       text:  text,
       icon:  'warning',
       showCancelButton:    true,
-      confirmButtonColor:  '#940000',
+      confirmButtonColor:  '#1565C0',
       cancelButtonColor:   '#6c757d',
       confirmButtonText:   confirmText,
       cancelButtonText:    'Cancel'

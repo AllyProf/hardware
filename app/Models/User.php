@@ -312,10 +312,6 @@ class User extends Authenticatable
 
     public function defaultLandingUrl(): string
     {
-        if (in_array($this->role, ['super_admin', 'platform_staff'], true)) {
-            return route('admin.dashboard');
-        }
-
         if ($this->needsShiftOpened()) {
             return route('shifts.create');
         }

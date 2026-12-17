@@ -76,11 +76,11 @@ class PettyCashController extends ApiController
                 $request->all()
             );
 
-            return $this->success($data, 'Petty cash issued successfully.', 201);
+            return $this->success($data, 'Expense recorded successfully.', 201);
         } catch (ValidationException $e) {
             return $this->error('Validation failed.', 422, $e->errors());
         } catch (\Throwable $e) {
-            return $this->error('Failed to issue petty cash: ' . $e->getMessage(), 500);
+            return $this->error('Failed to record expense: ' . $e->getMessage(), 500);
         }
     }
 
@@ -102,11 +102,11 @@ class PettyCashController extends ApiController
                 $expense
             );
 
-            return $this->success($data, 'Petty cash entry removed.');
+            return $this->success($data, 'Expense removed.');
         } catch (ValidationException $e) {
             return $this->error('Validation failed.', 422, $e->errors());
         } catch (\Throwable $e) {
-            return $this->error('Failed to remove petty cash: ' . $e->getMessage(), 500);
+            return $this->error('Failed to remove expense: ' . $e->getMessage(), 500);
         }
     }
 

@@ -118,7 +118,7 @@
       <div class="tile-body">
         <div class="table-responsive">
           <table class="table table-hover table-bordered table-sm mb-0">
-            <thead style="background-color: #940000; color: white;">
+            <thead style="background-color: #1565C0; color: white;">
               <tr>
                 <th>{{ __('tables.columns.date_time') }}</th>
                 <th>{{ __('tables.columns.business') }}</th>

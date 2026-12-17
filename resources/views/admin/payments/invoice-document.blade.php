@@ -11,8 +11,8 @@
   body { font-family: 'DejaVu Sans', Arial, sans-serif; color: #111; font-size: 11px; line-height: 1.35; margin: 0; }
   table { border-collapse: collapse; width: 100%; }
   td { vertical-align: top; }
-  .title { font-family: 'DejaVu Serif', Georgia, serif; font-size: 34px; font-weight: bold; color: #940000; letter-spacing: 1px; margin: 6px 0 4px; }
-  .title-bar { height: 4px; background: #940000; width: 90%; margin-bottom: 14px; }
+  .title { font-family: 'DejaVu Serif', Georgia, serif; font-size: 34px; font-weight: bold; color: #1565C0; letter-spacing: 1px; margin: 6px 0 4px; }
+  .title-bar { height: 4px; background: #1565C0; width: 90%; margin-bottom: 14px; }
   .company-name { font-weight: bold; font-size: 11.5px; }
   .muted-label { font-weight: bold; }
   .meta { text-align: right; font-size: 10.5px; }
@@ -20,7 +20,7 @@
   .meta .label { font-weight: bold; padding-right: 8px; }
   .remarks { text-align: right; font-size: 11px; }
   .remarks .heading { font-weight: bold; margin-bottom: 6px; }
-  .remarks .accent { color: #940000; font-weight: bold; }
+  .remarks .accent { color: #1565C0; font-weight: bold; }
   .section-label { font-weight: bold; letter-spacing: .5px; }
   .purpose { margin: 34px 0 26px; }
   .items th { font-size: 11px; font-weight: bold; padding: 4px 6px; border-bottom: 1px solid #3a9ad9; }
@@ -82,7 +82,7 @@
       @if($company['logo'])
         <img src="{{ $company['logo'] }}" alt="Logo" style="max-height: 90px; max-width: 230px;">
       @else
-        <div style="font-size: 26px; font-weight: bold; color: #940000; margin-top: 10px;">{{ $company['name'] ?: $platform }}</div>
+        <div style="font-size: 26px; font-weight: bold; color: #1565C0; margin-top: 10px;">{{ $company['name'] ?: $platform }}</div>
       @endif
     </td>
   </tr>

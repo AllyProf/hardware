@@ -5,8 +5,8 @@
 @section('styles')
 <style>
   .settings-tabs .nav-link { font-weight: 600; color: #495057; border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 12px 18px; }
-  .settings-tabs .nav-link.active { color: #940000; border-bottom-color: #940000; background: transparent; }
-  .settings-tabs .nav-link:hover { color: #940000; }
+  .settings-tabs .nav-link.active { color: #1565C0; border-bottom-color: #1565C0; background: transparent; }
+  .settings-tabs .nav-link:hover { color: #1565C0; }
   .setting-switch-row { padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
   .setting-switch-row:last-child { border-bottom: none; }
 </style>
@@ -127,7 +127,7 @@
               </div>
               @endforeach
             </div>
-            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#940000;border-color:#940000;"><i class="fa fa-save"></i> Save Platform Profile</button>
+            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-save"></i> Save Platform Profile</button>
           </form>
         </div>
 
@@ -181,7 +181,7 @@
                 </div>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#940000;border-color:#940000;"><i class="fa fa-save"></i> Save Registration Settings</button>
+            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-save"></i> Save Registration Settings</button>
           </form>
         </div>
 
@@ -395,7 +395,7 @@
               </div>
               <button type="button" class="btn btn-sm btn-outline-secondary" id="addPaymentMethod"><i class="fa fa-plus"></i> Add Payment Method</button>
             </div>
-            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#940000;border-color:#940000;"><i class="fa fa-save"></i> Save Subscription Policy</button>
+            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-save"></i> Save Subscription Policy</button>
           </form>
         </div>
 
@@ -463,7 +463,7 @@
                 </div>
               </div>
             </div>
-            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#940000;border-color:#940000;"><i class="fa fa-save"></i> Save Mail Settings</button>
+            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-save"></i> Save Mail Settings</button>
           </form>
         </div>
 
@@ -490,7 +490,7 @@
             <div class="form-group">
               <label class="control-label font-weight-bold">Admin IP Allowlist</label>
               <textarea name="admin_ip_allowlist" class="form-control" rows="3" placeholder="One IP per line. Leave empty to allow all.">{{ old('admin_ip_allowlist', $settings['admin_ip_allowlist'] ?? '') }}</textarea>
-              <small class="text-muted">Restricts /admin access to listed IPs (supports CIDR e.g. 192.168.1.0/24).</small>
+              <small class="text-muted">Restricts owner-panel access to listed IPs (supports CIDR e.g. 192.168.1.0/24).</small>
             </div>
             <div class="row">
               <div class="col-md-6">
@@ -628,7 +628,7 @@
               </div>
             </div>
             @endforeach
-            <button type="submit" class="btn btn-primary settings-save-btn mt-3" style="background-color:#940000;border-color:#940000;"><i class="fa fa-save"></i> Save Security Settings</button>
+            <button type="submit" class="btn btn-primary settings-save-btn mt-3" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-save"></i> Save Security Settings</button>
           </form>
 
           <hr>

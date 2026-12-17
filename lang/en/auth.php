@@ -2,9 +2,11 @@
 
 return [
     'sign_in' => 'Sign In',
+    'username' => 'Username',
     'email' => 'Email',
     'password' => 'Password',
     'remember_me' => 'Remember Me',
+    'stay_signed_in' => 'Stay Signed in',
     'email_placeholder' => 'Enter your email address',
     'password_placeholder' => 'Enter your password',
     'signing_in' => 'Signing in...',
@@ -12,7 +14,7 @@ return [
     'hide_password' => 'Hide password',
     'login_title' => 'Login',
     'seo' => [
-        'login_description' => 'Sign in to your Mauzo Link business account — POS, inventory, and owner reports.',
+        'login_description' => 'Sign in to the Mauzo Link platform owner control panel.',
         'register_description' => 'Register your shop on Mauzo Link — Tanzanian cloud POS with branches, debts, invoices, shift closing, and mobile selling.',
     ],
     'pending_approval' => 'Your registration is pending approval. We will notify you once your account is activated.',
@@ -21,6 +23,7 @@ return [
     'account_inactive' => 'Your account is inactive. Please contact your administrator.',
     'account_deactivated' => 'Your account has been deactivated. Contact your administrator.',
     'invalid_credentials' => 'The provided credentials do not match our records.',
+    'owner_app_only' => 'This portal is for platform owners only. Business users should sign in on the business app.',
     'attempts_remaining' => 'Wrong password. You have :count more attempt before your account is locked for 24 hours.',
     'ip_blocked' => 'Too many failed sign-in attempts from this network. Sign-in is blocked until :time, or contact the administrator.',
     'account_locked' => 'Your account is locked after too many wrong password attempts. It will unlock on :time, or contact the administrator to unlock it.',

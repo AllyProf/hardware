@@ -273,7 +273,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/money-shorts/{dayClosing}/salary-deduction', [MoneyShortController::class, 'recordSalaryDeduction']);
         Route::delete('/money-shorts/settlements/{settlement}', [MoneyShortController::class, 'undoSettlement']);
 
-        // Petty Cash
+        // Expenses
         Route::get('/petty-cash', [PettyCashController::class, 'index']);
         Route::get('/petty-cash/balances', [PettyCashController::class, 'balances']);
         Route::post('/petty-cash', [PettyCashController::class, 'store']);

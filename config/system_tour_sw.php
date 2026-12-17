@@ -169,7 +169,7 @@ return [
         ],
         [
             'element' => '[data-tour="menu-petty-cash"]',
-            'title' => 'Petty Cash — Petty Cash',
+            'title' => 'Gharama — Gharama',
             'intro' => 'Simamia matumizi madogo ya pesa taslimu ndani ya biashara.',
             'plan_feature' => 'petty_cash',
             'any_permissions' => ['manage_petty_cash'],

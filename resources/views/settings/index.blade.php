@@ -173,6 +173,9 @@
           <a class="nav-link {{ $activeTab === 'profile' ? 'active' : '' }}" data-toggle="tab" href="#tab-profile"><i class="fa fa-building"></i> {{ __('settings.tabs.profile') }}</a>
         </li>
         <li class="nav-item">
+          <a class="nav-link {{ $activeTab === 'stock' ? 'active' : '' }}" data-toggle="tab" href="#tab-stock"><i class="fa fa-cubes"></i> {{ __('settings.tabs.stock') }}</a>
+        </li>
+        <li class="nav-item">
           <a class="nav-link {{ $activeTab === 'finance' ? 'active' : '' }}" data-toggle="tab" href="#tab-finance"><i class="fa fa-money"></i> {{ __('settings.tabs.finance') }}</a>
         </li>
         <li class="nav-item">
@@ -329,6 +332,37 @@
           </form>
         </div>
 
+        {{-- STOCK --}}
+        <div class="tab-pane fade {{ $activeTab === 'stock' ? 'show active' : '' }}" id="tab-stock">
+          <h5 class="mb-1 text-muted"><i class="fa fa-cubes"></i> {{ __('settings.stock.title') }}</h5>
+          <p class="text-muted small mb-4">{{ __('settings.stock.intro') }}</p>
+          @php
+            $hasMainStoreRaw = old('has_main_store', ($automation['has_main_store'] ?? true) ? '1' : '0');
+            $hasMainStore = in_array((string) $hasMainStoreRaw, ['1', 'true'], true);
+          @endphp
+          <form method="POST" action="{{ route('settings.stock.update') }}" class="settings-form">
+            @csrf @method('PUT')
+            <p class="font-weight-bold mb-3">{{ __('settings.stock.has_main_store') }}</p>
+            <div class="custom-control custom-radio mb-3">
+              <input type="radio" id="has_main_store_yes" name="has_main_store" value="1" class="custom-control-input" {{ $hasMainStore ? 'checked' : '' }}>
+              <label class="custom-control-label" for="has_main_store_yes">
+                <strong>{{ __('settings.stock.yes_title') }}</strong>
+                <br><small class="text-muted">{{ __('settings.stock.yes_help') }}</small>
+              </label>
+            </div>
+            <div class="custom-control custom-radio mb-4">
+              <input type="radio" id="has_main_store_no" name="has_main_store" value="0" class="custom-control-input" {{ ! $hasMainStore ? 'checked' : '' }}>
+              <label class="custom-control-label" for="has_main_store_no">
+                <strong>{{ __('settings.stock.no_title') }}</strong>
+                <br><small class="text-muted">{{ __('settings.stock.no_help') }}</small>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#1565C0;border-color:#1565C0;">
+              <i class="fa fa-save"></i> {{ __('settings.stock.save') }}
+            </button>
+          </form>
+        </div>
+
         {{-- APPEARANCE --}}
         <div class="tab-pane fade {{ $activeTab === 'appearance' ? 'show active' : '' }}" id="tab-appearance">
           <h5 class="mb-1 text-muted"><i class="fa fa-picture-o"></i> Background Wallpaper</h5>
@@ -372,8 +406,8 @@
 
             <div class="alert alert-light border small mb-3">
               <i class="fa fa-info-circle text-primary"></i>
-              Owner petty cash can be issued from <strong>profit</strong> or <strong>circulation</strong> per transaction on the
-              <a href="{{ route('petty-cash.index') }}">Petty Cash</a> page.
+              Owner expenses can be recorded from <strong>profit</strong> or <strong>circulation</strong> per transaction on the
+              <a href="{{ route('petty-cash.index') }}">Expense</a> page.
             </div>
 
             <button type="submit" class="btn btn-primary settings-save-btn" style="background-color:#940000;border-color:#940000;">
@@ -1051,8 +1085,7 @@
             <tr><th>Branches Registered</th><td>{{ $business->branches()->count() }}</td></tr>
           </table>
 
-          <p class="small text-muted">Plan changes and renewals are managed by the platform administrator. Use the payment instructions above, then contact support once paid.</p>
-          <a href="{{ route('tickets.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-question-circle"></i> Contact Support</a>
+          <p class="small text-muted">Plan details for this shop are shown above for reference.</p>
         </div>
       </div>
     </div>
@@ -1062,7 +1095,7 @@
     <div class="tile settings-sidebar-tile">
       <h3 class="tile-title">Quick Links</h3>
       <div class="tile-body list-group list-group-flush">
-        <a href="{{ route('petty-cash.index') }}" class="list-group-item list-group-item-action"><i class="fa fa-money text-primary"></i> Petty Cash</a>
+        <a href="{{ route('petty-cash.index') }}" class="list-group-item list-group-item-action"><i class="fa fa-money text-primary"></i> Expense</a>
         <a href="{{ route('owner-reports.index') }}" class="list-group-item list-group-item-action"><i class="fa fa-list-alt text-primary"></i> Master Sheet</a>
         <a href="{{ route('debts.index') }}" class="list-group-item list-group-item-action"><i class="fa fa-credit-card text-danger"></i> Debt Management</a>
         <a href="{{ route('employees.index') }}" class="list-group-item list-group-item-action"><i class="fa fa-users text-info"></i> Staff Management</a>

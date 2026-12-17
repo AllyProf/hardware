@@ -42,7 +42,7 @@
           ])
         </div>
 
-        <button type="submit" class="btn btn-primary" style="background:#940000;border-color:#940000"><i class="fa fa-save"></i> Save Role</button>
+        <button type="submit" class="btn btn-primary" style="background:#1565C0;border-color:#1565C0"><i class="fa fa-save"></i> Save Role</button>
         <a href="{{ route('admin.platform-roles.index') }}" class="btn btn-secondary">Cancel</a>
       </form>
     </div>

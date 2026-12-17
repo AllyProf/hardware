@@ -28,24 +28,29 @@ class InitialSetupSeeder extends Seeder
 
         // 2. Create Default Business
         $business = \App\Models\Business::create([
-            'name' => 'My Spare Parts Shop',
-            'email' => 'shop@spareparts.com',
-            'address' => 'Arusha, Tanzania',
-            'phone' => '255123456789',
+            'name' => 'Hardware Demo Shop',
+            'email' => 'owner@spareparts.com',
+            'address' => 'Moshi, Kilimanjaro, Tanzania',
+            'phone' => '+255712000001',
             'plan_id' => $proPlan->id,
-            'expiry_date' => now()->addMonth()
+            'operation_mode' => \App\Models\Business::OPERATION_RETAIL,
+            'expiry_date' => now()->addYear(),
+            'circulation_balance' => 5000000,
+            'automation_settings' => ['has_main_store' => true],
         ]);
 
-        \App\Models\Branch::createDefaultForBusiness($business);
-
         // 2. Create Business Owner
-        \App\Models\User::create([
+        $owner = \App\Models\User::create([
             'name' => 'Business Owner',
             'email' => 'owner@spareparts.com',
             'password' => \Illuminate\Support\Facades\Hash::make('password123'),
             'business_id' => $business->id,
-            'role' => 'owner'
+            'role' => 'owner',
+            'is_active' => true,
         ]);
+
+        $business->update(['owner_user_id' => $owner->id]);
+        \App\Models\Branch::createDefaultForBusiness($business->fresh());
 
         // 3. Create Default Packaging Types for this business
         \App\Models\Packaging::create(['business_id' => $business->id, 'name' => 'Piece']);

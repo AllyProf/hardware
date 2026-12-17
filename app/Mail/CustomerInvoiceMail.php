@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Sale;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -27,9 +28,18 @@ class CustomerInvoiceMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: $this->subjectLine,
-        );
+        $fromAddress = (string) config('mail.from.address', '');
+        $fromName = trim((string) ($this->business->name ?: config('mail.from.name') ?: config('app.name') ?: 'Hardware'));
+        if (preg_match('/mauzo\s*link/i', $fromName)) {
+            $fromName = trim((string) ($this->business->name ?: 'Hardware'));
+        }
+
+        $envelope = ['subject' => $this->subjectLine];
+        if ($fromAddress !== '') {
+            $envelope['from'] = new Address($fromAddress, $fromName);
+        }
+
+        return new Envelope(...$envelope);
     }
 
     public function content(): Content

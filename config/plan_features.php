@@ -10,7 +10,7 @@ return [
             'live_sales_pulse' => 'Live Sales Pulse',
         ],
         'Finance & Targets' => [
-            'petty_cash' => 'Petty Cash Management',
+            'petty_cash' => 'Expense Management',
             'sales_targets' => 'Sales Targets',
         ],
         'Operations' => [

@@ -523,7 +523,7 @@ class PlatformSmsService
         }
 
         try {
-            $result = $this->smsService->sendSms($formattedPhone, $message);
+            $result = $this->smsService->sendSms($formattedPhone, $message, $this->platformName());
             $success = (bool) ($result['success'] ?? false);
 
             $log->update([
@@ -560,7 +560,7 @@ class PlatformSmsService
 
     private function platformName(): string
     {
-        return (string) $this->settings->get('platform_name', 'Mauzo Link');
+        return (string) $this->settings->get('platform_name', config('app.name', 'Hardware'));
     }
 
     private function supportContactPhone(): string
@@ -622,7 +622,7 @@ class PlatformSmsService
         }
 
         try {
-            $result = $this->smsService->sendSms($log->phone, $log->message);
+            $result = $this->smsService->sendSms($log->phone, $log->message, $this->platformName());
             $success = (bool) ($result['success'] ?? false);
 
             $log->update([

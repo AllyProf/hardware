@@ -660,7 +660,7 @@ class DayClosingHandoverService extends DayClosingController
         $this->forBusiness($businessId);
         Auth::setUser($owner);
 
-        if ($owner->role !== 'owner') {
+        if (! in_array($owner->role, ['owner', 'super_admin'], true)) {
             throw ValidationException::withMessages([
                 'owner' => 'Only the business owner can post direct POS sales.',
             ]);
@@ -680,7 +680,7 @@ class DayClosingHandoverService extends DayClosingController
         $this->forBusiness($businessId);
         Auth::setUser($owner);
 
-        if ($owner->role !== 'owner') {
+        if (! in_array($owner->role, ['owner', 'super_admin'], true)) {
             throw ValidationException::withMessages([
                 'owner' => 'Only the business owner can post direct POS sales.',
             ]);
@@ -816,7 +816,7 @@ class DayClosingHandoverService extends DayClosingController
      */
     private function buildOwnerDirectApiBlock(User $owner, int $businessId, string $date): array
     {
-        if ($owner->role !== 'owner') {
+        if (! in_array($owner->role, ['owner', 'super_admin'], true)) {
             return [
                 'available' => false,
                 'can_post' => false,

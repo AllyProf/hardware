@@ -32,6 +32,7 @@ return [
         'unit' => 'Unit',
         'current_stock' => 'Current Stock',
         'selling_price' => 'Selling Price(s)',
+        'buying_price' => 'Buying Price',
         'holding_value' => 'Holding Value',
         'description' => 'Description',
         'amount' => 'Amount',

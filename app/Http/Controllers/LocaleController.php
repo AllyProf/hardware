@@ -16,6 +16,6 @@ class LocaleController extends Controller
 
         $locales->set($locale, $request->user());
 
-        return redirect()->back(fallback: route('landing.index'));
+        return redirect()->back(fallback: route('login'));
     }
 }

@@ -72,7 +72,7 @@
 
     {{-- Database --}}
     <div class="col-md-4 mb-3">
-      <div class="tile h-100" style="border-left: 4px solid #940000;">
+      <div class="tile h-100" style="border-left: 4px solid #1565C0;">
         <div class="tile-body">
           <h5><i class="fa fa-database"></i> Database</h5>
           <div class="h4 font-weight-bold">{{ number_format($dbSize, 1) }} <small>MB</small></div>
@@ -129,7 +129,7 @@
           <input type="date" id="date" name="date" class="form-control" value="{{ $date }}" onchange="this.form.submit()">
         </div>
         <div>
-          <span class="badge badge-danger" style="font-size:1rem;padding:8px 12px;background-color:#940000;">
+          <span class="badge badge-danger" style="font-size:1rem;padding:8px 12px;background-color:#1565C0;">
             Total Logged Actions: <strong>{{ number_format($totalActions) }}</strong>
           </span>
         </div>
@@ -161,14 +161,14 @@
               <td>
                 <div class="d-flex align-items-center">
                   <div class="progress flex-grow-1 mr-3" style="height:12px;border-radius:6px;background-color:#f5f5f5;">
-                    <div class="progress-bar" role="progressbar" style="width:{{ $row['percent'] }}%;background-color:#940000;"></div>
+                    <div class="progress-bar" role="progressbar" style="width:{{ $row['percent'] }}%;background-color:#1565C0;"></div>
                   </div>
-                  <span class="font-weight-bold" style="color:#940000;min-width:50px;text-align:right;">{{ $row['percent'] }}%</span>
+                  <span class="font-weight-bold" style="color:#1565C0;min-width:50px;text-align:right;">{{ $row['percent'] }}%</span>
                 </div>
               </td>
               <td class="text-center">
                 <a href="{{ route('admin.audit-logs.index', ['business_id'=>$row['business_id'],'date_from'=>$date,'date_to'=>$date]) }}"
-                   class="btn btn-sm btn-outline-danger" style="border-color:#940000;color:#940000;">
+                   class="btn btn-sm btn-outline-danger" style="border-color:#1565C0;color:#1565C0;">
                   <i class="fa fa-eye mr-1"></i> View Actions
                 </a>
               </td>

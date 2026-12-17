@@ -164,7 +164,6 @@ class ItemController extends ApiController
         $business = $this->requireBusiness();
         $context = $this->itemFormContext($business, $request->user());
 
-        $maxItems = (int) ($business->plan?->max_items ?? 0);
         $currentCount = Item::query()->where('business_id', $business->id)->count();
 
         return $this->success([
@@ -175,9 +174,9 @@ class ItemController extends ApiController
             'packagings' => $context['packagings'],
             'branch_filter_id' => $context['branch_filter_id'],
             'plan' => [
-                'max_items' => $maxItems > 0 ? $maxItems : null,
+                'max_items' => null,
                 'current_items' => $currentCount,
-                'can_add' => $maxItems <= 0 || $currentCount < $maxItems,
+                'can_add' => true,
             ],
             'fields' => [
                 'name' => ['required' => true],
@@ -264,17 +263,6 @@ class ItemController extends ApiController
 
         try {
             $business = $this->requireBusiness();
-            $maxItems = (int) ($business->plan?->max_items ?? 0);
-
-            if ($maxItems > 0) {
-                $currentItemsCount = Item::query()->where('business_id', $business->id)->count();
-                if ($currentItemsCount >= $maxItems) {
-                    return $this->error(
-                        "You have reached the maximum limit of {$maxItems} items for your current plan. Please upgrade to add more.",
-                        422
-                    );
-                }
-            }
 
             $typeKeys = $this->branchBusinessTypeKeys($business, $request->user());
 

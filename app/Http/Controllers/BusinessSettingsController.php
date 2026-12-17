@@ -94,6 +94,38 @@ class BusinessSettingsController extends Controller
             ->with('success', 'Business profile updated successfully.');
     }
 
+    public function updateStock(Request $request)
+    {
+        $this->authorizeAny(['manage_business_settings']);
+
+        $request->validate([
+            'has_main_store' => 'required|in:0,1',
+        ]);
+
+        $business = Auth::user()->business;
+        $hasMainStore = $request->input('has_main_store') === '1';
+
+        $business->update([
+            'automation_settings' => array_merge(
+                $business->automation_settings ?? [],
+                ['has_main_store' => $hasMainStore]
+            ),
+        ]);
+
+        $business->refresh();
+
+        if ($hasMainStore) {
+            \App\Models\Branch::ensureMainAndSellingStock($business);
+            $message = 'Store Stock enabled. Receive into Store Stock, then move items to Selling Stock before selling.';
+        } else {
+            \App\Models\Branch::ensureSingleShopLocation($business);
+            $message = 'Store Stock disabled. Receive and sell from the same shop stock.';
+        }
+
+        return redirect()->route('settings.index', ['tab' => 'stock'])
+            ->with('success', $message);
+    }
+
     public function updateAppearance(Request $request)
     {
         $this->authorizeAny(['manage_business_settings']);

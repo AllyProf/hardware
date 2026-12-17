@@ -40,7 +40,7 @@
       </ul>
     </li>
     @endif
-    @if(!empty($canSwitchBranch) && ($ownerBranches ?? collect())->isNotEmpty())
+    @if(!empty($canSwitchBranch) && ($ownerBranches ?? collect())->isNotEmpty() && business_has_main_store())
     <li class="dropdown app-nav__action app-nav__branch">
       <a class="app-nav__item app-nav__branch-toggle" href="#" data-toggle="dropdown" aria-label="{{ __('common.switch_branch') }}" title="{{ __('common.switch_branch') }}">
         <span class="branch-switch-label">{{ $activeBranchLabel ?? __('common.branch') }}</span>
@@ -179,9 +179,7 @@
         @endif
       </a>
       <ul class="dropdown-menu settings-menu dropdown-menu-right">
-        @if(Auth::user()->isPlatformAdmin())
-        <li><a class="dropdown-item" href="{{ route('admin.settings.index') }}"><i class="fa fa-cog fa-lg"></i> {{ __('common.settings') }}</a></li>
-        @elseif(Auth::user()->role === 'owner')
+        @if(Auth::user()->role === 'owner' || Auth::user()->isPlatformAdmin())
         <li><a class="dropdown-item" href="{{ route('settings.index') }}"><i class="fa fa-cog fa-lg"></i> {{ __('common.settings') }}</a></li>
         @endif
         <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="fa fa-user fa-lg"></i> {{ __('common.profile') }}</a></li>

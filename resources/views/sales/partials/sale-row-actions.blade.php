@@ -39,11 +39,11 @@
       <i class="fa fa-ellipsis-v"></i>
     </button>
     <div class="dropdown-menu dropdown-menu-right sale-actions-dropdown">
-      <a class="dropdown-item" href="{{ route('invoices.show', $sale->id) }}">
-        <i class="fa fa-file-text-o fa-fw text-muted"></i> Invoice
+      <a class="dropdown-item" href="{{ route('sales.show', ['sale' => $sale->id, 'print' => 1]) }}" target="_blank">
+        <i class="fa fa-print fa-fw text-muted"></i> Print receipt
       </a>
       <a class="dropdown-item" href="{{ route('sales.show', $sale->id) }}">
-        <i class="fa fa-eye fa-fw text-muted"></i> Receipt
+        <i class="fa fa-eye fa-fw text-muted"></i> View receipt
       </a>
       @if($canPay)
         <div class="dropdown-divider"></div>

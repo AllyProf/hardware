@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Petty Cash')
+@section('title', 'Expenses')
 
 @section('styles')
 <style>
-  .balance-card { border-left: 4px solid #940000; }
+  .balance-card { border-left: 4px solid #1565C0; }
   .balance-card.profit { border-left-color: #28a745; }
   .fund-badge-circulation { background: #e3f2fd; color: #1565c0; }
   .fund-badge-profit { background: #e8f5e9; color: #2e7d32; }
@@ -12,7 +12,7 @@
   .balance-preview {
     background: #f8f9fa;
     border: 1px solid #dee2e6;
-    border-left: 4px solid #940000;
+    border-left: 4px solid #1565C0;
     border-radius: 4px;
     padding: 12px 14px;
   }
@@ -25,8 +25,8 @@
     transition: border-color 0.2s, background 0.2s;
   }
   .fund-option-card.active {
-    border-color: #940000;
-    background: #fff5f5;
+    border-color: #1565C0;
+    background: #e3f2fd;
   }
   .fund-option-card .available-amount {
     font-family: 'Courier New', Courier, monospace;
@@ -43,13 +43,29 @@
     border: 1px solid #dee2e6; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #fff;
   }
   .petty-cash-page .pc-mobile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-  .petty-cash-page .pc-mobile-date { font-weight: 700; color: #940000; }
+  .petty-cash-page .pc-mobile-date { font-weight: 700; color: #1565C0; }
   .petty-cash-page .pc-mobile-meta { font-size: 0.82rem; color: #6c757d; margin-top: 2px; }
   .petty-cash-page .pc-mobile-desc { font-size: 0.9rem; margin-bottom: 10px; line-height: 1.4; word-break: break-word; }
   .petty-cash-page .pc-mobile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 10px; }
   .petty-cash-page .pc-mobile-stat span { display: block; font-size: 0.72rem; text-transform: uppercase; color: #6c757d; font-weight: 600; letter-spacing: 0.02em; }
   .petty-cash-page .pc-mobile-stat strong { display: block; font-size: 0.88rem; margin-top: 2px; word-break: break-word; }
   .petty-cash-page .pc-mobile-actions { display: flex; align-items: center; padding-top: 8px; border-top: 1px solid #eee; }
+  .petty-cash-page .pc-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  #recordExpenseModal .modal-dialog { max-width: 720px; }
+  #recordExpenseModal .modal-header {
+    background: #1565C0;
+    color: #fff;
+    border-bottom: 0;
+  }
+  #recordExpenseModal .modal-header .close { color: #fff; opacity: 0.9; text-shadow: none; }
+  #recordExpenseModal .form-group { margin-bottom: 0.9rem; }
 
   @media (max-width: 991.98px) {
     .petty-cash-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
@@ -64,23 +80,26 @@
     .petty-cash-page .widget-small .info p { font-size: 14px !important; }
     .petty-cash-page .fund-option-card .d-flex { flex-direction: column; align-items: flex-start !important; gap: 4px; }
     .petty-cash-page .fund-option-card .available-amount { align-self: flex-end; }
+    .petty-cash-page .pc-toolbar { align-items: stretch; }
+    .petty-cash-page .pc-toolbar .btn { width: 100%; }
   }
 </style>
 @endsection
 
 @section('content')
+@php $openExpenseModal = $errors->any() || old('amount') || old('description'); @endphp
 <div class="petty-cash-page">
 <div class="app-title">
   <div>
-    <h1><i class="fa fa-money"></i> Petty Cash</h1>
-    <p>Issue cash from circulation or profit and review history.</p>
+    <h1><i class="fa fa-money"></i> Expenses</h1>
+    <p>Record expenses from circulation or profit and review history.</p>
   </div>
   <ul class="app-breadcrumb breadcrumb">
     @include('layouts.partials._breadcrumb_manual')
     <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
     <li class="breadcrumb-item"><a href="{{ url('/home') }}">Dashboard</a></li>
-    <li class="breadcrumb-item">Finance</li>
-    <li class="breadcrumb-item active">Petty Cash</li>
+    <li class="breadcrumb-item">Cash</li>
+    <li class="breadcrumb-item active">Expenses</li>
   </ul>
 </div>
 
@@ -147,26 +166,128 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12 col-lg-5 mb-3 mb-lg-0">
-    <div class="tile">
-      <h3 class="tile-title"><i class="fa fa-plus-circle"></i> Issue Petty Cash</h3>
-      <div class="tile-body">
-        <form method="POST" action="{{ route('petty-cash.store') }}" id="issuePettyCashForm">
-          @csrf
+<div class="tile">
+  <div class="pc-toolbar">
+    <h3 class="tile-title mb-0"><i class="fa fa-list"></i> Expense History</h3>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#recordExpenseModal" style="background-color:#1565C0;border-color:#1565C0;">
+      <i class="fa fa-plus"></i> Record Expense
+    </button>
+  </div>
+  <div class="tile-body">
+    <form method="GET" action="{{ route('petty-cash.index') }}" class="row mb-3 pc-filter-form" id="historyFilterForm">
+      <input type="hidden" name="date" value="{{ $selectedDate }}">
+      @if($activeBusinessType ?? false)
+        <input type="hidden" name="business_type" value="{{ $activeBusinessType }}">
+      @endif
+      <div class="col-12 col-sm-6 col-md-3 form-group">
+        <label class="small font-weight-bold mb-1">From</label>
+        <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date') }}">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3 form-group">
+        <label class="small font-weight-bold mb-1">To</label>
+        <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date') }}">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3 form-group">
+        <label class="small font-weight-bold mb-1">Source</label>
+        <select name="fund_source" class="form-control form-control-sm">
+          <option value="">All sources</option>
+          <option value="circulation" {{ request('fund_source') === 'circulation' ? 'selected' : '' }}>Circulation</option>
+          <option value="profit" {{ request('fund_source') === 'profit' ? 'selected' : '' }}>Profit</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-3 form-group d-flex align-items-end">
+        <button type="submit" class="btn btn-sm btn-primary btn-block" id="filterHistoryBtn" style="background-color:#1565C0;border-color:#1565C0;"><i class="fa fa-filter"></i> Filter</button>
+      </div>
+    </form>
 
-          <div class="form-group">
-            <label class="control-label font-weight-bold">Issue Date</label>
-            <input type="date" name="expense_date" id="expense_date" class="form-control" value="{{ old('expense_date', $selectedDate) }}" required>
-          </div>
+    <div class="d-lg-none mb-3">
+      @include('petty-cash.partials.expense-mobile-list', [
+        'expenses' => $expenses,
+        'business' => $business,
+        'multiBusiness' => $multiBusiness ?? false,
+        'activeBusinessType' => $activeBusinessType ?? false,
+      ])
+    </div>
 
+    <div class="table-responsive d-none d-lg-block">
+      <table class="table table-hover table-bordered table-sm">
+        <thead class="thead-dark">
+          <tr>
+            <th>{{ __('tables.columns.date') }}</th>
+            @if($multiBusiness ?? false)
+            <th>{{ __('tables.columns.business') }}</th>
+            @endif
+            <th>{{ __('tables.columns.description') }}</th>
+            <th>Purpose</th>
+            <th>Issued To</th>
+            <th>Source</th>
+            <th class="text-right">Amount</th>
+            <th>Recorded By</th>
+            <th class="text-center" style="width:60px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($expenses as $expense)
+            @php $isLocked = $expense->report && $expense->report->status === 'finalized'; @endphp
+            <tr>
+              <td nowrap>{{ $expense->expense_date->format('d M, Y') }}</td>
+              @if($multiBusiness ?? false)
+              <td nowrap>{{ $expense->business_type_key ? $expense->businessTypeLabel($business) : '—' }}</td>
+              @endif
+              <td style="max-width:280px;">{{ Str::limit($expense->description, 100) }}</td>
+              <td><span class="badge badge-light border">{{ $expense->categoryLabel() }}</span></td>
+              <td>{{ $expense->issuedTo->name ?? '—' }}</td>
+              <td>
+                <span class="badge fund-badge-{{ $expense->fund_source ?? 'circulation' }}">
+                  {{ $expense->fundSourceLabel() }}
+                </span>
+              </td>
+              <td class="text-right font-weight-bold text-danger" nowrap>TZS {{ number_format($expense->amount, 0) }}</td>
+              <td>{{ $expense->recorder->name ?? '—' }}</td>
+              <td class="text-center">
+                @if(! $isLocked)
+                  <form action="{{ route('petty-cash.destroy', $expense) }}" method="POST" class="delete-petty-cash-form">
+                    @csrf @method('DELETE')
+                    <button type="button" class="btn btn-xs btn-danger delete-petty-cash-btn" title="Remove"><i class="fa fa-trash"></i></button>
+                  </form>
+                @else
+                  <span class="text-muted" title="Finalized"><i class="fa fa-lock"></i></span>
+                @endif
+              </td>
+            </tr>
+          @empty
+            <tr><td colspan="{{ ($multiBusiness ?? false) ? 9 : 8 }}" class="text-center py-4 text-muted">No expenses recorded yet{{ ($activeBusinessType ?? false) ? ' for this business' : '' }}.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-center mt-3">
+      {{ $expenses->links() }}
+    </div>
+  </div>
+</div>
+
+{{-- Record Expense Modal --}}
+<div class="modal fade" id="recordExpenseModal" tabindex="-1" role="dialog" aria-labelledby="recordExpenseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <form method="POST" action="{{ route('petty-cash.store') }}" id="issuePettyCashForm">
+        @csrf
+        <div class="modal-header">
+          <h5 class="modal-title" id="recordExpenseModalLabel"><i class="fa fa-plus-circle"></i> Record Expense</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
           <div class="balance-preview mb-3 {{ $balances['is_finalized'] ? 'is-finalized' : 'd-none' }}" id="balancePreview">
             <span id="preview-date-label" class="d-none">{{ \Carbon\Carbon::parse($selectedDate)->format('d M, Y') }}</span>
             <span id="preview-status-badge" class="d-none">{{ $balances['is_finalized'] ? 'Finalized' : 'Open' }}</span>
             <span id="preview-circulation" class="d-none">TZS {{ number_format($balances['available_circulation'], 0) }}</span>
             <span id="preview-profit" class="d-none">TZS {{ number_format($balances['available_profit'], 0) }}</span>
             <div class="alert alert-warning py-2 px-2 mb-0 small {{ $balances['is_finalized'] ? '' : 'd-none' }}" id="finalizedNotice">
-              <i class="fa fa-lock"></i> This day is finalized — you cannot issue petty cash until you pick an open date.
+              <i class="fa fa-lock"></i> This day is finalized — pick an open date.
               @if($nextOpenDate ?? false)
                 <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="useNextOpenDayBtn" data-next-date="{{ $nextOpenDate }}">
                   Use {{ \Carbon\Carbon::parse($nextOpenDate)->format('d M, Y') }}
@@ -178,188 +299,102 @@
           </div>
 
           <div id="issueFormFields" class="{{ $balances['is_finalized'] ? 'issue-form-disabled' : '' }}">
-            @if($multiBusiness ?? false)
-            <div class="form-group">
-              <label class="control-label font-weight-bold">Business / Service</label>
-              <select name="business_type_key" id="business_type_key" class="form-control" required>
-                <option value="">— Select department —</option>
-                @foreach($businessTypes as $type)
-                  <option value="{{ $type['key'] }}" {{ old('business_type_key', $activeBusinessType) === $type['key'] ? 'selected' : '' }}>
-                    {{ $type['label'] }}
-                  </option>
-                @endforeach
-              </select>
-            </div>
-            @endif
-
-            <div class="form-group">
-              <label class="control-label font-weight-bold">Amount (TZS)</label>
-              <input type="number" name="amount" id="issue_amount" class="form-control" min="0.01" step="0.01" max="{{ $initialFundSource === 'profit' ? $balances['available_profit'] : $balances['available_circulation'] }}" value="{{ old('amount') }}" required>
-              <small class="form-text text-muted">Max: <strong id="amount-max-label">TZS {{ number_format($initialFundSource === 'profit' ? $balances['available_profit'] : $balances['available_circulation'], 0) }}</strong></small>
-              <div class="invalid-feedback d-block d-none" id="amount-error">Amount exceeds available balance for the selected source.</div>
-              <small class="form-text text-info d-none" id="fund-source-hint"></small>
-            </div>
-
-            <div class="form-group">
-              <label class="control-label font-weight-bold">Purpose</label>
-              <select name="category" class="form-control" required>
-                @foreach(\App\Models\BusinessOwnerExpense::CATEGORIES as $value => $label)
-                  <option value="{{ $value }}" {{ old('category') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="control-label font-weight-bold">Issue To Staff <span class="text-muted font-weight-normal">(optional)</span></label>
-              <select name="issued_to_user_id" class="form-control">
-                <option value="">— Not linked to a staff member —</option>
-                @foreach($staffMembers as $member)
-                  <option value="{{ $member->id }}" {{ (string) old('issued_to_user_id') === (string) $member->id ? 'selected' : '' }}>
-                    {{ $member->name }}
-                  </option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="control-label font-weight-bold">Description</label>
-              <textarea name="description" class="form-control" rows="3" maxlength="1000" placeholder="Reason for this payment" required>{{ old('description') }}</textarea>
-            </div>
-
-            <div class="form-group mb-3">
-              <label class="control-label font-weight-bold d-block mb-2">Issue From</label>
-              <input type="hidden" name="fund_source" id="fund_source" value="{{ $initialFundSource }}">
-
-              <div class="fund-option-card mb-2 {{ $initialFundSource === 'circulation' ? 'active' : '' }}" data-fund="circulation">
-                <div class="custom-control custom-radio">
-                  <input type="radio" id="fund_circulation" class="custom-control-input fund-source-radio" value="circulation" {{ $initialFundSource === 'circulation' ? 'checked' : '' }}>
-                  <label class="custom-control-label w-100" for="fund_circulation">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <strong>Money in Circulation</strong>
-                      <span class="available-amount text-primary" id="fund-circulation-amount">TZS {{ number_format($balances['available_circulation'], 0) }}</span>
-                    </div>
-                  </label>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="control-label font-weight-bold">Date</label>
+                  <input type="date" name="expense_date" id="expense_date" class="form-control" value="{{ old('expense_date', $selectedDate) }}" required>
                 </div>
-              </div>
 
-              <div class="fund-option-card {{ $initialFundSource === 'profit' ? 'active' : '' }}" data-fund="profit">
-                <div class="custom-control custom-radio">
-                  <input type="radio" id="fund_profit" class="custom-control-input fund-source-radio" value="profit" {{ $initialFundSource === 'profit' ? 'checked' : '' }}>
-                  <label class="custom-control-label w-100" for="fund_profit">
-                    <div class="d-flex justify-content-between align-items-center">
-                      <strong>Profit</strong>
-                      <span class="available-amount text-success" id="fund-profit-amount">TZS {{ number_format($balances['available_profit'], 0) }}</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-block" id="issueSubmitBtn" style="background-color:#940000;border-color:#940000;">
-              <i class="fa fa-check"></i> Issue Petty Cash
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-12 col-lg-7">
-    <div class="tile">
-      <h3 class="tile-title"><i class="fa fa-list"></i> Petty Cash History</h3>
-      <div class="tile-body">
-        <form method="GET" action="{{ route('petty-cash.index') }}" class="row mb-3 pc-filter-form" id="historyFilterForm">
-          <input type="hidden" name="date" value="{{ $selectedDate }}">
-          @if($activeBusinessType ?? false)
-            <input type="hidden" name="business_type" value="{{ $activeBusinessType }}">
-          @endif
-          <div class="col-12 col-sm-6 col-md-3 form-group">
-            <label class="small font-weight-bold mb-1">From</label>
-            <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date') }}">
-          </div>
-          <div class="col-12 col-sm-6 col-md-3 form-group">
-            <label class="small font-weight-bold mb-1">To</label>
-            <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date') }}">
-          </div>
-          <div class="col-12 col-sm-6 col-md-3 form-group">
-            <label class="small font-weight-bold mb-1">Source</label>
-            <select name="fund_source" class="form-control form-control-sm">
-              <option value="">All sources</option>
-              <option value="circulation" {{ request('fund_source') === 'circulation' ? 'selected' : '' }}>Circulation</option>
-              <option value="profit" {{ request('fund_source') === 'profit' ? 'selected' : '' }}>Profit</option>
-            </select>
-          </div>
-          <div class="col-12 col-sm-6 col-md-3 form-group d-flex align-items-end">
-            <button type="submit" class="btn btn-sm btn-primary btn-block" id="filterHistoryBtn"><i class="fa fa-filter"></i> Filter</button>
-          </div>
-        </form>
-
-        <div class="d-lg-none mb-3">
-          @include('petty-cash.partials.expense-mobile-list', [
-            'expenses' => $expenses,
-            'business' => $business,
-            'multiBusiness' => $multiBusiness ?? false,
-            'activeBusinessType' => $activeBusinessType ?? false,
-          ])
-        </div>
-
-        <div class="table-responsive d-none d-lg-block">
-          <table class="table table-hover table-bordered table-sm">
-            <thead class="thead-dark">
-              <tr>
-                <th>{{ __('tables.columns.date') }}</th>
                 @if($multiBusiness ?? false)
-                <th>{{ __('tables.columns.business') }}</th>
+                <div class="form-group">
+                  <label class="control-label font-weight-bold">Business / Service</label>
+                  <select name="business_type_key" id="business_type_key" class="form-control" required>
+                    <option value="">— Select department —</option>
+                    @foreach($businessTypes as $type)
+                      <option value="{{ $type['key'] }}" {{ old('business_type_key', $activeBusinessType) === $type['key'] ? 'selected' : '' }}>
+                        {{ $type['label'] }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
                 @endif
-                <th>{{ __('tables.columns.description') }}</th>
-                <th>Purpose</th>
-                <th>Issued To</th>
-                <th>Source</th>
-                <th class="text-right">Amount</th>
-                <th>Recorded By</th>
-                <th class="text-center" style="width:60px;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse($expenses as $expense)
-                @php $isLocked = $expense->report && $expense->report->status === 'finalized'; @endphp
-                <tr>
-                  <td nowrap>{{ $expense->expense_date->format('d M, Y') }}</td>
-                  @if($multiBusiness ?? false)
-                  <td nowrap>{{ $expense->business_type_key ? $expense->businessTypeLabel($business) : '—' }}</td>
-                  @endif
-                  <td style="max-width:220px;">{{ Str::limit($expense->description, 80) }}</td>
-                  <td><span class="badge badge-light border">{{ $expense->categoryLabel() }}</span></td>
-                  <td>{{ $expense->issuedTo->name ?? '—' }}</td>
-                  <td>
-                    <span class="badge fund-badge-{{ $expense->fund_source ?? 'circulation' }}">
-                      {{ $expense->fundSourceLabel() }}
-                    </span>
-                  </td>
-                  <td class="text-right font-weight-bold text-danger" nowrap>TZS {{ number_format($expense->amount, 0) }}</td>
-                  <td>{{ $expense->recorder->name ?? '—' }}</td>
-                  <td class="text-center">
-                    @if(! $isLocked)
-                      <form action="{{ route('petty-cash.destroy', $expense) }}" method="POST" class="delete-petty-cash-form">
-                        @csrf @method('DELETE')
-                        <button type="button" class="btn btn-xs btn-danger delete-petty-cash-btn" title="Remove"><i class="fa fa-trash"></i></button>
-                      </form>
-                    @else
-                      <span class="text-muted" title="Finalized"><i class="fa fa-lock"></i></span>
-                    @endif
-                  </td>
-                </tr>
-              @empty
-                <tr><td colspan="{{ ($multiBusiness ?? false) ? 9 : 8 }}" class="text-center py-4 text-muted">No petty cash issued yet{{ ($activeBusinessType ?? false) ? ' for this business' : '' }}.</td></tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
 
-        <div class="d-flex justify-content-center mt-3">
-          {{ $expenses->links() }}
+                <div class="form-group">
+                  <label class="control-label font-weight-bold">Amount (TZS)</label>
+                  <input type="number" name="amount" id="issue_amount" class="form-control" min="0.01" step="0.01" max="{{ $initialFundSource === 'profit' ? $balances['available_profit'] : $balances['available_circulation'] }}" value="{{ old('amount') }}" required>
+                  <small class="form-text text-muted">Max: <strong id="amount-max-label">TZS {{ number_format($initialFundSource === 'profit' ? $balances['available_profit'] : $balances['available_circulation'], 0) }}</strong></small>
+                  <div class="invalid-feedback d-block d-none" id="amount-error">Amount exceeds available balance for the selected source.</div>
+                  <small class="form-text text-info d-none" id="fund-source-hint"></small>
+                </div>
+
+                <div class="form-group">
+                  <label class="control-label font-weight-bold">Purpose</label>
+                  <select name="category" class="form-control" required>
+                    @foreach(\App\Models\BusinessOwnerExpense::CATEGORIES as $value => $label)
+                      <option value="{{ $value }}" {{ old('category') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                    @endforeach
+                  </select>
+                </div>
+
+                <div class="form-group mb-md-0">
+                  <label class="control-label font-weight-bold">Issue To Staff <span class="text-muted font-weight-normal">(optional)</span></label>
+                  <select name="issued_to_user_id" class="form-control">
+                    <option value="">— Not linked to a staff member —</option>
+                    @foreach($staffMembers as $member)
+                      <option value="{{ $member->id }}" {{ (string) old('issued_to_user_id') === (string) $member->id ? 'selected' : '' }}>
+                        {{ $member->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="control-label font-weight-bold">Description</label>
+                  <textarea name="description" class="form-control" rows="4" maxlength="1000" placeholder="Reason for this expense" required>{{ old('description') }}</textarea>
+                </div>
+
+                <div class="form-group mb-0">
+                  <label class="control-label font-weight-bold d-block mb-2">Pay From</label>
+                  <input type="hidden" name="fund_source" id="fund_source" value="{{ $initialFundSource }}">
+
+                  <div class="fund-option-card mb-2 {{ $initialFundSource === 'circulation' ? 'active' : '' }}" data-fund="circulation">
+                    <div class="custom-control custom-radio">
+                      <input type="radio" id="fund_circulation" class="custom-control-input fund-source-radio" value="circulation" {{ $initialFundSource === 'circulation' ? 'checked' : '' }}>
+                      <label class="custom-control-label w-100" for="fund_circulation">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <strong>Money in Circulation</strong>
+                          <span class="available-amount text-primary" id="fund-circulation-amount">TZS {{ number_format($balances['available_circulation'], 0) }}</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="fund-option-card {{ $initialFundSource === 'profit' ? 'active' : '' }}" data-fund="profit">
+                    <div class="custom-control custom-radio">
+                      <input type="radio" id="fund_profit" class="custom-control-input fund-source-radio" value="profit" {{ $initialFundSource === 'profit' ? 'checked' : '' }}>
+                      <label class="custom-control-label w-100" for="fund_profit">
+                        <div class="d-flex justify-content-between align-items-center">
+                          <strong>Profit</strong>
+                          <span class="available-amount text-success" id="fund-profit-amount">TZS {{ number_format($balances['available_profit'], 0) }}</span>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="issueSubmitBtn" style="background-color:#1565C0;border-color:#1565C0;">
+            <i class="fa fa-check"></i> Save Expense
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -372,6 +407,7 @@ jQuery(function($) {
   const balancesUrl = @json(route('petty-cash.balances'));
   const activeBusinessType = @json($activeBusinessType ?? null);
   const defaultFundSource = @json($defaultFundSource ?? ($business->expense_deduct_from ?? 'circulation'));
+  const openExpenseModal = @json((bool) $openExpenseModal);
   let userPickedFundSource = false;
   let currentBalances = {
     available_circulation: {{ $balances['available_circulation'] }},
@@ -470,7 +506,7 @@ jQuery(function($) {
     if (amount && amount > max && altMax > 0) {
       const altLabel = altSource === 'profit' ? 'Profit' : 'Money in Circulation';
       $('#amount-error').removeClass('d-none');
-      $hint.removeClass('d-none').text(formatMoney(altMax) + ' is available in ' + altLabel + ' — switch Issue From above.');
+      $hint.removeClass('d-none').text(formatMoney(altMax) + ' is available in ' + altLabel + ' — switch Pay From above.');
       $('#issueSubmitBtn').prop('disabled', true);
     } else if (amount && amount > max) {
       $('#amount-error').removeClass('d-none');
@@ -594,7 +630,7 @@ jQuery(function($) {
     const max = maxForSelectedSource();
     if (currentBalances.is_finalized) {
       e.preventDefault();
-      Swal.fire('Day Finalized', 'You cannot issue petty cash on a finalized date.', 'warning');
+      Swal.fire('Day Finalized', 'You cannot record an expense on a finalized date.', 'warning');
       return;
     }
     if (!amount || amount <= 0) {
@@ -608,7 +644,7 @@ jQuery(function($) {
       return;
     }
 
-    setButtonLoading($('#issueSubmitBtn'), true, 'Issuing...');
+    setButtonLoading($('#issueSubmitBtn'), true, 'Saving...');
   });
 
   $('#historyFilterForm').on('submit', function() {
@@ -619,11 +655,11 @@ jQuery(function($) {
     const form = $(this).closest('form');
     const $btn = $(this);
     Swal.fire({
-      title: 'Remove this petty cash entry?',
-      text: 'This will restore the issued amount to the selected fund.',
+      title: 'Remove this expense?',
+      text: 'This will restore the amount to the selected fund.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#940000',
+      confirmButtonColor: '#1565C0',
       confirmButtonText: 'Yes, remove it'
     }).then((result) => {
       if (result.isConfirmed) {
@@ -632,6 +668,10 @@ jQuery(function($) {
       }
     });
   });
+
+  if (openExpenseModal) {
+    $('#recordExpenseModal').modal('show');
+  }
 
   recommendFundSource(currentBalances);
   updateAmountConstraints();

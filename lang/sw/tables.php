@@ -32,6 +32,7 @@ return [
         'unit' => 'Kipimo',
         'current_stock' => 'Stock ya Sasa',
         'selling_price' => 'Bei ya Uuzaji',
+        'buying_price' => 'Bei ya Ununuzi',
         'holding_value' => 'Thamani ya Stock',
         'description' => 'Maelezo',
         'amount' => 'Kiasi',

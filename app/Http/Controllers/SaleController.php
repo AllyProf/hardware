@@ -268,11 +268,12 @@ class SaleController extends Controller
 
         $business = $this->requireCurrentBusiness();
         $retailEnabled = $business->isRetailEnabled();
-        $servicesEnabled = $business->servicesMenuVisible();
+        // Hardware owner app is retail-only.
+        $servicesEnabled = false;
 
-        if (! $retailEnabled && ! $servicesEnabled) {
+        if (! $retailEnabled) {
             return redirect()->route('home')
-                ->with('warning', 'Neither retail nor services POS is enabled for this business.');
+                ->with('warning', 'Retail POS is not enabled for this business.');
         }
 
         $branchFilterId = null;
@@ -704,8 +705,16 @@ class SaleController extends Controller
             abort(403);
         }
         $this->ensureCanCollectOnSale($sale);
-        $sale->load(['items.item', 'items.itemPackaging.packagingType', 'items.service', 'user', 'payments.user']);
-        return view('sales.show', compact('sale'));
+        $sale->load([
+            'business',
+            'items.item',
+            'items.itemPackaging.packagingType',
+            'items.service',
+            'user',
+            'payments.user',
+        ]);
+
+        return view('sales.receipt-thermal', compact('sale'));
     }
 
     public function pay(Request $request, Sale $sale)
@@ -722,9 +731,13 @@ class SaleController extends Controller
 
         $response = $this->processPay($request, $sale);
 
-        if (in_array('success', (array) session('_flash.new', []), true)) {
+        if (session()->has('success')) {
             CashierPaymentGuard::release($sale, Auth::user());
-            session()->flash('receipt_sale_id', $sale->id);
+            $success = session('success');
+
+            return redirect()
+                ->route('sales.show', ['sale' => $sale->id, 'print' => 1])
+                ->with('success', $success);
         }
 
         return $response;

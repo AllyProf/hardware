@@ -4,46 +4,126 @@
 
 @section('styles')
 <style>
-  .supply-page .qty-input { max-width: 110px; }
-  .supply-page .unit-select { min-width: 120px; }
-  .supply-page .filter-tabs,
-  .supply-page .category-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .supply-page .filter-tab,
-  .supply-page .category-tab {
-    cursor: pointer; padding: 5px 12px; border-radius: 20px; background: #fff; color: #495057;
-    font-size: 12px; border: 1px solid #dee2e6; font-weight: 600;
+  .move-page .move-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    background: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    margin-bottom: 1rem;
   }
-  .supply-page .filter-tab.active,
-  .supply-page .category-tab.active { background: #940000; color: #fff; border-color: #940000; }
-  .supply-page .category-tab:hover:not(.active),
-  .supply-page .filter-tab:hover:not(.active) { border-color: #940000; color: #940000; }
-  .supply-page tr.is-hidden { display: none; }
-  .supply-page tr.is-selected { background: #fff8f0; }
-  .supply-page tr.status-empty { opacity: 0.6; }
-  .supply-page .select-col { width: 42px; text-align: center; }
-  .supply-page .selection-bar {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 10px 14px; margin-top: 12px;
+  .move-page .move-flow .flow-box {
+    background: #fff;
+    border: 1px solid #90caf9;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-weight: 700;
+    color: #1565C0;
   }
-  .supply-page .pager-bar {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  .move-page .move-flow .flow-arrow { color: #1565C0; font-size: 1.1rem; }
+  .move-page .move-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .move-page .items-filter-bars {
+    padding: 0 0 12px;
+    margin-bottom: 4px;
+  }
+  .move-page .items-filter-row-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6c757d;
+    margin-bottom: 6px;
+  }
+  .move-page .category-tabs {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    align-items: stretch;
+    gap: 8px;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #c8cdd3 transparent;
+  }
+  .move-page .category-tabs::-webkit-scrollbar { height: 5px; }
+  .move-page .category-tabs::-webkit-scrollbar-thumb {
+    background: #c8cdd3;
+    border-radius: 4px;
+  }
+  .move-page .category-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  .move-page .qty-input { max-width: 100px; }
+  .move-page .unit-select { min-width: 110px; }
+  .move-page tr.is-hidden { display: none; }
+  .move-page tr.is-selected { background: #eef5fc; }
+  .move-page tr.status-empty { opacity: 0.55; }
+  .move-page .select-col { width: 42px; text-align: center; }
+  .move-page .selection-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    position: sticky;
+    bottom: 8px;
+    z-index: 5;
+  }
+  .move-page .pager-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 12px;
   }
-  .supply-page .pager-bar .pagination { margin: 0; }
-  .supply-page .pager-bar .page-link { cursor: pointer; color: #940000; }
-  .supply-page .pager-bar .page-item.active .page-link {
-    background: #940000; border-color: #940000; color: #fff;
+  .move-page .pager-bar .pagination { margin: 0; }
+  .move-page .pager-bar .page-link { cursor: pointer; color: #1565C0; }
+  .move-page .pager-bar .page-item.active .page-link {
+    background: #1565C0; border-color: #1565C0; color: #fff;
   }
-  .supply-page .pager-bar .page-item.disabled .page-link { cursor: default; }
+  .move-page .pager-bar .page-item.disabled .page-link { cursor: default; }
+  .move-page .btn-move {
+    background: #1565C0;
+    border-color: #1565C0;
+  }
+  .move-page .btn-move:hover { background: #0d47a1; border-color: #0d47a1; }
 </style>
 @endsection
 
 @section('content')
-<div class="supply-page">
+@php
+  $singleDestination = ($destinations ?? collect())->count() === 1;
+  $availableCount = collect($catalog)->where('from_stock', '>', 0)->count();
+@endphp
+<div class="move-page">
 <div class="app-title">
   <div>
     <h1><i class="fa fa-exchange"></i> {{ __('branch_transfers.new') }}</h1>
-    <p>{{ __('branch_transfers.hint') }}</p>
+    <p>Pick items from Store Stock and set the quantity to move.</p>
   </div>
   <a href="{{ route('branch-transfers.index') }}" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> {{ __('branch_transfers.back') }}</a>
 </div>
@@ -55,42 +135,46 @@
   <div class="alert alert-danger">{{ $errors->first() }}</div>
 @endif
 
-<form method="GET" action="{{ route('branch-transfers.create') }}" class="tile p-3 mb-3" id="branchPickForm">
-  <div class="row align-items-end">
-    <div class="col-md-4 form-group mb-md-0">
-      <label class="font-weight-bold">{{ __('branch_transfers.from') }}</label>
-      <input type="text" class="form-control" value="{{ $mainBranch->name }}" readonly>
-    </div>
-    <div class="col-md-4 form-group mb-md-0">
-      <label class="font-weight-bold">{{ __('branch_transfers.to') }} *</label>
-      <select name="to_branch_id" id="to_branch_id" class="form-control" onchange="this.form.submit()">
-        @foreach($destinations as $branch)
-          <option value="{{ $branch->id }}" @selected((int) $toBranch->id === (int) $branch->id)>{{ $branch->name }}</option>
-        @endforeach
-      </select>
-    </div>
-    <div class="col-md-4">
-      <small class="text-muted">{{ __('branch_transfers.select_hint') }}</small>
-    </div>
+<div class="move-flow">
+  <div>
+    <small class="text-muted d-block">From</small>
+    <span class="flow-box"><i class="fa fa-archive"></i> {{ $mainBranch->name }}</span>
   </div>
-</form>
+  <span class="flow-arrow"><i class="fa fa-long-arrow-right"></i></span>
+  <div>
+    <small class="text-muted d-block">To</small>
+    @if($singleDestination)
+      <span class="flow-box"><i class="fa fa-shopping-basket"></i> {{ $toBranch->name }}</span>
+    @else
+      <form method="GET" action="{{ route('branch-transfers.create') }}" class="mb-0">
+        <select name="to_branch_id" class="form-control form-control-sm" style="min-width:180px;" onchange="this.form.submit()">
+          @foreach($destinations as $branch)
+            <option value="{{ $branch->id }}" @selected((int) $toBranch->id === (int) $branch->id)>{{ $branch->name }}</option>
+          @endforeach
+        </select>
+      </form>
+    @endif
+  </div>
+  <div class="ml-auto text-muted small">
+    {{ $availableCount }} item(s) available to move
+  </div>
+</div>
 
 <form method="POST" action="{{ route('branch-transfers.store') }}" id="supplyForm">
   @csrf
   <input type="hidden" name="to_branch_id" value="{{ $toBranch->id }}">
+  <input type="hidden" name="transfer_date" value="{{ old('transfer_date', date('Y-m-d')) }}">
 
   <div class="tile">
-    <div class="tile-title-w-btn flex-wrap">
-      <h3 class="title mb-2">{{ __('branch_transfers.main_stock_title', ['branch' => $mainBranch->name]) }}</h3>
-      <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
-        <input type="search" id="supplySearch" class="form-control form-control-sm" placeholder="{{ __('branch_transfers.search') }}" style="width: 220px;">
-      </div>
-    </div>
     <div class="tile-body">
-      <div class="filter-tabs" id="supplyFilters">
-        <button type="button" class="filter-tab active" data-filter="available">{{ __('branch_transfers.filter_available') }}</button>
-        <button type="button" class="filter-tab" data-filter="all">{{ __('branch_transfers.filter_all') }}</button>
+      <div class="move-toolbar">
+        <input type="search" id="supplySearch" class="form-control" placeholder="{{ __('branch_transfers.search') }}" style="max-width: 280px;">
+        <div class="custom-control custom-switch">
+          <input type="checkbox" class="custom-control-input" id="showAvailableOnly" checked>
+          <label class="custom-control-label" for="showAvailableOnly">In stock only</label>
+        </div>
       </div>
+
       @php
         $categoryFilters = collect($catalog)
             ->map(fn ($row) => [
@@ -102,36 +186,30 @@
             ->values();
       @endphp
       @if($categoryFilters->isNotEmpty())
-      <div class="category-tabs" id="categoryTabs">
-        <button type="button" class="category-tab active" data-category="all">{{ __('branch_transfers.all_categories') }}</button>
-        @foreach($categoryFilters as $cat)
-          <button type="button" class="category-tab" data-category="{{ $cat['slug'] }}">{{ $cat['name'] }}</button>
-        @endforeach
+      <div class="items-filter-bars">
+        <div class="items-filter-row">
+          <span class="items-filter-row-label">Category</span>
+          <div class="category-tabs" id="categoryTabs">
+            <button type="button" class="category-tab active" data-category="all">All Categories</button>
+            @foreach($categoryFilters as $cat)
+              <button type="button" class="category-tab" data-category="{{ $cat['slug'] }}">{{ $cat['name'] }}</button>
+            @endforeach
+          </div>
+        </div>
       </div>
       @endif
 
-      <div class="row mb-3">
-        <div class="col-md-4 form-group">
-          <label class="font-weight-bold">{{ __('branch_transfers.date') }}</label>
-          <input type="date" name="transfer_date" class="form-control" value="{{ old('transfer_date', date('Y-m-d')) }}" required>
-        </div>
-        <div class="col-md-8 form-group">
-          <label class="font-weight-bold">{{ __('branch_transfers.notes') }}</label>
-          <input type="text" name="notes" class="form-control" value="{{ old('notes') }}" maxlength="1000" placeholder="Optional">
-        </div>
-      </div>
-
       <div class="table-responsive">
-        <table class="table table-bordered table-hover mb-0" id="supplyTable">
-          <thead>
+        <table class="table table-hover table-bordered mb-0" id="supplyTable">
+          <thead class="thead-light">
             <tr>
               <th class="select-col">
                 <input type="checkbox" id="selectAllVisible" title="{{ __('branch_transfers.select_all') }}">
               </th>
               <th>{{ __('branch_transfers.item') }}</th>
-              <th>{{ __('branch_transfers.main_stock') }}</th>
-              <th style="width: 150px;">{{ __('branch_transfers.unit') }}</th>
-              <th style="width: 140px;">{{ __('branch_transfers.qty') }}</th>
+              <th style="width: 140px;">Available</th>
+              <th style="width: 140px;">{{ __('branch_transfers.unit') }}</th>
+              <th style="width: 130px;">{{ __('branch_transfers.qty') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -154,12 +232,11 @@
                 </td>
                 <td>
                   <strong>{{ $row['name'] }}</strong>
-                  @if($row['brand'])<br><small class="text-muted">{{ $row['brand'] }}</small>@endif
-                  @if($row['category'])<br><small class="text-muted">{{ $row['category'] }}</small>@endif
+                  @if($row['brand'] || $row['category'])
+                    <br><small class="text-muted">{{ collect([$row['brand'] ?? null, $row['category'] ?? null])->filter()->implode(' · ') }}</small>
+                  @endif
                 </td>
-                <td>
-                  <strong>{{ $row['from_stock_display'] }}</strong>
-                </td>
+                <td><strong>{{ $row['from_stock_display'] }}</strong></td>
                 <td>
                   @if($row['can_transfer'] && count($packagings))
                     <select class="form-control form-control-sm unit-select" name="items[{{ $i }}][item_packaging_id]" {{ $preselected ? '' : 'disabled' }}>
@@ -195,6 +272,7 @@
           </tbody>
         </table>
       </div>
+
       @if(count($catalog) === 0)
         <p class="text-muted text-center py-4 mb-0">{{ __('branch_transfers.empty_main') }}</p>
       @endif
@@ -205,7 +283,7 @@
         <span id="selectionSummary">{{ __('branch_transfers.none_selected') }}</span>
         <div>
           <a href="{{ route('branch-transfers.index') }}" class="btn btn-secondary">{{ __('branch_transfers.back') }}</a>
-          <button type="submit" class="btn btn-primary" id="supplySubmit" {{ count($catalog) ? '' : 'disabled' }}>
+          <button type="submit" class="btn btn-primary btn-move" id="supplySubmit" {{ count($catalog) ? '' : 'disabled' }}>
             <i class="fa fa-exchange"></i> {{ __('branch_transfers.submit') }}
           </button>
         </div>
@@ -220,16 +298,16 @@
 <script>
 (function () {
   const searchInput = document.getElementById('supplySearch');
+  const availableOnly = document.getElementById('showAvailableOnly');
   const rows = Array.from(document.querySelectorAll('.supply-row'));
   const emptyEl = document.getElementById('noVisibleRows');
   const selectAll = document.getElementById('selectAllVisible');
   const summaryEl = document.getElementById('selectionSummary');
   const form = document.getElementById('supplyForm');
   const pagerEl = document.getElementById('supplyPager');
-  const PAGE_SIZE = 10;
-  let filter = 'available';
-  let category = 'all';
+  const PAGE_SIZE = 15;
   let currentPage = 1;
+  let category = 'all';
   const showingTpl = @json(__('branch_transfers.page_showing'));
   const prevLabel = @json(__('branch_transfers.prev'));
   const nextLabel = @json(__('branch_transfers.next'));
@@ -251,9 +329,7 @@
     const hint = row.querySelector('.qty-hint');
     const qty = row.querySelector('.qty-input');
     const pkg = selectedPackaging(row);
-    if (qty) {
-      qty.max = pkg.max;
-    }
+    if (qty) qty.max = pkg.max;
     if (hint) {
       hint.textContent = @json(__('branch_transfers.max')) + ' ' + pkg.max + ' ' + pkg.name
         + (pkg.qpu > 1 ? ' (' + pkg.qpu + ' pcs)' : '');
@@ -278,9 +354,10 @@
 
   function matchingRows() {
     const term = (searchInput.value || '').trim().toLowerCase();
+    const onlyAvailable = !availableOnly || availableOnly.checked;
     return rows.filter(function (row) {
       const available = row.dataset.available === '1';
-      const matchesFilter = filter === 'all' || available;
+      const matchesFilter = !onlyAvailable || available;
       const matchesCategory = category === 'all' || (row.dataset.category || 'uncategorized') === category;
       const matchesSearch = term === '' || (row.dataset.name || '').indexOf(term) !== -1;
       return matchesFilter && matchesCategory && matchesSearch;
@@ -309,21 +386,9 @@
     let end = Math.min(totalPages, start + windowSize - 1);
     start = Math.max(1, end - windowSize + 1);
 
-    if (start > 1) {
-      buttons += '<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>';
-      if (start > 2) {
-        buttons += '<li class="page-item disabled"><span class="page-link">…</span></li>';
-      }
-    }
     for (let p = start; p <= end; p++) {
       buttons += '<li class="page-item' + (p === currentPage ? ' active' : '') + '">'
         + '<a class="page-link" href="#" data-page="' + p + '">' + p + '</a></li>';
-    }
-    if (end < totalPages) {
-      if (end < totalPages - 1) {
-        buttons += '<li class="page-item disabled"><span class="page-link">…</span></li>';
-      }
-      buttons += '<li class="page-item"><a class="page-link" href="#" data-page="' + totalPages + '">' + totalPages + '</a></li>';
     }
 
     buttons += '<li class="page-item' + (currentPage >= totalPages ? ' disabled' : '') + '">'
@@ -386,24 +451,6 @@
     }
   }
 
-  document.querySelectorAll('#supplyFilters .filter-tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      document.querySelectorAll('#supplyFilters .filter-tab').forEach(function (t) { t.classList.remove('active'); });
-      tab.classList.add('active');
-      filter = tab.dataset.filter || 'available';
-      apply(true);
-    });
-  });
-
-  document.querySelectorAll('#categoryTabs .category-tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      document.querySelectorAll('#categoryTabs .category-tab').forEach(function (t) { t.classList.remove('active'); });
-      tab.classList.add('active');
-      category = tab.dataset.category || 'all';
-      apply(true);
-    });
-  });
-
   rows.forEach(function (row) {
     const checkbox = row.querySelector('.item-select');
     const qty = row.querySelector('.qty-input');
@@ -446,9 +493,7 @@
 
   if (form) {
     form.addEventListener('submit', function (e) {
-      if (form.dataset.confirmed === '1') {
-        return;
-      }
+      if (form.dataset.confirmed === '1') return;
       e.preventDefault();
 
       rows.forEach(function (row) {
@@ -491,9 +536,9 @@
       Swal.fire({
         title: @json(__('branch_transfers.send_confirm_title')),
         text: text,
-        icon: 'warning',
+        icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#940000',
+        confirmButtonColor: '#1565C0',
         cancelButtonColor: '#6c757d',
         confirmButtonText: @json(__('branch_transfers.send_confirm_yes')),
         cancelButtonText: @json(__('branch_transfers.send_confirm_no'))
@@ -533,7 +578,19 @@
     });
   }
 
+  document.querySelectorAll('#categoryTabs .category-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('#categoryTabs .category-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      category = tab.dataset.category || 'all';
+      apply(true);
+    });
+  });
+
   searchInput.addEventListener('input', function () { apply(true); });
+  if (availableOnly) {
+    availableOnly.addEventListener('change', function () { apply(true); });
+  }
   apply();
   updateSummary();
 })();

@@ -170,12 +170,6 @@
                       <a href="{{ route('admin.businesses.edit', $business->id) }}" class="dropdown-item">
                         <i class="fa fa-edit text-info"></i> Edit business
                       </a>
-                      <form action="{{ route('admin.impersonate', $business->id) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="dropdown-item" onclick="confirmAction(event, 'Impersonate Business?', 'You will be logged in as the owner of this business.')">
-                          <i class="fa fa-user-secret text-primary"></i> Login as business
-                        </button>
-                      </form>
                       <div class="dropdown-divider"></div>
                       <form action="{{ route('admin.businesses.toggle-status', $business->id) }}" method="POST">
                         @csrf
@@ -301,7 +295,7 @@
   .business-details-child {
     background: #f8f9fa;
     padding: 14px 16px;
-    border-left: 3px solid #940000;
+    border-left: 3px solid #1565C0;
   }
   tr.business-row-expanded td {
     border-bottom: none;

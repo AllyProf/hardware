@@ -66,7 +66,12 @@ class ItemController extends Controller
             ->with(['category', 'packagings.packagingType']);
 
         if ($branchFilterId) {
-            $itemsQuery->whereHas('category', fn ($query) => $query->where('branch_id', $branchFilterId));
+            $itemsQuery->where(function ($query) use ($branchFilterId) {
+                $query->whereHas('category', function ($categoryQuery) use ($branchFilterId) {
+                    $categoryQuery->where('branch_id', $branchFilterId)
+                        ->orWhereNull('branch_id');
+                })->orWhereNull('category_id');
+            });
         }
 
         $items = $itemsQuery->orderBy('name')->get();
@@ -101,14 +106,53 @@ class ItemController extends Controller
     {
         $this->authorizeAny(['view_stock_history', 'view_inventory']);
 
-        return view('items.stock', app(ItemStockReportService::class)->build(Auth::user()));
+        $user = Auth::user();
+        $business = $user->business;
+        $stockLocations = null;
+        $activeStockLocation = null;
+        $branchFilterOverride = null;
+
+        if ($business && $business->hasMainStore()) {
+            $pair = Branch::ensureMainAndSellingStock($business);
+            $stockLocations = [
+                'store' => $pair['main'],
+                'selling' => $pair['selling'],
+            ];
+
+            $location = $request->query('location');
+            if (! in_array($location, ['store', 'selling'], true)) {
+                $activeId = active_branch_id();
+                if ($activeId && (int) $activeId === (int) $pair['selling']->id) {
+                    $location = 'selling';
+                } elseif ($activeId && (int) $activeId === (int) $pair['main']->id) {
+                    $location = 'store';
+                } else {
+                    $location = 'store';
+                }
+            }
+
+            $activeStockLocation = $location;
+            $branchFilterOverride = $location === 'selling'
+                ? (int) $pair['selling']->id
+                : (int) $pair['main']->id;
+
+            if ($user->role === 'owner') {
+                app(\App\Services\ActiveBranchService::class)->setActiveBranch($branchFilterOverride);
+            }
+        }
+
+        $report = app(ItemStockReportService::class)->build($user, $branchFilterOverride);
+        $report['stockLocations'] = $stockLocations;
+        $report['activeStockLocation'] = $activeStockLocation;
+
+        return view('items.stock', $report);
     }
 
-    public function exportStockPdf(ItemStockReportService $reportService)
+    public function exportStockPdf(Request $request, ItemStockReportService $reportService)
     {
         $this->authorizeAny(['view_stock_history', 'view_inventory']);
 
-        $report = $reportService->build(Auth::user());
+        $report = $reportService->build(Auth::user(), $this->resolveStockLocationBranchId($request), null, false);
 
         if ($report['stockItems']->isEmpty()) {
             return back()->with('error', __('stock.export.empty'));
@@ -120,11 +164,11 @@ class ItemController extends Controller
         ]);
     }
 
-    public function exportStockExcel(ItemStockReportService $reportService)
+    public function exportStockExcel(Request $request, ItemStockReportService $reportService)
     {
         $this->authorizeAny(['view_stock_history', 'view_inventory']);
 
-        $report = $reportService->build(Auth::user());
+        $report = $reportService->build(Auth::user(), $this->resolveStockLocationBranchId($request), null, false);
 
         if ($report['stockItems']->isEmpty()) {
             return back()->with('error', __('stock.export.empty'));
@@ -134,6 +178,26 @@ class ItemController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => 'attachment; filename="'.$reportService->filename('xlsx').'"',
         ]);
+    }
+
+    private function resolveStockLocationBranchId(Request $request): ?int
+    {
+        $business = Auth::user()?->business;
+        if (! $business || ! $business->hasMainStore()) {
+            return active_branch_id();
+        }
+
+        $pair = Branch::ensureMainAndSellingStock($business);
+        $location = $request->query('location');
+
+        if ($location === 'selling') {
+            return (int) $pair['selling']->id;
+        }
+        if ($location === 'store') {
+            return (int) $pair['main']->id;
+        }
+
+        return active_branch_id();
     }
 
     public function history(Item $item)
@@ -431,14 +495,6 @@ class ItemController extends Controller
         \Illuminate\Support\Facades\Gate::authorize('add_items');
 
         $business = $this->currentBusiness() ?? Auth::user()->business;
-        $maxItems = $business->plan->max_items ?? 0;
-        
-        if ($maxItems > 0) {
-            $currentItemsCount = Item::where('business_id', $business->id)->count();
-            if ($currentItemsCount >= $maxItems) {
-                return redirect()->route('items.index')->with('error', "You have reached the maximum limit of {$maxItems} items for your current plan. Please upgrade to add more.");
-            }
-        }
 
         $typeKeys = $this->branchBusinessTypeKeys($business);
 

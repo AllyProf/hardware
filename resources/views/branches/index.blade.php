@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Branches')
+@section('title', 'Store Locations')
 
 @section('content')
 @php
@@ -11,33 +11,46 @@
 
 <div class="app-title">
   <div>
-    <h1><i class="fa fa-building"></i> Branches</h1>
-    <p>Register shop locations, assign which businesses operate at each branch, then assign staff to a branch and business</p>
+    <h1><i class="fa fa-building"></i> Store Locations</h1>
+    <p>
+      @if($business->hasMainStore())
+        <strong>Store Stock</strong> holds warehouse stock (receive from suppliers).
+        <strong>Selling Stock</strong> is what you sell from at the counter.
+        Use <em>Move to Selling Stock</em> to send items from Store Stock to the shop floor.
+      @else
+        This shop uses one stock. Receive and sell from the same location.
+        You can turn on Store Stock under <a href="{{ route('settings.index', ['tab' => 'stock']) }}">Settings → Stock</a>.
+      @endif
+    </p>
   </div>
 </div>
 
 <div class="alert alert-info py-2 mb-3">
-  <i class="fa fa-credit-card"></i>
-  Your <strong>{{ $business->plan->name ?? 'plan' }}</strong> allows
-  <strong>{{ $business->branchesLimitLabel() }}</strong> branch(es).
+  <i class="fa fa-info-circle"></i>
+  @if($business->hasMainStore())
+    Keep at least two locations: <strong>Store Stock</strong> and <strong>Selling Stock</strong>.
+  @else
+    Store Stock is off — one shop stock is enough.
+  @endif
+  Your plan allows <strong>{{ $business->branchesLimitLabel() }}</strong> location(s).
   <span class="ml-1">Registered: <strong>{{ $currentCount }}</strong></span>
 </div>
 
 <div class="row">
   <div class="col-md-4">
     <div class="tile">
-      <h3 class="tile-title">Register Branch</h3>
+      <h3 class="tile-title">Add Location</h3>
       @if($canAddBranch)
       <form action="{{ route('branches.store') }}" method="POST" id="branchCreateForm">
         @csrf
         <div class="form-group">
-          <label class="control-label">Branch Name <span class="text-danger">*</span></label>
-          <input class="form-control" type="text" name="name" placeholder="e.g. Arusha Main Shop" required value="{{ old('name') }}">
+          <label class="control-label">Location Name <span class="text-danger">*</span></label>
+          <input class="form-control" type="text" name="name" placeholder="e.g. Selling Stock or Branch 2" required value="{{ old('name') }}">
         </div>
         <div class="form-group">
-          <label class="control-label">Location</label>
-          <input class="form-control" type="text" name="location" placeholder="e.g. Arusha City Centre" value="{{ old('location') }}">
-          <small class="text-muted">City, area, or landmark for this branch.</small>
+          <label class="control-label">Area</label>
+          <input class="form-control" type="text" name="location" placeholder="e.g. Shop floor / Warehouse" value="{{ old('location') }}">
+          <small class="text-muted">Where this stock lives (warehouse, counter, another shop).</small>
         </div>
         <div class="form-group">
           <label class="control-label">Address</label>
@@ -70,7 +83,7 @@
           <small class="text-muted">Select every business that operates from this branch.</small>
         </div>
 
-        <button class="btn btn-primary btn-block" type="submit"><i class="fa fa-plus"></i> Register Branch</button>
+        <button class="btn btn-primary btn-block" type="submit"><i class="fa fa-plus"></i> Add Location</button>
       </form>
       @else
       <div class="alert alert-warning mb-0">

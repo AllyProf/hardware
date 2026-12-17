@@ -182,21 +182,53 @@
 @section('content')
 @php
   $multiBusiness = $multiBusiness ?? count($businessTypes ?? []) > 1;
+  $stockLocations = $stockLocations ?? null;
+  $activeStockLocation = $activeStockLocation ?? null;
+  $stockPageTitle = $activeStockLocation === 'selling'
+    ? __('menu.selling_stock')
+    : ($activeStockLocation === 'store' ? __('menu.store_stock') : __('stock.title'));
+  $stockPageSubtitle = $activeStockLocation === 'selling'
+    ? 'Stock available at the counter for selling (POS).'
+    : ($activeStockLocation === 'store'
+      ? 'Warehouse stock. Receive here, then move items to Selling Stock.'
+      : __('stock.subtitle'));
 @endphp
 <div class="stock-page">
 <div class="app-title">
   <div>
-    <h1><i class="fa fa-cubes"></i> {{ __('stock.title') }}</h1>
-    <p>{{ __('stock.subtitle') }}</p>
+    <h1><i class="fa fa-cubes"></i> {{ $stockPageTitle }}</h1>
+    <p>{{ $stockPageSubtitle }}</p>
   </div>
   <ul class="app-breadcrumb breadcrumb">
     @include('layouts.partials._breadcrumb_manual')
     <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
     <li class="breadcrumb-item"><a href="{{ url('/home') }}">{{ __('menu.dashboard') }}</a></li>
     <li class="breadcrumb-item"><a href="{{ route('items.index') }}">{{ __('menu.items') }}</a></li>
-    <li class="breadcrumb-item">{{ __('stock.breadcrumb_stock') }}</li>
+    <li class="breadcrumb-item">{{ $stockPageTitle }}</li>
   </ul>
 </div>
+
+@if($stockLocations)
+<div class="mb-3">
+  <div class="btn-group" role="group" aria-label="Stock location">
+    <a href="{{ route('items.stock', ['location' => 'store']) }}"
+       class="btn btn-sm {{ $activeStockLocation === 'store' ? 'btn-primary' : 'btn-outline-primary' }}"
+       style="{{ $activeStockLocation === 'store' ? 'background:#1565C0;border-color:#1565C0;' : 'color:#1565C0;border-color:#1565C0;' }}">
+      <i class="fa fa-archive"></i> {{ __('menu.store_stock') }}
+    </a>
+    <a href="{{ route('items.stock', ['location' => 'selling']) }}"
+       class="btn btn-sm {{ $activeStockLocation === 'selling' ? 'btn-primary' : 'btn-outline-primary' }}"
+       style="{{ $activeStockLocation === 'selling' ? 'background:#1565C0;border-color:#1565C0;' : 'color:#1565C0;border-color:#1565C0;' }}">
+      <i class="fa fa-shopping-basket"></i> {{ __('menu.selling_stock') }}
+    </a>
+  </div>
+  @if($activeStockLocation === 'store')
+    <a href="{{ route('branch-transfers.create') }}" class="btn btn-sm btn-outline-secondary ml-2">
+      <i class="fa fa-exchange"></i> {{ __('menu.supply_to_branch') }}
+    </a>
+  @endif
+</div>
+@endif
 
 <!-- Statistics -->
 <div class="stock-stats-row {{ $canViewValue ? 'stock-stats-row--5' : 'stock-stats-row--2' }}">
@@ -258,32 +290,50 @@
 <div class="row">
   <div class="col-md-12">
     <div class="tile shadow-sm border-0" style="border-radius: 15px;">
+      @php
+        $activeCategoryFilter = $activeCategoryFilter ?? 'all';
+        $stockSearch = $stockSearch ?? '';
+        $stockQueryBase = array_filter([
+          'location' => $activeStockLocation,
+          'q' => $stockSearch !== '' ? $stockSearch : null,
+        ], fn ($v) => $v !== null && $v !== '');
+        $stockHasRows = method_exists($stockItems, 'total')
+          ? $stockItems->total() > 0
+          : $stockItems->count() > 0;
+        $stockHasAnyInventory = ($stats['total_items'] ?? 0) > 0 || $stockHasRows || $stockSearch !== '' || ($activeCategoryFilter !== 'all');
+      @endphp
       <!-- Search, Filters & Actions -->
       <div class="row mb-4 stock-filters-row align-items-center">
         <div class="col-lg-5 mb-2 mb-lg-0">
-          <div class="form-group mb-0">
+          <form method="GET" action="{{ route('items.stock') }}" class="form-group mb-0" id="stockSearchForm">
+            @if($activeStockLocation)
+              <input type="hidden" name="location" value="{{ $activeStockLocation }}">
+            @endif
+            @if($activeCategoryFilter !== 'all')
+              <input type="hidden" name="category" value="{{ $activeCategoryFilter }}">
+            @endif
             <div class="input-group">
               <div class="input-group-prepend">
                 <span class="input-group-text"><i class="fa fa-search"></i></span>
               </div>
-              <input type="text" id="inventorySearch" class="form-control" placeholder="{{ __('stock.search.placeholder') }}">
+              <input type="text" name="q" id="inventorySearch" class="form-control" value="{{ $stockSearch }}" placeholder="{{ __('stock.search.placeholder') }}" autocomplete="off">
               <div class="input-group-append">
-                <button type="button" class="btn btn-outline-secondary stock-filter-toggle" id="stockFilterToggle"
-                        data-toggle="collapse" data-target="#stockFilterPanel" aria-expanded="false" aria-controls="stockFilterPanel"
+                <button type="button" class="btn btn-outline-secondary stock-filter-toggle {{ $activeCategoryFilter !== 'all' ? 'has-filter' : '' }}" id="stockFilterToggle"
+                        data-toggle="collapse" data-target="#stockFilterPanel" aria-expanded="{{ $activeCategoryFilter !== 'all' ? 'true' : 'false' }}" aria-controls="stockFilterPanel"
                         title="{{ __('stock.filters.quick_categories') }}">
                   <i class="fa fa-filter"></i>
                 </button>
               </div>
             </div>
-          </div>
+          </form>
         </div>
         <div class="col-lg-7">
           <div class="stock-toolbar">
-            @if($stockItems->count() > 0)
-            <a href="{{ route('items.stock.export.pdf') }}" class="btn btn-sm btn-outline-danger" style="border-color:#940000;color:#940000;">
+            @if($stockHasAnyInventory)
+            <a href="{{ route('items.stock.export.pdf', array_filter(array_merge($stockQueryBase, ['category' => $activeCategoryFilter !== 'all' ? $activeCategoryFilter : null]))) }}" class="btn btn-sm btn-outline-danger" style="border-color:#940000;color:#940000;">
               <i class="fa fa-file-pdf-o"></i> {{ __('stock.export.pdf') }}
             </a>
-            <a href="{{ route('items.stock.export.excel') }}" class="btn btn-sm btn-outline-success">
+            <a href="{{ route('items.stock.export.excel', array_filter(array_merge($stockQueryBase, ['category' => $activeCategoryFilter !== 'all' ? $activeCategoryFilter : null]))) }}" class="btn btn-sm btn-outline-success">
               <i class="fa fa-file-excel-o"></i> {{ __('stock.export.excel') }}
             </a>
             @endif
@@ -306,12 +356,21 @@
           </div>
         </div>
         <div class="col-12">
-          <span class="stock-filter-chip d-none" id="stockFilterChip">
-            <i class="fa fa-filter"></i> <span id="stockFilterChipLabel"></span>
-            <button type="button" class="stock-filter-chip-clear" id="stockFilterClear" title="Clear filter">&times;</button>
+          @if($activeCategoryFilter !== 'all' || $stockSearch !== '')
+          <span class="stock-filter-chip" id="stockFilterChip">
+            <i class="fa fa-filter"></i>
+            <span id="stockFilterChipLabel">
+              @if($stockSearch !== '')“{{ $stockSearch }}”@endif
+              @if($stockSearch !== '' && $activeCategoryFilter !== 'all') · @endif
+              @if($activeCategoryFilter === 'low_stock'){{ __('stock.filters.low_stock') }}
+              @elseif($activeCategoryFilter !== 'all'){{ strtoupper(str_replace('-', ' ', $activeCategoryFilter)) }}
+              @endif
+            </span>
+            <a href="{{ route('items.stock', array_filter(['location' => $activeStockLocation])) }}" class="stock-filter-chip-clear" id="stockFilterClear" title="Clear filter">&times;</a>
           </span>
+          @endif
         </div>
-        <div class="col-12 collapse" id="stockFilterPanel">
+        <div class="col-12 collapse {{ $activeCategoryFilter !== 'all' ? 'show' : '' }}" id="stockFilterPanel">
           <div class="stock-filter-panel mt-3">
           @if($multiBusiness)
           <label class="control-label font-weight-bold small text-muted mb-2">Business Type</label>
@@ -329,19 +388,24 @@
           <label class="control-label font-weight-bold small text-muted mb-2">{{ __('stock.filters.quick_categories') }}</label>
           <div class="category-tabs-wrapper">
             <div id="categoryContainer">
-              <button class="btn btn-sm btn-outline-primary active filter-pill" data-filter="all" data-filter-type="category">
+              <a href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'q' => $stockSearch !== '' ? $stockSearch : null])) }}"
+                 class="btn btn-sm {{ $activeCategoryFilter === 'all' ? 'btn-primary active' : 'btn-outline-primary' }} filter-pill"
+                 data-filter="all" data-filter-type="category">
                 {{ __('stock.filters.all_items') }}
-              </button>
-              <button class="btn btn-sm btn-outline-danger filter-pill" data-filter="low_stock" data-filter-type="category">
+              </a>
+              <a href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'category' => 'low_stock', 'q' => $stockSearch !== '' ? $stockSearch : null])) }}"
+                 class="btn btn-sm {{ $activeCategoryFilter === 'low_stock' ? 'btn-danger active' : 'btn-outline-danger' }} filter-pill"
+                 data-filter="low_stock" data-filter-type="category">
                 <i class="fa fa-exclamation-triangle"></i> {{ __('stock.filters.low_stock') }}
-              </button>
+              </a>
               @foreach($categoryFilters as $cat)
-                <button class="btn btn-sm btn-outline-primary filter-pill"
-                        data-filter="{{ $cat['slug'] }}"
-                        data-filter-type="category"
-                        data-business-type="{{ $cat['business_type_key'] }}">
+                <a href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'category' => $cat['slug'], 'q' => $stockSearch !== '' ? $stockSearch : null])) }}"
+                   class="btn btn-sm {{ $activeCategoryFilter === $cat['slug'] ? 'btn-primary active' : 'btn-outline-primary' }} filter-pill"
+                   data-filter="{{ $cat['slug'] }}"
+                   data-filter-type="category"
+                   data-business-type="{{ $cat['business_type_key'] }}">
                   {{ strtoupper($cat['name']) }}
-                </button>
+                </a>
               @endforeach
             </div>
           </div>
@@ -351,8 +415,8 @@
 
       <hr class="mb-4">
 
-      <div class="tile-body">
-        @if($stockItems->count() > 0)
+      <div class="tile-body" id="stockResultsContainer">
+        @if($stockHasRows)
 
           <!-- Grid View -->
           <div class="row mt-2 d-none" id="inventoryGrid">
@@ -364,12 +428,7 @@
                  data-category="{{ $item['category_slug'] }}"
                  data-business-type="{{ $item['business_type_key'] }}"
                  data-name="{{ $searchName }}"
-                 data-item-id="{{ $item['id'] }}"
-                 data-is-low-stock="{{ $item['is_low_stock'] ? 'true' : 'false' }}"
-                 data-holding-value="{{ $item['holding_value'] }}"
-                 data-expected-revenue="{{ $item['expected_revenue'] }}"
-                 data-expected-profit="{{ $item['expected_profit'] }}"
-                 data-stock-value="{{ $item['cost_holding_value'] }}">
+                 data-item-id="{{ $item['id'] }}">
 
               <div class="tile p-3 h-100 mb-0 shadow-sm border-0 inventory-item-card transition-all"
                    style="border-radius: 15px; {{ $item['status_color'] === 'warning' ? 'background-color: #fffde7 !important;' : '' }}">
@@ -389,49 +448,21 @@
                   <div class="bg-white border rounded p-2 shadow-xs">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                       <div class="smallest text-muted text-uppercase font-weight-bold">{{ __('stock.card.available') }}</div>
-                      <div class="font-weight-bold text-{{ $item['status_color'] }}">
-                        {{ __('stock.card.total_on_hand', ['count' => $item['formatted_quantity']]) }}
-                      </div>
                     </div>
-                    @if(!empty($item['packaging_breakdown']))
-                      @foreach($item['packaging_breakdown'] as $pkgStock)
-                        <div class="d-flex justify-content-between align-items-center {{ $loop->last ? '' : 'mb-1 pb-1 border-bottom' }}">
-                          <div class="smallest text-muted">
-                            {{ $pkgStock['name'] }}
-                            @if(($pkgStock['quantity_per_unit'] ?? 1) > 1)
-                              <span class="text-muted">({{ $pkgStock['quantity_per_unit'] }} {{ __('stock.card.pcs') }})</span>
-                            @endif
-                          </div>
-                          <div class="font-weight-bold text-{{ $item['status_color'] }} text-right">
-                            {{ $pkgStock['formatted_count'] }}
-                          </div>
-                        </div>
-                      @endforeach
-                    @elseif($item['has_bulk_stock'])
-                      <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                          <div class="smallest text-muted">{{ __('stock.card.pieces') }}</div>
-                          <div class="h6 mb-0 font-weight-bold text-{{ $item['status_color'] }}">
-                            {{ $item['formatted_quantity'] }} {{ __('stock.card.pcs') }}
-                          </div>
-                        </div>
-                        <div class="text-right">
-                          <div class="smallest text-muted">{{ $item['stock_bulk_name'] }}</div>
-                          <div class="h6 mb-0 font-weight-bold text-{{ $item['status_color'] }}">
-                            {{ $item['stock_bulk_count'] }}
-                          </div>
-                        </div>
-                      </div>
-                    @else
-                      <div class="h6 mb-0 font-weight-bold text-{{ $item['status_color'] }}">
-                        {{ $item['stock_display'] }}
-                      </div>
-                    @endif
+                    <div class="h6 mb-0 font-weight-bold text-{{ $item['status_color'] }}">
+                      {{ $item['stock_display'] }}
+                    </div>
                   </div>
                 </div>
 
                 <div class="row no-gutters mb-3 text-center bg-white rounded border py-2 shadow-xs">
-                  <div class="col-12">
+                  <div class="col-6 border-right">
+                    <div class="smallest text-muted">{{ __('stock.card.buying_price') }}</div>
+                    <div class="font-weight-bold {{ $item['cost_price'] > 0 ? 'text-dark' : 'text-muted' }}">
+                      {{ $item['cost_price'] > 0 ? money($item['cost_price']) : __('stock.card.not_set') }}
+                    </div>
+                  </div>
+                  <div class="col-6">
                     @if($item['has_multi_packaging'])
                       <div class="smallest text-muted mb-1">{{ __('stock.card.selling_prices') }}</div>
                       @foreach($item['packaging_prices'] as $pkgPrice)
@@ -494,6 +525,7 @@
                   <th>{{ __('tables.columns.brand_category') }}</th>
                   <th>{{ __('tables.columns.unit') }}</th>
                   <th>{{ __('tables.columns.current_stock') }}</th>
+                  <th>{{ __('tables.columns.buying_price') }}</th>
                   <th>{{ __('tables.columns.selling_price') }}</th>
                   @if($canViewValue)
                   <th>{{ __('stock.export.col_expected_revenue') }}</th>
@@ -513,12 +545,7 @@
                     data-category="{{ $item['category_slug'] }}"
                     data-business-type="{{ $item['business_type_key'] }}"
                     data-name="{{ $searchName }}"
-                    data-item-id="{{ $item['id'] }}"
-                    data-is-low-stock="{{ $item['is_low_stock'] ? 'true' : 'false' }}"
-                    data-holding-value="{{ $item['holding_value'] }}"
-                 data-expected-revenue="{{ $item['expected_revenue'] }}"
-                 data-expected-profit="{{ $item['expected_profit'] }}"
-                 data-stock-value="{{ $item['cost_holding_value'] }}">
+                    data-item-id="{{ $item['id'] }}">
                   <td>
                     <strong class="text-primary">{{ $item['name'] }}</strong>
                   </td>
@@ -528,26 +555,10 @@
                   </td>
                   <td><span class="badge badge-secondary">{{ $item['unit'] }}</span></td>
                   <td>
-                    @if(!empty($item['packaging_breakdown']))
-                      @foreach($item['packaging_breakdown'] as $pkgStock)
-                        <div class="{{ $loop->last ? 'mb-0' : 'mb-1' }}">
-                          <span class="smallest text-muted">
-                            {{ $pkgStock['name'] }}
-                            @if(($pkgStock['quantity_per_unit'] ?? 1) > 1)
-                              <span>({{ $pkgStock['quantity_per_unit'] }} {{ __('stock.card.pcs_each') }})</span>
-                            @endif
-                            :
-                          </span>
-                          <strong class="text-{{ $item['status_color'] }}">{{ $pkgStock['formatted_count'] }}</strong>
-                        </div>
-                      @endforeach
-                    @elseif($item['has_bulk_stock'])
-                      <strong class="text-{{ $item['status_color'] }}">{{ $item['formatted_quantity'] }} {{ __('stock.card.pcs') }}</strong>
-                      <br>
-                      <span class="smallest text-muted">{{ $item['stock_bulk_count'] }} {{ $item['stock_bulk_name'] }}</span>
-                    @else
-                      <strong class="text-{{ $item['status_color'] }}">{{ $item['stock_display'] }}</strong>
-                    @endif
+                    <strong class="text-{{ $item['status_color'] }}">{{ $item['stock_display'] }}</strong>
+                  </td>
+                  <td>
+                    {{ $item['cost_price'] > 0 ? money($item['cost_price']) : __('stock.card.not_set') }}
                   </td>
                   <td>
                     @if($item['has_multi_packaging'])
@@ -593,6 +604,20 @@
             </table>
           </div>
 
+          @if(method_exists($stockItems, 'links'))
+          <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 mb-2">
+            <div class="text-muted small mb-2 mb-md-0">
+              Showing
+              <strong>{{ $stockItems->firstItem() }}</strong>–<strong>{{ $stockItems->lastItem() }}</strong>
+              of
+              <strong>{{ $stockItems->total() }}</strong>
+            </div>
+            <div>
+              {{ $stockItems->links('pagination::bootstrap-4') }}
+            </div>
+          </div>
+          @endif
+
           @if($canViewValue)
           <div class="mt-4 p-4 rounded shadow flex-wrap"
                id="totalValueBar"
@@ -621,16 +646,23 @@
         @else
           <div class="alert alert-info py-4 text-center shadow-xs" style="border-radius: 15px;">
             <i class="fa fa-info-circle fa-2x mb-3"></i>
-            @if(!empty($activeBranchName))
+            @if($stockSearch !== '' || $activeCategoryFilter !== 'all')
+            <h4>{{ __('No matching stock items') }}</h4>
+            <p class="text-muted mb-0">{{ __('Try another search or clear the category filter.') }}</p>
+            <a href="{{ route('items.stock', array_filter(['location' => $activeStockLocation])) }}" class="btn btn-outline-primary mt-3">{{ __('Clear filters') }}</a>
+            @elseif(!empty($activeBranchName))
             <h4>{{ __('stock.empty.branch_title', ['branch' => $activeBranchName]) }}</h4>
             <p class="text-muted mb-0">{{ __('stock.empty.branch_text') }}</p>
-            @else
-            <h4>{{ __('stock.empty.general_title') }}</h4>
-            <p class="text-muted mb-0">{{ __('stock.empty.general_text') }}</p>
-            @endif
             @can('receive_stock')
             <a href="{{ route('receivings.create') }}" class="btn btn-primary mt-3"><i class="fa fa-truck"></i> {{ __('stock.record_stock_in') }}</a>
             @endcan
+            @else
+            <h4>{{ __('stock.empty.general_title') }}</h4>
+            <p class="text-muted mb-0">{{ __('stock.empty.general_text') }}</p>
+            @can('receive_stock')
+            <a href="{{ route('receivings.create') }}" class="btn btn-primary mt-3"><i class="fa fa-truck"></i> {{ __('stock.record_stock_in') }}</a>
+            @endcan
+            @endif
           </div>
         @endif
       </div>
@@ -644,25 +676,107 @@
 <script>
 $(document).ready(function () {
     const hasMultipleBusinessTypes = @json($multiBusiness);
+    let activeBusinessType = 'all';
+    let currentView = 'list';
+    let searchTimer = null;
+    let activeController = null;
 
-    $('.view-btn').on('click', function() {
-        const view = $(this).data('view');
-        $('.view-btn').removeClass('active');
-        $(this).addClass('active');
-
-        if (view === 'grid') {
+    function applyViewMode() {
+        if (currentView === 'grid') {
             $('#inventoryGrid').removeClass('d-none');
             $('#inventoryList').addClass('d-none');
         } else {
             $('#inventoryGrid').addClass('d-none');
             $('#inventoryList').removeClass('d-none');
         }
+    }
+
+    $('.view-btn').on('click', function() {
+        currentView = $(this).data('view');
+        $('.view-btn').removeClass('active');
+        $(this).addClass('active');
+        applyViewMode();
     });
 
-    let activeCategory = 'all';
-    let activeBusinessType = 'all';
+    function runLiveSearch(url) {
+        if (activeController) {
+            activeController.abort();
+        }
+        activeController = new AbortController();
+
+        const $container = $('#stockResultsContainer');
+        $container.css('opacity', '0.55');
+
+        fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: activeController.signal
+        })
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const newResults = doc.getElementById('stockResultsContainer');
+            if (newResults) {
+                $container.html(newResults.innerHTML);
+                applyViewMode();
+            }
+
+            const newStats = doc.querySelector('.stock-stats-row');
+            const curStats = document.querySelector('.stock-stats-row');
+            if (newStats && curStats) {
+                curStats.innerHTML = newStats.innerHTML;
+            }
+
+            window.history.replaceState(null, '', url);
+        })
+        .catch(function (err) {
+            if (err.name !== 'AbortError') {
+                window.location.href = url;
+            }
+        })
+        .finally(function () {
+            $container.css('opacity', '1');
+        });
+    }
+
+    function buildSearchUrl() {
+        const $form = $('#stockSearchForm');
+        const action = $form.attr('action') || window.location.pathname;
+        const params = new URLSearchParams($form.serialize());
+        if (!params.get('q')) {
+            params.delete('q');
+        }
+        params.delete('page');
+        const qs = params.toString();
+        return qs ? (action + '?' + qs) : action;
+    }
+
+    function filterCurrentPageClientSide(term) {
+        const needle = (term || '').trim().toLowerCase();
+        $('#stockResultsContainer .product-card-wrapper').each(function () {
+            const haystack = String($(this).data('name') || '');
+            $(this).toggle(needle === '' || haystack.indexOf(needle) !== -1);
+        });
+    }
+
+    $('#inventorySearch').on('input', function () {
+        filterCurrentPageClientSide($(this).val());
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            runLiveSearch(buildSearchUrl());
+        }, 250);
+    });
+
+    $('#stockSearchForm').on('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        runLiveSearch(buildSearchUrl());
+    });
 
     function syncCategoryPills() {
+        if (!hasMultipleBusinessTypes) {
+            return;
+        }
+
         $('#categoryContainer .filter-pill[data-filter-type="category"]').each(function () {
             const $pill = $(this);
             const filter = $pill.data('filter');
@@ -672,136 +786,23 @@ $(document).ready(function () {
                 return;
             }
 
-            if (!hasMultipleBusinessTypes || activeBusinessType === 'all') {
+            if (activeBusinessType === 'all') {
                 $pill.show();
                 return;
             }
 
             $pill.toggle(String($pill.attr('data-business-type')) === String(activeBusinessType));
         });
-
-        const $active = $('#categoryContainer .filter-pill.active:visible');
-        if ($active.length === 0) {
-            activeCategory = 'all';
-            $('#categoryContainer .filter-pill[data-filter="all"]').addClass('active');
-        }
     }
-
-    function updateSummaryStats() {
-        let total = 0;
-        let lowStock = 0;
-        let revenue = 0;
-        let profit = 0;
-        let stockValue = 0;
-
-        $('.product-card-wrapper:visible').each(function () {
-            stockValue += parseFloat($(this).data('stock-value')) || 0;
-            total++;
-            if (String($(this).data('is-low-stock')) === 'true') {
-                lowStock++;
-            }
-            revenue += parseFloat($(this).data('expected-revenue')) || 0;
-            profit += parseFloat($(this).data('expected-profit')) || 0;
-        });
-
-        $('.widget-small.primary .info p b').first().text(total);
-        $('.widget-small.warning .info p b').first().text(lowStock);
-
-        const formatMoney = (value) => 'TZS ' + value.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-
-        if ($('#expectedRevenueDisplay').length) {
-            $('#expectedRevenueDisplay').text(formatMoney(revenue));
-        }
-        if ($('#expectedProfitDisplay').length) {
-            $('#expectedProfitDisplay').text(formatMoney(profit));
-        }
-        if ($('#totalRevenueDisplay').length) {
-            $('#totalRevenueDisplay').text(formatMoney(revenue));
-        }
-        if ($('#totalProfitDisplay').length) {
-            $('#totalProfitDisplay').text(formatMoney(profit));
-        }
-        $('#stockValueDisplay, #totalStockValueDisplay').text(formatMoney(stockValue));
-    }
-
-    function applyFilters() {
-        const searchTerm = $('#inventorySearch').val().toLowerCase();
-
-        $('.product-card-wrapper').each(function() {
-            const itemName = $(this).data('name');
-            const itemCat = $(this).data('category');
-            const itemBusinessType = String($(this).data('business-type') || '');
-            const isLowStock = String($(this).data('is-low-stock')) === 'true';
-
-            const matchesSearch = itemName.indexOf(searchTerm) > -1;
-            const matchesBusiness = !hasMultipleBusinessTypes
-                || activeBusinessType === 'all'
-                || itemBusinessType === String(activeBusinessType);
-
-            let matchesCat = false;
-            if (activeCategory === 'all') {
-                matchesCat = true;
-            } else if (activeCategory === 'low_stock') {
-                matchesCat = isLowStock;
-            } else {
-                matchesCat = (itemCat === activeCategory);
-            }
-
-            $(this).toggle(matchesSearch && matchesBusiness && matchesCat);
-        });
-
-        updateSummaryStats();
-        syncFilterIndicator();
-    }
-
-    function syncFilterIndicator() {
-        const parts = [];
-        if (hasMultipleBusinessTypes && activeBusinessType && activeBusinessType !== 'all') {
-            parts.push($.trim($('#businessTypeTabs .business-type-tab[data-business-type="' + activeBusinessType + '"]').first().text()));
-        }
-        if (activeCategory && activeCategory !== 'all') {
-            parts.push($.trim($('#categoryContainer .filter-pill[data-filter="' + activeCategory + '"]').first().text()));
-        }
-        const filtered = parts.length > 0;
-        $('#stockFilterToggle').toggleClass('has-filter', filtered);
-        $('#stockFilterChipLabel').text(parts.join(' · '));
-        $('#stockFilterChip').toggleClass('d-none', !filtered);
-    }
-
-    $('#inventorySearch').on('input', applyFilters);
-
-    $('.filter-pill').on('click', function() {
-        activeCategory = $(this).data('filter');
-        $('#categoryContainer .filter-pill[data-filter-type="category"]').removeClass('active');
-        $(this).addClass('active');
-        applyFilters();
-        $('#stockFilterPanel').collapse('hide');
-    });
-
-    $('#stockFilterClear').on('click', function () {
-        activeCategory = 'all';
-        activeBusinessType = 'all';
-        $('#businessTypeTabs .business-type-tab').removeClass('active');
-        $('#businessTypeTabs .business-type-tab[data-business-type="all"]').addClass('active');
-        $('#categoryContainer .filter-pill').removeClass('active');
-        $('#categoryContainer .filter-pill[data-filter="all"]').addClass('active');
-        syncCategoryPills();
-        applyFilters();
-    });
 
     $('#businessTypeTabs .business-type-tab').on('click', function () {
         activeBusinessType = $(this).data('business-type');
         $('#businessTypeTabs .business-type-tab').removeClass('active');
         $(this).addClass('active');
-        activeCategory = 'all';
-        $('#categoryContainer .filter-pill').removeClass('active');
-        $('#categoryContainer .filter-pill[data-filter="all"]').addClass('active');
         syncCategoryPills();
-        applyFilters();
     });
 
     syncCategoryPills();
-    applyFilters();
 });
 </script>
 @endsection

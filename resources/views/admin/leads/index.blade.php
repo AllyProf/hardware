@@ -15,7 +15,7 @@
         <option value="{{ $s }}" {{ request('status') === $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
         @endforeach
       </select>
-      <button class="btn btn-primary" style="background:#940000;border-color:#940000">Filter</button>
+      <button class="btn btn-primary" style="background:#1565C0;border-color:#1565C0">Filter</button>
     </form>
   </div>
 </div>

@@ -492,12 +492,40 @@ if (! function_exists('business_retail_enabled')) {
     }
 }
 
-if (! function_exists('business_services_menu_visible')) {
-    function business_services_menu_visible(): bool
+if (! function_exists('business_has_main_store')) {
+    function business_has_main_store(): bool
     {
         $business = auth()->user()?->business;
 
-        return $business ? $business->servicesMenuVisible() : false;
+        return $business ? $business->hasMainStore() : true;
+    }
+}
+
+if (! function_exists('business_stock_locations')) {
+    /**
+     * @return array{store: ?\App\Models\Branch, selling: ?\App\Models\Branch}|null
+     */
+    function business_stock_locations(): ?array
+    {
+        $business = auth()->user()?->business;
+        if (! $business || ! $business->hasMainStore()) {
+            return null;
+        }
+
+        $pair = \App\Models\Branch::ensureMainAndSellingStock($business);
+
+        return [
+            'store' => $pair['main'],
+            'selling' => $pair['selling'],
+        ];
+    }
+}
+
+if (! function_exists('business_services_menu_visible')) {
+    function business_services_menu_visible(): bool
+    {
+        // Hardware owner app is retail-only — services businesses are disabled.
+        return false;
     }
 }
 
@@ -599,11 +627,7 @@ if (! function_exists('packaging_templates')) {
 if (! function_exists('tenant_system_guide_visible')) {
     function tenant_system_guide_visible(): bool
     {
-        $user = auth()->user();
-
-        return $user
-            && ! $user->isPlatformAdmin()
-            && \Illuminate\Support\Facades\Route::has('help.getting-started');
+        return false;
     }
 }
 

@@ -40,6 +40,6 @@
   .language-menu .app-notification__item.is-current .app-notification__message { font-weight: 700; }
   .language-menu .app-notification__icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; }
   .language-menu .app-notification__message { margin-bottom: 2px; }
-  .language-menu__check { margin-left: auto; padding-left: 10px; color: #940000; font-size: 18px; }
+  .language-menu__check { margin-left: auto; padding-left: 10px; color: #1565C0; font-size: 18px; }
 </style>
 @endonce

@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Business;
 use App\Models\Item;
 use App\Models\Sale;
 use App\Models\Shift;
-use App\Models\ShiftStockCheck;
-use App\Models\Ticket;
 use App\Models\User;
 use App\Services\ActiveBranchService;
 use App\Services\BusinessSettingsService;
@@ -16,7 +13,6 @@ use App\Services\ItemStockDisplayService;
 use App\Services\SalesTargetService;
 use App\Services\ShiftPolicyService;
 use App\Services\StockShortageImpactService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -25,41 +21,12 @@ class HomeController extends Controller
     {
         $user = $request->user();
 
-        if ($user->isPlatformAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
-
         if ($user->needsShiftOpened()) {
             return redirect()->route('shifts.create');
         }
 
         if ($user->isPaymentCashier()) {
             return redirect()->route('cashier.queue');
-        }
-
-        if ($user->role === 'super_admin') {
-            return view('home', [
-                'totalBusinesses' => Business::count(),
-                'activeBusinesses' => Business::where('is_active', true)->count(),
-                'expiringThisWeek' => Business::where('is_active', true)
-                    ->whereNotNull('expiry_date')
-                    ->whereDate('expiry_date', '<=', Carbon::now()->addDays(7))
-                    ->whereDate('expiry_date', '>=', Carbon::now())
-                    ->count(),
-                'openTickets' => Ticket::where('status', 'open')->count(),
-                'expiringBusinesses' => Business::with('plan')
-                    ->where('is_active', true)
-                    ->where('pending_approval', false)
-                    ->whereNotNull('expiry_date')
-                    ->whereDate('expiry_date', '<=', Carbon::now()->addDays(7))
-                    ->whereDate('expiry_date', '>=', Carbon::now())
-                    ->get(),
-                'pendingRegistrations' => Business::with(['plan', 'ownerUser'])
-                    ->where('pending_approval', true)
-                    ->latest()
-                    ->get(),
-                'allBusinesses' => Business::with('plan')->latest()->get(),
-            ]);
         }
 
         $businessId = $user->business_id;
@@ -82,7 +49,7 @@ class HomeController extends Controller
             ]);
         }
 
-        if ($user->role === 'owner') {
+        if ($user->role === 'owner' || $user->isPlatformAdmin()) {
             $business = active_business() ?? $user->business;
 
             if ($business) {
@@ -91,6 +58,10 @@ class HomeController extends Controller
                     app(DashboardService::class)->ownerDashboard($business, $user),
                 ));
             }
+
+            return view('home', [
+                'needsShopSetup' => true,
+            ]);
         }
 
         $staffQuery = User::query()

@@ -18,7 +18,7 @@
       ? ['icon' => 'fa-users', 'color' => 'warning', 'label' => 'Staff Expenses', 'value' => money($s['staff_total'])]
       : null,
     ((float) $s['owner_total']) > 0
-      ? ['icon' => 'fa-briefcase', 'color' => 'danger', 'label' => 'Owner / Petty Cash', 'value' => money($s['owner_total'])]
+      ? ['icon' => 'fa-briefcase', 'color' => 'danger', 'label' => 'Owner Expenses', 'value' => money($s['owner_total'])]
       : null,
     $hasExpenses
       ? ['icon' => 'fa-minus-circle', 'color' => 'primary', 'label' => 'Total Expenses', 'value' => money($s['grand_total'])]

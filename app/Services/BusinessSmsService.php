@@ -324,7 +324,7 @@ class BusinessSmsService
         ]);
 
         $phone = $this->smsService->formatPhoneNumber($customer->phone);
-        $response = $this->smsService->sendSms($phone, $message);
+        $response = $this->smsService->sendSms($phone, $message, $business->name);
 
         $log->update([
             'status' => ($response['success'] ?? false) ? 'sent' : 'failed',
@@ -379,7 +379,7 @@ class BusinessSmsService
         ]);
 
         $phone = $this->smsService->formatPhoneNumber($staff->phone);
-        $response = $this->smsService->sendSms($phone, $message);
+        $response = $this->smsService->sendSms($phone, $message, $business->name);
 
         $log->update([
             'status' => ($response['success'] ?? false) ? 'sent' : 'failed',
@@ -436,7 +436,7 @@ class BusinessSmsService
         ]);
 
         $formattedPhone = $this->smsService->formatPhoneNumber($phone);
-        $response = $this->smsService->sendSms($formattedPhone, $message);
+        $response = $this->smsService->sendSms($formattedPhone, $message, $business->name);
 
         $log->update([
             'status' => ($response['success'] ?? false) ? 'sent' : 'failed',
@@ -493,7 +493,7 @@ class BusinessSmsService
         ]);
 
         $formattedPhone = $this->smsService->formatPhoneNumber($phone);
-        $response = $this->smsService->sendSms($formattedPhone, $message);
+        $response = $this->smsService->sendSms($formattedPhone, $message, $business->name);
 
         $log->update([
             'status' => ($response['success'] ?? false) ? 'sent' : 'failed',

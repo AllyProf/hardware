@@ -10,7 +10,7 @@
     <input type="text" name="search" class="form-control mr-2" placeholder="Email, phone, or IP" value="{{ request('search') }}">
     <input type="date" name="date_from" class="form-control mr-2" value="{{ request('date_from') }}">
     <input type="date" name="date_to" class="form-control mr-2" value="{{ request('date_to') }}">
-    <button class="btn btn-primary" style="background:#940000;border-color:#940000">Filter</button>
+    <button class="btn btn-primary" style="background:#1565C0;border-color:#1565C0">Filter</button>
   </form>
 </div></div>
 
