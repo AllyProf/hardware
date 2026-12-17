@@ -236,9 +236,13 @@ jQuery(function($) {
   });
 
   $('#openShiftForm').on('submit', function(e) {
+    e.preventDefault();
+
+    const $form = $(this);
     const counts = {};
     const notes = {};
     let firstInvalid = null;
+    let varianceCount = 0;
 
     $('.stock-row').each(function() {
       const $row = $(this);
@@ -248,6 +252,11 @@ jQuery(function($) {
       if (note) {
         notes[id] = note;
       }
+      const system = parseFloat($row.data('system')) || 0;
+      const counted = parseFloat($row.find('.counted-stock').val()) || 0;
+      if (Math.abs(counted - system) > 0.0001) {
+        varianceCount++;
+      }
       if (needsReason($row) && !note) {
         firstInvalid = $row;
         return false;
@@ -255,7 +264,6 @@ jQuery(function($) {
     });
 
     if (firstInvalid) {
-      e.preventDefault();
       const name = $.trim(firstInvalid.find('td:first strong').text());
       firstInvalid.find('.item-note').focus();
       Swal.fire({
@@ -267,9 +275,28 @@ jQuery(function($) {
       return;
     }
 
-    $('#shiftCountsJson').val(JSON.stringify(counts));
-    $('#shiftNotesJson').val(JSON.stringify(notes));
-    $(this).find('.counted-stock, .item-note').prop('disabled', true);
+    Swal.fire({
+      icon: 'question',
+      title: 'Confirm Stock & Open Shift?',
+      text: varianceCount
+        ? varianceCount + ' item(s) have a different physical count. Open this shift?'
+        : 'Physical counts match system stock. Open this shift?',
+      showCancelButton: true,
+      confirmButtonColor: '#28a745',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Yes, open shift',
+      cancelButtonText: 'Cancel'
+    }).then(function(result) {
+      if (!result.isConfirmed) {
+        return;
+      }
+
+      $('#shiftCountsJson').val(JSON.stringify(counts));
+      $('#shiftNotesJson').val(JSON.stringify(notes));
+      $form.find('.counted-stock, .item-note').prop('disabled', true);
+      $form.off('submit');
+      $form[0].submit();
+    });
   });
 
   $('.stock-row').each(function() {
