@@ -317,7 +317,6 @@ class SaleController extends Controller
             $categoryRecords = Category::where('business_id', $business->id)
                 ->has('items')
                 ->when($branchFilterId, fn ($query) => $query->where('branch_id', $branchFilterId))
-                ->when(! $this->actsAsBusinessWideViewer() && ($typeKeys = Auth::user()->assignedBusinessTypeKeys()) !== [], fn ($query) => $query->whereIn('source_business_type_key', $typeKeys))
                 ->with(['items.packagings.packagingType'])
                 ->orderBy('name')
                 ->get();
@@ -405,12 +404,23 @@ class SaleController extends Controller
                 ->filter(fn ($cat) => $itemsByCategory->has($cat->id))
                 ->values();
 
+            $importedByKey = collect($businessTypes)->keyBy(fn ($type) => (string) ($type['key'] ?? ''));
             $sellableTypeKeys = $categories
                 ->map(fn ($cat) => (string) ($cat->source_business_type_key ?: 'other'))
                 ->unique()
-                ->all();
-            $businessTypes = collect($businessTypes)
-                ->filter(fn ($type) => in_array((string) ($type['key'] ?? ''), $sellableTypeKeys, true))
+                ->values();
+            $businessTypes = $sellableTypeKeys
+                ->map(function ($key) use ($importedByKey, $templates) {
+                    if ($importedByKey->has($key)) {
+                        return $importedByKey->get($key);
+                    }
+
+                    return [
+                        'key' => $key,
+                        'label' => (string) ($templates[$key]['label'] ?? ($key === 'other' ? 'Other' : ucfirst(str_replace('_', ' ', $key)))),
+                        'icon' => $templates[$key]['icon'] ?? (str_starts_with($key, 'custom:') ? 'fa-pencil' : 'fa-store'),
+                    ];
+                })
                 ->values()
                 ->all();
             $multiBusiness = count($businessTypes) > 1;
