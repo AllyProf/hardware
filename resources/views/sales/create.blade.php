@@ -512,17 +512,6 @@
             <input type="text" id="searchInput" placeholder="{{ ($defaultCatalog ?? 'products') === 'services' ? 'Search services...' : 'Search items...' }}">
         </div>
 
-        <div class="catalog-products-only" style="{{ ($defaultCatalog ?? 'products') === 'products' ? '' : 'display:none;' }}">
-            @if($multiBusiness ?? count($businessTypes ?? []) > 1)
-            <div class="business-type-pills mb-2" id="businessTypePills">
-                <button type="button" class="business-type-pill active" data-key="all"><i class="fa fa-th-large"></i> All Departments</button>
-                @foreach($businessTypes as $type)
-                <button type="button" class="business-type-pill" data-key="{{ $type['key'] }}"><i class="fa {{ $type['icon'] }}"></i> {{ $type['label'] }}</button>
-                @endforeach
-            </div>
-            @endif
-        </div>
-
         <div class="catalog-services-only" style="{{ ($defaultCatalog ?? 'products') === 'services' ? '' : 'display:none;' }}">
             @if($multiServiceBusiness ?? false)
             <div class="business-type-pills mb-2" id="serviceBusinessTypePills">
@@ -734,7 +723,7 @@
     // Prepare data — unified Products + Services POS
     const itemsByCategory = @json($itemsByCategory ?? new \stdClass());
     const servicesByCategory = @json($servicesByCategory ?? new \stdClass());
-    const hasMultipleBusinessTypes = @json($multiBusiness ?? false);
+    const hasMultipleBusinessTypes = false;
     const hasMultipleServiceTypes = @json($multiServiceBusiness ?? false);
     const retailEnabled = @json($retailEnabled ?? true);
     const servicesEnabled = @json($servicesEnabled ?? false);

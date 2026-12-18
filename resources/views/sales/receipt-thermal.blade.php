@@ -35,7 +35,8 @@
     <title>Receipt {{ $sale->reference_no }}</title>
     <style>
         @page {
-            margin: 0;
+            size: 80mm auto;
+            margin: 0 5mm;
         }
         * { box-sizing: border-box; }
         html, body {
@@ -77,13 +78,13 @@
         .toolbar a.secondary { background: #64748b; }
         .receipt {
             position: relative;
-            width: 72mm;
+            width: 68mm;
             max-width: 100%;
             margin: 12px auto;
-            padding: 4mm 3mm 6mm;
+            padding: 4mm 4mm 6mm;
             background: #fff;
             box-shadow: 0 1px 6px rgba(0,0,0,.12);
-            overflow: hidden;
+            overflow: visible;
         }
         .receipt-watermark {
             position: absolute;
@@ -140,9 +141,11 @@
         .row {
             display: flex;
             justify-content: space-between;
-            gap: 6px;
+            gap: 8px;
             align-items: flex-start;
+            min-width: 0;
         }
+        .row > * { min-width: 0; }
         .info-row { margin: 1px 0; }
         .info-row .label { font-weight: 600; }
         .info-row .value { font-weight: 800; text-align: right; word-break: break-word; }
@@ -162,8 +165,8 @@
             word-break: break-word;
         }
         .item-meta {
-            white-space: nowrap;
             padding-left: 4px;
+            word-break: break-word;
         }
         .totals .row { margin: 3px 0; }
         .totals .grand {
@@ -189,11 +192,12 @@
             .toolbar { display: none !important; }
             .receipt-watermark { display: none !important; }
             .receipt {
-                width: 100%;
-                max-width: 80mm;
+                width: auto;
+                max-width: none;
                 margin: 0;
-                padding: 2mm 3mm 6mm;
+                padding: 2mm 0 8mm;
                 box-shadow: none;
+                overflow: visible;
             }
         }
     </style>
