@@ -39,7 +39,7 @@
       overflow-x: hidden;
       max-width: 100%;
       width: 100%;
-      padding-bottom: 96px;
+      padding-bottom: 88px;
     }
     .shift-open-page .app-title { display: none !important; }
     .shift-open-page .tile {
@@ -119,7 +119,11 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .shift-open-page .shift-item-cat { display: inline-block; margin-top: 8px; }
+    .shift-open-page .shift-item-cat {
+      display: block;
+      width: fit-content;
+      margin-top: 8px;
+    }
     .shift-open-page .stock-row td:nth-child(1) {
       grid-column: 1 / -1;
       order: 1;
@@ -171,9 +175,9 @@
       max-width: 100%;
     }
     .shift-open-page .count-pcs-wrap .form-control {
-      flex: 0 0 110px;
-      width: 110px;
-      max-width: 110px;
+      flex: 1 1 auto;
+      width: auto;
+      max-width: none;
       min-width: 0;
       min-height: 42px;
       text-align: center;
@@ -185,19 +189,20 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
       z-index: 1035;
       text-align: center !important;
       margin: 0;
-      padding: 10px 16px;
-      background: #fff;
-      box-shadow: 0 -8px 20px rgba(0,0,0,0.08);
+      padding: 8px 16px 0;
+      background: transparent;
+      box-shadow: none;
     }
     .shift-open-page .sticky-actions .btn {
       width: 100%;
       min-height: 48px;
       border-radius: 12px;
       font-weight: 700;
+      box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
     }
   }
 </style>
