@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\Category;
 use App\Models\Supplier;
 use App\Support\PhoneCountries;
 use Illuminate\Http\Request;
@@ -38,6 +39,8 @@ class SupplierController extends Controller
         $formBranches = $this->writableBranches();
         $defaultBranchId = $this->defaultBranchIdForForm();
 
+        $supplierTypes = $this->supplierTypeOptions($defaultBranchId);
+
         return view('registration.suppliers.index', compact(
             'suppliers',
             'viewingAllBranches',
@@ -47,6 +50,7 @@ class SupplierController extends Controller
             'canMigrateFromBranch',
             'formBranches',
             'defaultBranchId',
+            'supplierTypes',
         ));
     }
 
@@ -54,9 +58,12 @@ class SupplierController extends Controller
     {
         Gate::authorize('manage_suppliers');
 
+        $defaultBranchId = $this->defaultBranchIdForForm();
+
         return view('registration.suppliers.create', [
             'branches' => $this->writableBranches(),
-            'defaultBranchId' => $this->defaultBranchIdForForm(),
+            'defaultBranchId' => $defaultBranchId,
+            'supplierTypes' => $this->supplierTypeOptions($defaultBranchId),
         ]);
     }
 
@@ -86,6 +93,39 @@ class SupplierController extends Controller
         return redirect()->route('suppliers.index')->with('success', 'Supplier registered successfully.');
     }
 
+    /**
+     * @return list<string>
+     */
+    private function supplierTypeOptions(?int $branchId = null): array
+    {
+        $business = Auth::user()?->business;
+        $query = Category::query()
+            ->where('business_id', Auth::user()->business_id)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->orderBy('name');
+
+        $categories = $query->pluck('name')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($categories !== []) {
+            return $categories;
+        }
+
+        $types = $branchId && $business
+            ? $business->importedTypesForBranch($branchId)
+            : ($business?->posBusinessTypesMeta() ?? []);
+
+        return collect($types)
+            ->map(fn ($type) => (string) ($type['label'] ?? $type['key'] ?? ''))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     private function supplierRules(): array
     {
         return [
@@ -105,10 +145,13 @@ class SupplierController extends Controller
         Gate::authorize('manage_suppliers');
         $this->ensureAccess($supplier);
 
+        $defaultBranchId = (int) ($supplier->branch_id ?: $this->defaultBranchIdForForm());
+
         return view('registration.suppliers.edit', [
             'supplier' => $supplier,
             'branches' => $this->writableBranches(),
-            'defaultBranchId' => (int) ($supplier->branch_id ?: $this->defaultBranchIdForForm()),
+            'defaultBranchId' => $defaultBranchId,
+            'supplierTypes' => $this->supplierTypeOptions($defaultBranchId),
         ]);
     }
 

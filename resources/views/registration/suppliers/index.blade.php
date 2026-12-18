@@ -272,12 +272,9 @@
           <div class="form-row">
             <div class="form-group col-md-6">
               <label class="control-label">Type</label>
-              <select class="form-control" name="supplier_type">
-                <option value="">— Select —</option>
-                @foreach(['Beverage', 'General', 'Spirits', 'Other'] as $type)
-                  <option value="{{ $type }}" {{ $reopenRegister && old('supplier_type') === $type ? 'selected' : '' }}>{{ $type }}</option>
-                @endforeach
-              </select>
+              @include('registration.suppliers.partials.type-select', [
+                'selectedType' => $reopenRegister ? old('supplier_type') : '',
+              ])
             </div>
             <div class="form-group col-md-6">
               <label class="control-label">Contact Person</label>
