@@ -35,8 +35,6 @@ class ItemStockReportService
     ): array {
         $business = $businessOverride ?? $user->business;
         $businessId = $business->id;
-        $automation = $business->automationSettings();
-        $lowStockThreshold = (int) ($automation['low_stock_threshold'] ?? 5);
         $canViewValue = (bool) $user->seesBusinessWideData();
         $search = trim((string) request('q', ''));
         $categoryFilter = trim((string) request('category', 'all'));
@@ -104,7 +102,7 @@ class ItemStockReportService
         $normalizer = app(ItemPackagingNormalizer::class);
         $stockDisplay = app(ItemStockDisplayService::class);
 
-        $stockItems = $items->map(function ($item) use ($lowStockThreshold, $business, $normalizer, $stockDisplay) {
+        $stockItems = $items->map(function ($item) use ($business, $normalizer, $stockDisplay) {
             $packagingModels = $item->packagings->sortBy('quantity_per_unit')->values();
             $normalized = $normalizer->normalizeItemPackagings($item, $packagingModels);
 
@@ -173,7 +171,7 @@ class ItemStockReportService
             $marginPercent = $holdingValue > 0 ? ($marginValue / $holdingValue) * 100 : 0;
             $categoryName = $item->category->name;
             $businessTypeKey = $item->category->source_business_type_key ?: 'other';
-            $isLow = $pieces <= $lowStockThreshold;
+            $isLow = $item->isLowStock();
 
             return [
                 'id' => $item->id,
@@ -264,6 +262,7 @@ class ItemStockReportService
         $generatedBy = $user->name;
         $activeCategoryFilter = $categoryFilter !== '' ? $categoryFilter : 'all';
         $stockSearch = $search;
+        $lowStockThreshold = 'half';
 
         return compact(
             'stockItems',
@@ -540,55 +539,16 @@ class ItemStockReportService
             return [0.0, 0.0];
         }
 
-        $costService = app(SaleItemCostService::class);
+        $pieceRow = collect($packagingPrices)->firstWhere('quantity_per_unit', 1)
+            ?? collect($packagingPrices)->sortBy('quantity_per_unit')->first();
+        $pieceQpu = max(1, (int) ($pieceRow['quantity_per_unit'] ?? 1));
+        $pieceModel = $packagingModels->first(fn ($p) => (int) $p->quantity_per_unit === 1)
+            ?? $packagingModels->sortBy('quantity_per_unit')->first();
 
-        if (count($packagingPrices) <= 1) {
-            $p = $packagingPrices[0];
-            $qpu = max(1, (int) $p['quantity_per_unit']);
-            $model = $packagingModels->first();
-            $sellPerPiece = (float) ($p['selling_price'] ?? 0) / $qpu;
-            $revenue = $pieces * $sellPerPiece;
-            $costPerPiece = $costService->costPerPiece($item, $model, $revenue);
+        $sellPerPiece = (float) ($pieceRow['selling_price'] ?? 0) / $pieceQpu;
+        $revenue = $pieces * $sellPerPiece;
+        $costPerPiece = app(SaleItemCostService::class)->costPerPiece($item, $pieceModel, $revenue);
 
-            return [
-                round($revenue, 2),
-                round($pieces * $costPerPiece, 2),
-            ];
-        }
-
-        $remaining = $pieces;
-        $revenue = 0.0;
-        $cost = 0.0;
-
-        foreach (collect($packagingPrices)->sortByDesc('quantity_per_unit')->values() as $pkgPrice) {
-            $qpu = max(1, (int) $pkgPrice['quantity_per_unit']);
-            if ($qpu <= 1) {
-                continue;
-            }
-
-            $model = $packagingModels->first(fn ($p) => (int) $p->quantity_per_unit === $qpu);
-            $count = (int) floor($remaining / $qpu);
-            if ($count <= 0) {
-                continue;
-            }
-
-            $revenue += $count * (float) ($pkgPrice['selling_price'] ?? 0);
-            $cost += $count * (float) ($model?->cost_price ?? 0);
-            $remaining -= $count * $qpu;
-        }
-
-        if ($remaining > 0) {
-            $pieceRow = collect($packagingPrices)->firstWhere('quantity_per_unit', 1) ?? $packagingPrices[0];
-            $pieceQpu = max(1, (int) ($pieceRow['quantity_per_unit'] ?? 1));
-            $pieceModel = $packagingModels->first(fn ($p) => (int) $p->quantity_per_unit === 1)
-                ?? $packagingModels->first();
-            $sellPerPiece = (float) ($pieceRow['selling_price'] ?? 0) / $pieceQpu;
-            $looseRevenue = $remaining * $sellPerPiece;
-            $costPerPiece = $costService->costPerPiece($item, $pieceModel, $looseRevenue);
-            $revenue += $looseRevenue;
-            $cost += $remaining * $costPerPiece;
-        }
-
-        return [round($revenue, 2), round($cost, 2)];
+        return [round($revenue, 2), round($pieces * $costPerPiece, 2)];
     }
 }

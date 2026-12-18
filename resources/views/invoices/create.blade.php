@@ -7,18 +7,27 @@
   .invoice-create-page .ic-title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
   @media (max-width: 991.98px) {
-    .invoice-create-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .invoice-create-page .app-title p { font-size: 0.88rem; }
+    .invoice-create-page { overflow-x: hidden; max-width: 100%; padding-bottom: 88px; }
+    .invoice-create-page .app-title { display: none !important; }
+    .invoice-create-page .ic-title-actions { display: none !important; }
+    .invoice-create-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
     .invoice-create-page .table-responsive { overflow: visible; }
     .invoice-create-page #linesTable { border: none; margin-bottom: 0; }
     .invoice-create-page #linesTable thead { display: none; }
     .invoice-create-page #linesTable tbody tr.line-row {
       display: block;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
+      position: relative;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
       margin-bottom: 12px;
-      padding: 12px;
+      padding: 12px 44px 12px 12px;
       background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .invoice-create-page #linesTable tbody td {
       display: block;
@@ -38,26 +47,39 @@
       margin-bottom: 4px;
     }
     .invoice-create-page #linesTable tbody td.line-total {
-      font-size: 1rem;
+      font-size: 1.05rem;
       padding-top: 4px !important;
     }
     .invoice-create-page #linesTable tbody td.ic-line-actions {
-      padding-top: 10px !important;
-      margin-top: 4px;
-      border-top: 1px solid #eee !important;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
     }
     .invoice-create-page #linesTable tbody td.ic-line-actions .btn {
-      width: 100%;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      line-height: 32px;
     }
-    .invoice-create-page #linesTable tbody td.ic-line-actions .btn::after {
-      content: ' Remove line';
+    .invoice-create-page #linesTable tbody td.ic-line-actions .btn::after { content: none !important; }
+    .invoice-create-page #linesTable tbody td.ic-line-actions .remove-line:disabled {
+      visibility: hidden;
     }
     .invoice-create-page #linesTable tfoot tr {
-      display: block;
-      border: 2px solid #940000;
-      border-radius: 8px;
-      padding: 12px 14px;
-      background: #fffdf5;
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      margin: 4px 0 12px;
     }
     .invoice-create-page #linesTable tfoot td {
       display: block;
@@ -65,30 +87,47 @@
       padding: 0 !important;
     }
     .invoice-create-page #linesTable tfoot td.ic-total-label {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       color: #6c757d;
-      margin-bottom: 4px;
+      margin: 0;
+      flex: 1;
+      text-align: left !important;
     }
     .invoice-create-page #linesTable tfoot td.ic-total-value {
-      font-size: 1.25rem;
-      text-align: left !important;
+      font-size: 1.2rem;
+      text-align: right !important;
+      white-space: nowrap;
     }
     .invoice-create-page #linesTable tfoot td.ic-total-spacer { display: none; }
     .invoice-create-page .select2-container { width: 100% !important; }
-  }
-
-  @media (max-width: 767.98px) {
-    .invoice-create-page .app-title { flex-direction: column; align-items: flex-start !important; }
-    .invoice-create-page .app-title h1 { font-size: 1.15rem; }
-    .invoice-create-page .app-title p { font-size: 0.82rem; }
-    .invoice-create-page .ic-title-actions { width: 100%; }
-    .invoice-create-page .ic-title-actions .btn { width: 100%; text-align: center; }
-    .invoice-create-page .alert { font-size: 0.85rem; padding: 8px 10px; }
-    .invoice-create-page .ic-submit-wrap { text-align: center !important; }
-    .invoice-create-page .ic-submit-wrap .btn { width: 100%; }
-    .invoice-create-page #addLineBtn { width: 100%; display: block; }
+    .invoice-create-page #addLineBtn {
+      width: 100%;
+      display: block;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .invoice-create-page .ic-submit-wrap {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      text-align: center !important;
+      background: #f4f6f9;
+      padding: 8px 0 4px;
+      margin: 0 -4px;
+    }
+    .invoice-create-page .ic-submit-wrap .btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .invoice-create-page #sendViaBox { border-radius: 12px; }
+    .invoice-create-page #sendViaBox .d-flex { display: block !important; }
+    .invoice-create-page #sendViaBox label { display: block; width: 100%; padding: 8px 0; }
+    .invoice-create-page #sendViaHint { display: none; }
   }
 </style>
 @endsection
@@ -152,7 +191,25 @@
                 <input type="email" name="customer_email" id="customerEmail" class="form-control" placeholder="Email for invoice attachment" value="{{ old('customer_email') }}">
               </div>
             </div>
-            <small class="text-muted d-block mt-1">SMS is sent to the phone number; the invoice is emailed as a PDF when an address is provided.</small>
+            <div class="mt-3 p-3 border rounded" id="sendViaBox" style="background:#fafafa;">
+              <label class="font-weight-bold d-block mb-2">Send invoice list via</label>
+              @php $sendVia = old('send_via', 'email'); @endphp
+              <div class="d-flex flex-wrap" style="gap:12px 20px;">
+                <label class="mb-0 font-weight-normal">
+                  <input type="radio" name="send_via" value="none" {{ $sendVia === 'none' ? 'checked' : '' }}> Don’t send now
+                </label>
+                <label class="mb-0 font-weight-normal">
+                  <input type="radio" name="send_via" value="whatsapp" {{ $sendVia === 'whatsapp' ? 'checked' : '' }}> WhatsApp
+                </label>
+                <label class="mb-0 font-weight-normal">
+                  <input type="radio" name="send_via" value="email" {{ $sendVia === 'email' ? 'checked' : '' }}> Email
+                </label>
+                <label class="mb-0 font-weight-normal">
+                  <input type="radio" name="send_via" value="both" {{ $sendVia === 'both' ? 'checked' : '' }}> WhatsApp and Email
+                </label>
+              </div>
+              <small class="text-muted d-block mt-2" id="sendViaHint">Choose how to send the item list after this invoice is created.</small>
+            </div>
           </div>
         </div>
 
@@ -400,7 +457,59 @@
       window.phoneCountryInput.set('#customerPhone', String($opt.data('phone') || ''));
       $('#customerEmail').val($opt.data('email') || '');
     }
+    syncSendViaFields();
   });
+
+  function selectedSendVia() {
+    return String($('input[name="send_via"]:checked').val() || 'email');
+  }
+
+  function inferSendViaFromFields() {
+    const email = String($('#customerEmail').val() || '').trim();
+    const phone = String($('#customerPhone').val() || '').replace(/\D/g, '');
+    let via = 'none';
+    if (email && phone.length >= 9) via = 'both';
+    else if (email) via = 'email';
+    else if (phone.length >= 9) via = 'whatsapp';
+    $('input[name="send_via"][value="' + via + '"]').prop('checked', true);
+    syncSendViaFields();
+  }
+
+  function syncSendViaFields() {
+    const via = selectedSendVia();
+    const needPhone = via === 'whatsapp' || via === 'both';
+    const needEmail = via === 'email' || via === 'both';
+    $('#customerPhone').prop('required', needPhone);
+    $('#customerEmail').prop('required', needEmail);
+    let hint = 'Choose how to send the item list after this invoice is created.';
+    if (via === 'whatsapp') hint = 'Enter a customer phone number. WhatsApp will open with the item list.';
+    if (via === 'email') hint = 'Enter a customer email. The item list and PDF will be emailed.';
+    if (via === 'both') hint = 'Enter both phone and email. WhatsApp will open and the invoice will be emailed.';
+    if (via === 'none') hint = 'The invoice will be saved only. You can still send it later from the invoice page.';
+    $('#sendViaHint').text(hint);
+  }
+
+  $('input[name="send_via"]').on('change', syncSendViaFields);
+  $('#customerEmail, #customerPhone').on('input change', inferSendViaFromFields);
+  $('#invoiceForm').on('submit', function (e) {
+    inferSendViaFromFields();
+    const via = selectedSendVia();
+    const phone = String($('#customerPhone').val() || '').replace(/\D/g, '');
+    const email = String($('#customerEmail').val() || '').trim();
+    if ((via === 'whatsapp' || via === 'both') && phone.length < 9) {
+      e.preventDefault();
+      alert('Enter a customer phone number to send this invoice on WhatsApp.');
+      $('#customerPhone').focus();
+      return false;
+    }
+    if ((via === 'email' || via === 'both') && email === '') {
+      e.preventDefault();
+      alert('Enter a customer email address to send this invoice by email.');
+      $('#customerEmail').focus();
+      return false;
+    }
+  });
+  syncSendViaFields();
 
   bindRow($('#linesBody .line-row'));
   initItemSelect($('#linesBody .line-row .item-select'));

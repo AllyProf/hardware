@@ -8,7 +8,7 @@ return [
     'stats' => [
         'total_items' => 'Jumla ya Bidhaa',
         'low_stock_items' => 'Bidhaa zenye Stock Chini',
-        'from_settings' => '(≤ :count kutoka mipangilio)',
+        'from_settings' => '(nusu ya stock ya kila bidhaa au chini)',
         'total_stock_value' => 'Thamani ya Jumla ya Stock',
         'expected_revenue' => 'Mapato Yanayotarajiwa',
         'expected_profit' => 'Faida Inayotarajiwa',

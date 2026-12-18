@@ -30,8 +30,8 @@
                         <p style="margin:0 0 14px;font-size:15px;line-height:1.5;">
                             Dear {{ $customer->name }},
                         </p>
-                        <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#444;">
-                            {{ $shortMessage }}
+                        <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#444;white-space:pre-line;">
+                            {!! nl2br(e($shortMessage)) !!}
                         </p>
                         <p style="margin:0;font-size:14px;line-height:1.5;color:#555;">
                             Regards,<br>

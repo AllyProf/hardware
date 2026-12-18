@@ -121,7 +121,6 @@ class HomeController extends Controller
     {
         $business = $user->business;
         $shiftPolicy = app(ShiftPolicyService::class);
-        $lowStockThreshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
         $openShift = Shift::openForUser($user->id, $businessId);
 
         $verifyItems = Item::where('business_id', $businessId)
@@ -130,9 +129,8 @@ class HomeController extends Controller
             ->with(['category', 'packagings.packagingType', 'receivingPackaging'])
             ->orderBy('name')
             ->get()
-            ->map(function ($item) use ($lowStockThreshold) {
+            ->map(function ($item) {
                 $stockInfo = app(ItemStockDisplayService::class)->format($item);
-                $qty = $stockInfo['pieces'];
 
                 return [
                     'id' => $item->id,
@@ -141,7 +139,7 @@ class HomeController extends Controller
                     'category_slug' => \Illuminate\Support\Str::slug($item->category->name),
                     'unit' => $stockInfo['unit_name'],
                     'formatted_quantity' => $stockInfo['stock_display'],
-                    'is_low_stock' => $qty <= $lowStockThreshold,
+                    'is_low_stock' => $item->isLowStock(),
                 ];
             });
 
@@ -153,7 +151,7 @@ class HomeController extends Controller
             'openShift' => $openShift,
             'verifyItems' => $verifyItems,
             'verifyCategories' => $verifyCategories,
-            'lowStockThreshold' => $lowStockThreshold,
+            'lowStockThreshold' => 'half',
             'activeBranchLabel' => $branchService->activeBranchLabel(),
             'shiftOpenCheck' => $shiftPolicy->canOpenShift($business),
             'shiftOpenWindowLabel' => $shiftPolicy->openWindowLabel($business),
@@ -180,8 +178,7 @@ class HomeController extends Controller
                 ->limit(10)
                 ->get();
             $data['lowStockItems'] = Item::where('business_id', $businessId)
-                ->where('current_stock', '>', 0)
-                ->where('current_stock', '<=', $lowStockThreshold)
+                ->lowStock()
                 ->whereNotNull('category_id')
                 ->orderBy('current_stock')
                 ->limit(10)

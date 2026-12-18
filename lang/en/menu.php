@@ -64,7 +64,6 @@ return [
     'debts_outstanding' => 'Outstanding Debts',
     'debts_history' => 'Debt History',
     'customers' => 'Customers',
-    'customer_comms' => 'Send Messages',
     'staff_management' => 'Staff',
     'employees' => 'Employees',
     'roles' => 'Roles & Access',

@@ -8,7 +8,7 @@ return [
     'stats' => [
         'total_items' => 'Total Items',
         'low_stock_items' => 'Low Stock Items',
-        'from_settings' => '(≤ :count from settings)',
+        'from_settings' => '(at or below half of each item)',
         'total_stock_value' => 'Total Stock Value',
         'expected_revenue' => 'Expected Revenue',
         'expected_profit' => 'Expected Profit',

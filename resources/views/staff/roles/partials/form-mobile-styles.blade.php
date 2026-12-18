@@ -9,8 +9,26 @@
   }
 
   @media (max-width: 991.98px) {
-    .role-form-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .role-form-page .app-title p { font-size: 0.88rem; }
+    .role-form-page { overflow-x: hidden; max-width: 100%; padding-bottom: 24px; }
+    .role-form-page .app-title { display: none !important; }
+    .role-form-page .alert-light { display: none; }
+    .role-form-page .tile { border-radius: 12px; }
+    .role-form-page .tile-footer {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      background: #fff;
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .role-form-page .tile-footer .btn {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin: 0 !important;
+    }
   }
 
   @media (max-width: 767.98px) {

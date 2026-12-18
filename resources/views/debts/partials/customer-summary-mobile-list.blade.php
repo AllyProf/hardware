@@ -5,7 +5,7 @@
       <span class="text-danger font-weight-bold">{{ money($customer['balance']) }}</span>
     </div>
     <div class="debts-summary-meta">
-      <span><i class="fa fa-phone"></i> {{ $customer['phone'] ?: '—' }}</span>
+      <span><i class="fa fa-phone"></i> @if($customer['phone'])<a href="tel:{{ $customer['phone'] }}">{{ $customer['phone'] }}</a>@else — @endif</span>
       <span>{{ $customer['orders'] }} {{ __('tables.columns.open_orders') }}</span>
     </div>
   </div>

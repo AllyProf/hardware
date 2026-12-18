@@ -20,12 +20,17 @@ class BusinessInvoiceNotificationService
     ) {}
 
     /**
-     * @return array{sms_sent: bool, email_sent: bool, sms_error: ?string, email_error: ?string}
+     * @param  array{email?: bool, whatsapp?: bool, sms?: bool}  $channels
+     * @return array{sms_sent: bool, email_sent: bool, sms_error: ?string, email_error: ?string, whatsapp_url: ?string, whatsapp_text: string}
      */
-    public function notifyCreated(Sale $sale, User $sender, ?string $overrideEmail = null): array
+    public function notifyCreated(Sale $sale, User $sender, ?string $overrideEmail = null, array $channels = []): array
     {
         $sale->loadMissing(['items.item', 'customer', 'business']);
         $business = $sale->business ?? Business::find($sale->business_id);
+
+        $sendEmail = array_key_exists('email', $channels) ? (bool) $channels['email'] : true;
+        $sendWhatsapp = array_key_exists('whatsapp', $channels) ? (bool) $channels['whatsapp'] : true;
+        $sendSms = array_key_exists('sms', $channels) ? (bool) $channels['sms'] : false;
 
         if (! $business) {
             return [
@@ -33,6 +38,8 @@ class BusinessInvoiceNotificationService
                 'email_sent' => false,
                 'sms_error' => 'Business not found.',
                 'email_error' => 'Business not found.',
+                'whatsapp_url' => null,
+                'whatsapp_text' => '',
             ];
         }
 
@@ -44,13 +51,13 @@ class BusinessInvoiceNotificationService
         $smsError = null;
         $emailError = null;
 
-        if ($settings['sms_invoice_created_enabled'] ?? true) {
+        if ($sendSms && ($settings['sms_invoice_created_enabled'] ?? true)) {
             $smsResult = $this->sendSms($business, $sender, $sale, $vars);
             $smsSent = $smsResult['success'] ?? false;
             $smsError = $smsResult['error'] ?? null;
         }
 
-        if ($settings['email_invoice_created_enabled'] ?? true) {
+        if ($sendEmail && ($settings['email_invoice_created_enabled'] ?? true)) {
             $emailResult = $this->sendEmail($business, $sender, $sale, $vars, $overrideEmail);
             $emailSent = $emailResult['success'] ?? false;
             $emailError = $emailResult['error'] ?? null;
@@ -61,6 +68,37 @@ class BusinessInvoiceNotificationService
             'email_sent' => $emailSent,
             'sms_error' => $smsError,
             'email_error' => $emailError,
+            'whatsapp_url' => $sendWhatsapp ? $this->whatsappUrl($sale, $business, $vars) : null,
+            'whatsapp_text' => $sendWhatsapp ? $this->whatsappMessage($business, $vars) : '',
+        ];
+    }
+
+    public function sendCreatedEmail(Sale $sale, User $sender, ?string $overrideEmail = null): array
+    {
+        $sale->loadMissing(['items.item', 'items.service', 'customer', 'business']);
+        $business = $sale->business ?? Business::find($sale->business_id);
+        if (! $business) {
+            return ['success' => false, 'error' => 'Business not found.'];
+        }
+
+        return $this->sendEmail($business, $sender, $sale, $this->templateVars($sale, $business), $overrideEmail);
+    }
+
+    public function whatsappShare(Sale $sale): array
+    {
+        $sale->loadMissing(['items.item', 'items.service', 'customer', 'business']);
+        $business = $sale->business ?? Business::find($sale->business_id);
+        if (! $business) {
+            return ['url' => 'https://wa.me/', 'text' => '', 'pdf_url' => '', 'pdf_filename' => 'invoice.pdf'];
+        }
+
+        $vars = $this->templateVars($sale, $business);
+
+        return [
+            'url' => $this->whatsappUrl($sale, $business, $vars),
+            'text' => $this->whatsappMessage($business, $vars),
+            'pdf_url' => $sale->invoiceShareUrl(),
+            'pdf_filename' => preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $sale->reference_no).'.pdf',
         ];
     }
 
@@ -82,7 +120,7 @@ class BusinessInvoiceNotificationService
         $message = $this->renderTemplate(
             $business,
             'sms_invoice_created_template',
-            '{business}: Dear {customer}, invoice {reference} for TZS {amount} dated {date} has been created. The invoice has been emailed if we have your email address.',
+            '{business}: Dear {customer}, invoice {reference} dated {date} for TZS {amount}. Items:{item_list} Total TZS {amount}. Balance TZS {balance}.',
             $vars,
         );
 
@@ -106,14 +144,6 @@ class BusinessInvoiceNotificationService
             return ['success' => false, 'error' => 'Customer has no email address.'];
         }
 
-        if (! $this->businessSms->allowsChannel($business, 'email')) {
-            return ['success' => false, 'error' => 'Email is not enabled on your plan.'];
-        }
-
-        if ($this->businessSms->remainingQuota($business, 'email') === 0) {
-            return ['success' => false, 'error' => 'Monthly email quota reached.'];
-        }
-
         if (! $this->platformSettings->isMailConfigured()) {
             return ['success' => false, 'error' => 'Email is not configured on the server.'];
         }
@@ -128,7 +158,7 @@ class BusinessInvoiceNotificationService
         $body = $this->renderTemplate(
             $business,
             'email_invoice_created_body',
-            'Your invoice {reference} is attached. Open the PDF for the full invoice details.',
+            "Dear {customer},\n\nPlease find invoice {reference} dated {date}.\n\nItems:\n{item_list}\n\nTotal: TZS {amount}\nBalance due: TZS {balance}\n\nThe PDF invoice is attached.",
             $vars,
         );
         $attachmentPdf = $this->invoiceDocuments->renderPdf($sale, $business);
@@ -170,7 +200,7 @@ class BusinessInvoiceNotificationService
                 'provider_response' => $exception->getMessage(),
             ]);
 
-            return ['success' => false, 'error' => $exception->getMessage()];
+            return ['success' => false, 'error' => 'Email could not be sent.'];
         }
     }
 
@@ -218,7 +248,70 @@ class BusinessInvoiceNotificationService
             'amount' => number_format((float) $sale->total_amount, 0),
             'balance' => number_format($balance, 0),
             'date' => \Carbon\Carbon::parse($sale->sale_date)->format('d M Y'),
+            'item_list' => $this->itemListText($sale),
+            'pdf_url' => $this->publicInvoiceFileUrl($sale),
         ];
+    }
+
+    public function itemListText(Sale $sale): string
+    {
+        $sale->loadMissing(['items.item', 'items.service']);
+        $lines = [];
+
+        foreach ($sale->items as $index => $item) {
+            $name = $item->service_id
+                ? ($item->line_description ?: $item->service?->name ?? 'Service')
+                : ($item->item->name ?? 'Item');
+            $qty = rtrim(rtrim(number_format((float) $item->quantity, 2, '.', ''), '0'), '.') ?: '0';
+            $unit = number_format((float) $item->unit_price, 0);
+            $sub = number_format((float) $item->subtotal, 0);
+            $lines[] = ($index + 1).') '.$name."\n   ".$qty.' x '.$unit.' = '.$sub;
+        }
+
+        return $lines !== [] ? implode("\n", $lines) : '- No items';
+    }
+
+    private function publicInvoiceFileUrl(Sale $sale): string
+    {
+        $url = $sale->invoiceShareUrl();
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        if (in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
+            return '';
+        }
+
+        return $url;
+    }
+
+    private function whatsappMessage(Business $business, array $vars): string
+    {
+        $customer = trim((string) ($vars['customer'] ?? ''));
+        if ($customer === '' || strcasecmp($customer, 'Customer') === 0 || strcasecmp($customer, 'Walk-in') === 0) {
+            $customer = 'Walk-in';
+        }
+
+        $text =
+            '*'.($vars['business'] ?? $business->name)."*\n".
+            'Invoice: *'.($vars['reference'] ?? '')."*\n".
+            'Date: '.($vars['date'] ?? '')."\n".
+            'Customer: '.$customer."\n\n".
+            "*Items*\n".($vars['item_list'] ?? '')."\n\n".
+            '*Total:* TZS '.($vars['amount'] ?? '0')."\n".
+            '*Balance:* TZS '.($vars['balance'] ?? '0');
+
+        $pdfUrl = trim((string) ($vars['pdf_url'] ?? ''));
+        if ($pdfUrl !== '') {
+            $text .= "\n\nInvoice PDF:\n".$pdfUrl;
+        }
+
+        return trim($text);
+    }
+
+    private function whatsappUrl(Sale $sale, Business $business, array $vars): string
+    {
+        $phone = Customer::normalizePhone($sale->customer_phone ?: $sale->customer?->phone);
+        $digits = $phone ? ltrim($phone, '+') : '';
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($this->whatsappMessage($business, $vars));
     }
 
     private function renderTemplate(Business $business, string $key, string $default, array $vars): string

@@ -125,11 +125,6 @@
     <li><a class="treeview-item {{ Request::is('debts/history*') ? 'active' : '' }}" href="{{ route('debts.history') }}"><i class="icon fa fa-history"></i> {{ __('menu.debts_history') }}</a></li>
     @endif
     @endcanany
-    @canany(['manage_customer_communications', 'manage_customers'])
-    @if(plan_feature('customer_communication'))
-    <li><a class="treeview-item {{ Request::is('customer-communications*') ? 'active' : '' }}" href="{{ route('customer-communications.index') }}" data-tour="menu-customer-comms"><i class="icon fa fa-commenting"></i> {{ __('menu.customer_comms') }}</a></li>
-    @endif
-    @endcanany
     @php $menuCustomers = trim(ob_get_clean()); @endphp
     @if($menuCustomers !== '')
     <li class="treeview {{ str_contains($menuCustomers, 'treeview-item active') ? 'is-expanded has-active' : '' }}">

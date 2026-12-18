@@ -109,7 +109,7 @@ class ItemStockApiService
                 'business_types' => $report['businessTypes'] ?? [],
                 'multi_business' => (bool) ($report['multiBusiness'] ?? false),
                 'category_filters' => $report['categoryFilters'] ?? [],
-                'low_stock_threshold' => (int) ($report['lowStockThreshold'] ?? 5),
+                'low_stock_threshold' => 'half',
                 'can_view_value' => $canViewValue,
                 'items_count' => $items->count(),
             ],

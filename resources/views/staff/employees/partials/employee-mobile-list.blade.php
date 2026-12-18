@@ -13,7 +13,7 @@
             <span><i class="fa fa-envelope"></i> {{ $member->email }}</span>
           @endif
           @if($member->phone)
-            <span><i class="fa fa-phone"></i> {{ $member->phone }}</span>
+            <span><i class="fa fa-phone"></i> <a href="tel:{{ $member->phone }}">{{ $member->phone }}</a></span>
           @endif
         </div>
       </div>

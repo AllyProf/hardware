@@ -715,13 +715,11 @@ PROMPT;
     private function deterministicStockReport(Business $business, string $question = ''): string
     {
         $sw = $this->usesSwahili($question);
-        $threshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
         $itemsCount = Item::where('business_id', $business->id)->count();
         $outOfStock = Item::where('business_id', $business->id)->where('current_stock', '<=', 0)->count();
         $lowStockItems = Item::query()
             ->where('business_id', $business->id)
-            ->where('current_stock', '>', 0)
-            ->where('current_stock', '<=', $threshold)
+            ->lowStock()
             ->orderBy('current_stock')
             ->limit(12)
             ->get(['name', 'sku', 'current_stock']);
@@ -741,7 +739,7 @@ PROMPT;
             '| '.($sw ? 'Bidhaa kwenye katalogi' : 'Catalog items').' | '.$itemsCount.' |',
             '| '.($sw ? 'Zimeisha (out of stock)' : 'Out of stock').' | '.$outOfStock.' |',
             '| '.($sw ? 'Stock ndogo (low stock)' : 'Low stock').' | '.$lowStockItems->count().' |',
-            '| '.($sw ? 'Kiwango cha low stock' : 'Low-stock threshold').' | '.$threshold.' |',
+            '| '.($sw ? 'Kiwango cha low stock' : 'Low-stock threshold').' | '.($sw ? 'Nusu ya stock ya kila bidhaa' : 'Half of each item').' |',
         ];
 
         $lines[] = '';
@@ -769,7 +767,6 @@ PROMPT;
 
     private function buildBusinessContext(User $user, Business $business, string $question = ''): string
     {
-        $threshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
         $branchLabel = $this->branchService->activeBranchLabel() ?: 'All branches';
         $today = today()->toDateString();
         $yesterday = today()->subDay()->toDateString();
@@ -784,8 +781,7 @@ PROMPT;
         $outOfStock = Item::where('business_id', $business->id)->where('current_stock', '<=', 0)->count();
         $lowStockItems = Item::query()
             ->where('business_id', $business->id)
-            ->where('current_stock', '>', 0)
-            ->where('current_stock', '<=', $threshold)
+            ->lowStock()
             ->orderBy('current_stock')
             ->limit(12)
             ->get(['id', 'name', 'sku', 'current_stock', 'brand']);
@@ -896,7 +892,7 @@ PROMPT;
             '=== STOCK ===',
             'Catalog items: '.$itemsCount,
             'Out of stock count: '.$outOfStock,
-            'Low stock threshold: '.$threshold.' pieces',
+            'Low stock threshold: half of each item',
             'Low stock count: '.$lowStockItems->count(),
             'Low stock items:',
             ...$lowStockItems->map(fn (Item $i) => '- '.$i->name.' (SKU '.$i->sku.') stock='.$i->current_stock.($i->brand ? ' brand='.$i->brand : ''))->all(),

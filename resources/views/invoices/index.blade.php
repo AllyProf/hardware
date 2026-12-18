@@ -18,17 +18,46 @@
   .invoices-page .inv-mobile-customer { font-size: 0.9rem; margin-bottom: 10px; line-height: 1.4; word-break: break-word; }
   .invoices-page .inv-mobile-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid #eee; }
 
+  .invoices-page .inv-mobile-bar { display: none; }
+
   @media (max-width: 991.98px) {
-    .invoices-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .invoices-page .app-title p { font-size: 0.88rem; }
+    .invoices-page { overflow-x: hidden; max-width: 100%; }
+    .invoices-page .app-title { display: none !important; }
+    .invoices-page .inv-mobile-bar {
+      display: flex;
+      margin-bottom: 12px;
+    }
+    .invoices-page .inv-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .invoices-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .invoices-page .inv-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .invoices-page .inv-mobile-actions .btn {
+      flex: 1 1 0;
+      min-height: 36px;
+    }
+    .invoices-page .row.mb-3 {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .invoices-page .row.mb-3 > [class*="col-"] {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
   }
 
   @media (max-width: 767.98px) {
-    .invoices-page .app-title { flex-direction: column; align-items: flex-start !important; }
-    .invoices-page .app-title h1 { font-size: 1.15rem; }
-    .invoices-page .app-title p { font-size: 0.82rem; }
-    .invoices-page .inv-title-actions { width: 100%; }
-    .invoices-page .inv-title-actions .btn { width: 100%; text-align: center; }
     .invoices-page .widget-small .icon { min-width: 52px !important; font-size: 1.5rem !important; }
   }
 </style>
@@ -54,8 +83,14 @@
   </div>
 </div>
 
+@can('process_sales')
+<div class="inv-mobile-bar d-print-none">
+  <a href="{{ route('invoices.create') }}" class="btn btn-primary"><i class="fa fa-plus"></i> Create Invoice</a>
+</div>
+@endcan
+
 <div class="row mb-3">
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small primary coloured-icon">
       <i class="icon fa fa-file-text-o fa-3x"></i>
       <div class="info">
@@ -64,7 +99,7 @@
       </div>
     </div>
   </div>
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small warning coloured-icon">
       <i class="icon fa fa-clock-o fa-3x"></i>
       <div class="info">
@@ -73,7 +108,7 @@
       </div>
     </div>
   </div>
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small info coloured-icon">
       <i class="icon fa fa-line-chart fa-3x"></i>
       <div class="info">

@@ -1,5 +1,5 @@
 @if($multiBusiness ?? false)
-<div class="tile mb-3 py-2">
+<div class="tile mb-3 py-2 report-desktop-business-tabs">
   <div class="d-flex align-items-center flex-wrap">
     <div class="business-type-tabs">
       @php

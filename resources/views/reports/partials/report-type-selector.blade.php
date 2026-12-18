@@ -45,6 +45,9 @@
     border-color: #7a0000;
     color: #fff;
   }
+  @media (max-width: 991.98px) {
+    .reports-hub-filter { display: none !important; }
+  }
   @media (max-width: 767.98px) {
     .btn-reports-submit { margin-top: 0; }
     .reports-hub-actions { margin-top: 0; }
@@ -194,6 +197,85 @@
       }
     });
   });
+})();
+</script>
+
+<div class="app-bottom-sheet" id="reportFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">{{ __('menu.select_report') }}</div>
+    <form method="GET" action="{{ $activeReportUrl }}" id="reportHubMobileForm" class="px-3 pb-2">
+      @if($multiBusiness ?? false)
+      <div class="form-group">
+        <label class="font-weight-bold">Business</label>
+        <select name="business_type" class="form-control">
+          <option value="">All</option>
+          @foreach($businessTypes ?? [] as $type)
+            <option value="{{ $type['key'] }}" {{ ($activeBusinessType ?? '') === $type['key'] ? 'selected' : '' }}>{{ $type['label'] }}</option>
+          @endforeach
+        </select>
+      </div>
+      @elseif(request('business_type'))
+        <input type="hidden" name="business_type" value="{{ request('business_type') }}">
+      @endif
+      <div class="form-group">
+        <label class="font-weight-bold">{{ __('menu.select_report') }}</label>
+        <select id="report-type-selector-mobile" class="form-control">
+          @foreach($reportMenuOptions as $option)
+            <option value="{{ $option['url'] }}" data-key="{{ $option['key'] }}" {{ !empty($option['active']) ? 'selected' : '' }}>
+              {{ $option['label'] }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group" id="hub-from-wrap-mobile">
+        <label class="font-weight-bold" for="hub_start_date_mobile">{{ __('menu.from_date') }}</label>
+        <input type="date" name="start_date" id="hub_start_date_mobile" class="form-control" value="{{ $hubFrom }}">
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold" for="hub_end_date_mobile" id="hub_end_date_mobile_label">{{ __('menu.to_date') }}</label>
+        <input type="date" name="end_date" id="hub_end_date_mobile" class="form-control" value="{{ $hubTo }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block mb-2">{{ __('menu.submit_report') }}</button>
+      <div class="d-flex flex-wrap" style="gap:8px;">
+        @include('reports.partials.export-buttons')
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById('reportHubMobileForm');
+  var selector = document.getElementById('report-type-selector-mobile');
+  var fromWrap = document.getElementById('hub-from-wrap-mobile');
+  var startInput = document.getElementById('hub_start_date_mobile');
+  var endInput = document.getElementById('hub_end_date_mobile');
+  var endLabel = document.getElementById('hub_end_date_mobile_label');
+  if (!form || !selector) return;
+
+  function syncDailyMode() {
+    var opt = selector.options[selector.selectedIndex];
+    var key = opt && opt.getAttribute('data-key');
+    var isDaily = key === 'daily-report' || key === 'payment-channels' || key === 'daily-items-sold';
+    if (fromWrap) fromWrap.style.display = isDaily ? 'none' : '';
+    if (startInput) startInput.disabled = !!isDaily;
+    if (endInput) {
+      endInput.name = isDaily ? 'report_date' : 'end_date';
+    }
+    if (endLabel) {
+      endLabel.textContent = isDaily
+        ? @json(__('menu.report_date'))
+        : @json(__('menu.to_date'));
+    }
+  }
+
+  selector.addEventListener('change', syncDailyMode);
+  form.addEventListener('submit', function () {
+    form.setAttribute('action', selector.value);
+    syncDailyMode();
+  });
+  syncDailyMode();
 })();
 </script>
 @endif

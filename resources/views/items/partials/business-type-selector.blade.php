@@ -38,12 +38,53 @@
   const multiBusiness = @json($multiBusiness ?? false);
   const defaultBusinessTypeKey = @json($defaultBusinessTypeKey ?? null);
 
+  function pickDefaultBasePackaging() {
+    const $select = $('#itemBasePackagingSelect');
+    if (!$select.length) {
+      return;
+    }
+
+    if ($select.val()) {
+      return;
+    }
+
+    let picked = '';
+    $select.find('option').each(function () {
+      const id = String($(this).val() || '');
+      const name = String($(this).data('name') || $(this).text() || '');
+      if (!id) {
+        return;
+      }
+      if (/\b(piece|pieces|pcs|pc|each|single|unit|part|parts)\b/i.test(name)) {
+        picked = id;
+        return false;
+      }
+      if (!picked) {
+        picked = id;
+      }
+    });
+
+    if (picked) {
+      $select.val(picked);
+    }
+  }
+
+  function matchesBusinessType(item, typeKey) {
+    if (!typeKey || !multiBusiness) {
+      return true;
+    }
+
+    const key = item.business_type_key || 'other';
+
+    return key === typeKey || key === 'other';
+  }
+
   function packagingOptionsHtml(typeKey, selectedId) {
     let html = '<option value="">Select Unit</option>';
 
     packagingsPayload
       .filter(function (pkg) {
-        return typeKey && pkg.business_type_key === typeKey;
+        return matchesBusinessType(pkg, typeKey);
       })
       .forEach(function (pkg) {
         const selected = String(selectedId || '') === String(pkg.id) ? ' selected' : '';
@@ -66,30 +107,24 @@
 
   function sellingPackageRowHtml(typeKey) {
     const editablePrices = String($('#sellingPackagesWrap').data('editable-prices') || '') === '1';
-    const unitCol = editablePrices ? 'col-4' : 'col-7';
-    const qtyCol = editablePrices ? 'col-3' : 'col-4';
     const priceColHtml = editablePrices
-      ? '<div class="col-4 sell-pkg-price mb-2 mb-md-0">' +
-          '<label class="control-label small d-md-none mb-1">Selling price (TZS)</label>' +
-          '<span class="small text-muted d-none d-md-block mb-1">Selling price (TZS)</span>' +
+      ? '<div class="sell-pkg-price pl-2" style="width:130px;max-width:130px;flex:0 0 130px;">' +
           '<input type="number" class="form-control sell-pkg-selling-price" value="0" min="0" step="1" placeholder="0">' +
         '</div>'
       : '';
 
     return (
-      '<div class="selling-package-row mt-2 pt-2" style="border-top:1px dashed #dee2e6;">' +
-        '<div class="row align-items-end">' +
-          '<div class="' + unitCol + ' mb-2 mb-md-0">' +
-            '<label class="control-label small d-md-none mb-1">Sale unit</label>' +
+      '<div class="selling-package-row mt-2">' +
+        '<div class="d-flex align-items-end">' +
+          '<div class="flex-grow-1 pr-2">' +
             '<select class="form-control sell-pkg-select" required>' + packagingOptionsHtml(typeKey) + '</select>' +
           '</div>' +
-          '<div class="' + qtyCol + ' sell-pkg-contains mb-2 mb-md-0">' +
-            '<label class="control-label small sell-pkg-qty-label d-md-none mb-1">Units per sale unit</label>' +
-            '<span class="small text-muted sell-pkg-qty-label d-none d-md-block mb-1">Units per sale unit</span>' +
-            '<input type="number" class="form-control sell-pkg-qty text-center" value="1" min="1" step="1" placeholder="e.g. 12">' +
+          '<div class="pkg-qty-col sell-pkg-contains">' +
+            '<span class="sell-pkg-qty-label d-none">Qty</span>' +
+            '<input type="number" class="form-control sell-pkg-qty text-center" value="1" min="1" step="1">' +
           '</div>' +
           priceColHtml +
-          '<div class="col-1 text-right pl-0 sell-pkg-remove">' +
+          '<div class="pl-2 sell-pkg-remove" style="width:28px;flex:0 0 28px;">' +
             '<button type="button" class="btn btn-sm btn-link text-danger p-0 remove-selling-package" title="Remove"><i class="fa fa-times"></i></button>' +
           '</div>' +
         '</div>' +
@@ -124,7 +159,7 @@
 
     categoriesPayload
       .filter(function (cat) {
-        return typeKey && cat.business_type_key === typeKey;
+        return matchesBusinessType(cat, typeKey);
       })
       .forEach(function (cat) {
         $catSelect.append('<option value="' + cat.id + '">' + cat.name + '</option>');
@@ -137,6 +172,7 @@
     }
 
     repopulatePackagingSelect('#itemBasePackagingSelect', typeKey);
+    pickDefaultBasePackaging();
     repopulatePackagingSelect('#itemReceivingPackagingSelect', typeKey);
     $('#sellingPackagesList .sell-pkg-select').each(function () {
       repopulatePackagingSelect(this, typeKey);

@@ -30,7 +30,7 @@
   </div>
   <div class="tile-body pt-2">
     <div class="table-responsive">
-      <table class="daily-report-table daily-report-table-compact">
+      <table class="daily-report-table daily-report-table-compact" style="--day-label: '{{ e($d['report_date_label']) }}'; --period-label: '{{ e($d['period_label']) }}';">
         <thead>
           <tr>
             <th class="metric-col"></th>
@@ -156,7 +156,7 @@
 jQuery(function ($) {
   const dayOrders = @json($dayOrders);
   const modalTitle = @json(__('reports.daily.all_orders_title', ['date' => $reportDay]));
-  $('#dailyReportViewOrdersBtn').on('click', function () {
+  $('#dailyReportViewOrdersBtn, #dailyReportViewOrdersBtnMobile').on('click', function () {
     renderDayClosingSalesModal(dayOrders, modalTitle);
   });
 });
@@ -190,6 +190,72 @@ jQuery(function ($) {
     letter-spacing: 0.02em;
     color: #6c757d;
     margin-bottom: 0.1rem;
+  }
+  @media (max-width: 991.98px) {
+    .daily-report-tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .daily-report-tile .tile-title-w-btn { display: none !important; }
+    .daily-report-table-compact thead { display: none; }
+    .daily-report-table-compact,
+    .daily-report-table-compact tbody {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+    }
+    .daily-report-table-compact tr.section-head {
+      display: block;
+      margin: 14px 0 8px;
+    }
+    .daily-report-table-compact tr.section-head td {
+      display: block;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 0.78rem;
+    }
+    .daily-report-table-compact tr:not(.section-head) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      background: #fff;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .daily-report-table-compact tr:not(.section-head) td {
+      border: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    .daily-report-table-compact tr:not(.section-head) td.metric-label,
+    .daily-report-table-compact tr:not(.section-head) td[colspan] {
+      grid-column: 1 / -1;
+    }
+    .daily-report-table-compact tr:not(.section-head) td.num::before {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: #6c757d;
+      font-weight: 600;
+      font-family: inherit;
+      margin-bottom: 2px;
+    }
+    .daily-report-table-compact tr:not(.section-head) td.num:nth-child(2)::before {
+      content: var(--day-label);
+    }
+    .daily-report-table-compact tr:not(.section-head) td.num:nth-child(3)::before {
+      content: var(--period-label);
+    }
+    .daily-report-table-compact tr.summary-row {
+      border-color: #940000;
+    }
   }
 </style>
 @endsection

@@ -13,11 +13,6 @@ Schedule::command('billing:issue-monthly-invoices')
     ->withoutOverlapping()
     ->appendOutputTo(storage_path('logs/billing-invoices.log'));
 
-Schedule::command('communications:process-scheduled')
-    ->everyMinute()
-    ->withoutOverlapping()
-    ->appendOutputTo(storage_path('logs/scheduled-communications.log'));
-
 Schedule::command('notes:send-reminders')
     ->everyMinute()
     ->withoutOverlapping()

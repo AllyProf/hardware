@@ -36,11 +36,34 @@
     transition: width 0.25s ease, background-color 0.25s ease;
   }
   .password-strength-label { display: block; margin-top: 4px; font-size: 0.75rem; }
+
+  @media (max-width: 991.98px) {
+    .employee-create-page { overflow-x: hidden; max-width: 100%; padding-bottom: 24px; }
+    .employee-create-page .app-title { display: none !important; }
+    .employee-create-page .tile { border-radius: 12px; }
+    .employee-create-page .tile-footer {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      background: #fff;
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      margin: 0 -4px;
+    }
+    .employee-create-page .tile-footer .btn {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+  }
 </style>
 @endsection
 
 @section('content')
 
+<div class="employee-create-page">
 <div class="app-title">
   <div>
     <h1><i class="fa fa-user-plus"></i> Add New Employee</h1>
@@ -146,6 +169,7 @@
       @endif
     </div>
   </div>
+</div>
 </div>
 @endsection
 

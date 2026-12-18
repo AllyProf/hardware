@@ -9,6 +9,8 @@
         ? $paymentMethods->map(fn ($m) => ucfirst(str_replace('_', ' ', $m)))->implode('+')
         : ($sale->payment_method ? ucfirst(str_replace('_', ' ', $sale->payment_method)) : '—');
     $qtyFmt = fn ($q) => rtrim(rtrim(number_format((float) $q, 2, '.', ''), '0'), '.') ?: '0';
+    $saleDateLabel = \Carbon\Carbon::parse($sale->sale_date ?? $sale->created_at)->format('d/m/Y')
+        .($sale->created_at ? ' '.$sale->created_at->format('H:i') : '');
     $autoPrint = request()->boolean('print');
     $backUrl = route('sales.index');
     $watermarkLabel = match ($sale->payment_status) {
@@ -33,7 +35,6 @@
     <title>Receipt {{ $sale->reference_no }}</title>
     <style>
         @page {
-            size: 80mm auto;
             margin: 0;
         }
         * { box-sizing: border-box; }
@@ -42,9 +43,10 @@
             padding: 0;
             background: #f0f0f0;
             color: #000;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 12px;
-            line-height: 1.35;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
@@ -115,24 +117,25 @@
         .receipt-body { position: relative; z-index: 2; }
         .center { text-align: center; }
         .right { text-align: right; }
-        .bold { font-weight: 700; }
+        .bold { font-weight: 800; }
         .shop-name {
-            font-size: 15px;
-            font-weight: 700;
+            font-size: 19px;
+            font-weight: 900;
             text-transform: uppercase;
-            margin: 0 0 2px;
+            letter-spacing: .02em;
+            margin: 0 0 3px;
             word-break: break-word;
         }
-        .muted { color: #222; }
+        .muted { color: #000; font-weight: 600; }
         .sep {
             border: 0;
-            border-top: 1px dashed #000;
-            margin: 6px 0;
+            border-top: 1.5px dashed #000;
+            margin: 7px 0;
         }
         .sep-double {
             border: 0;
             border-top: 2px solid #000;
-            margin: 6px 0;
+            margin: 7px 0;
         }
         .row {
             display: flex;
@@ -140,40 +143,56 @@
             gap: 6px;
             align-items: flex-start;
         }
+        .info-row { margin: 1px 0; }
+        .info-row .label { font-weight: 600; }
+        .info-row .value { font-weight: 800; text-align: right; word-break: break-word; }
+        .item-head {
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 3px;
+            margin-bottom: 4px;
+        }
+        .item-line { padding: 3px 0; border-bottom: 1px dotted #000; }
+        .item-line:last-child { border-bottom: 0; }
         .item-name {
             flex: 1;
+            font-weight: 800;
             word-break: break-word;
         }
         .item-meta {
             white-space: nowrap;
             padding-left: 4px;
         }
-        .totals .row { margin: 2px 0; }
+        .totals .row { margin: 3px 0; }
         .totals .grand {
-            font-size: 13px;
-            font-weight: 700;
-            margin-top: 4px;
+            font-size: 17px;
+            font-weight: 900;
+            margin: 2px 0 5px;
         }
         .status {
             display: inline-block;
-            margin-top: 4px;
-            padding: 1px 6px;
-            border: 1px solid #000;
-            font-weight: 700;
-            font-size: 11px;
-            letter-spacing: .04em;
+            margin-top: 5px;
+            padding: 2px 10px;
+            border: 2px solid #000;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: .08em;
         }
         .footer {
             margin-top: 8px;
-            font-size: 11px;
+            font-size: 12px;
         }
         @media print {
             html, body { background: #fff; }
             .toolbar { display: none !important; }
+            .receipt-watermark { display: none !important; }
             .receipt {
-                width: 72mm;
+                width: 100%;
+                max-width: 80mm;
                 margin: 0;
-                padding: 2mm 2mm 4mm;
+                padding: 2mm 3mm 6mm;
                 box-shadow: none;
             }
         }
@@ -206,17 +225,21 @@
 
         <hr class="sep">
 
-        <div>Receipt: <span class="bold">{{ $sale->reference_no }}</span></div>
-        <div>Date: {{ \Carbon\Carbon::parse($sale->sale_date ?? $sale->created_at)->format('d/m/Y H:i') }}</div>
-        <div>Cashier: {{ $sale->user->name ?? '—' }}</div>
-        <div>Customer: {{ $sale->customer_name ?: 'Walk-in' }}</div>
+        <div class="row info-row"><span class="label">Receipt</span><span class="value">{{ $sale->reference_no }}</span></div>
+        <div class="row info-row"><span class="label">Date</span><span class="value">{{ $saleDateLabel }}</span></div>
+        <div class="row info-row"><span class="label">Cashier</span><span class="value">{{ $sale->user->name ?? '—' }}</span></div>
+        <div class="row info-row"><span class="label">Customer</span><span class="value">{{ $sale->customer_name ?: 'Walk-in' }}</span></div>
         @if($sale->customer_phone)
-            <div>Phone: {{ $sale->customer_phone }}</div>
+            <div class="row info-row"><span class="label">Phone</span><span class="value">{{ $sale->customer_phone }}</span></div>
         @endif
-        <div>Pay: {{ $paymentMethodLabel }}</div>
+        <div class="row info-row"><span class="label">Payment</span><span class="value">{{ $paymentMethodLabel }}</span></div>
 
         <hr class="sep">
 
+        <div class="row item-head">
+            <span>Item</span>
+            <span>Amount</span>
+        </div>
         @foreach($sale->items as $item)
             @php
                 $name = $item->service_id
@@ -226,12 +249,12 @@
                     $name .= ' ('.$item->itemPackaging->packagingType->name.')';
                 }
             @endphp
-            <div class="row">
+            <div class="item-line">
                 <div class="item-name">{{ $name }}</div>
-            </div>
-            <div class="row">
-                <div class="item-meta muted">{{ $qtyFmt($item->quantity) }} x {{ money($item->unit_price, false) }}</div>
-                <div class="item-meta bold">{{ money($item->subtotal, false) }}</div>
+                <div class="row">
+                    <div class="item-meta">{{ $qtyFmt($item->quantity) }} x {{ money($item->unit_price, false) }}</div>
+                    <div class="item-meta bold">{{ money($item->subtotal, false) }}</div>
+                </div>
             </div>
         @endforeach
 

@@ -498,7 +498,6 @@ class InAppNotificationService
             return;
         }
 
-        $threshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
         $recipients = $this->managersAndOwner($business);
         $branchId = $sale->user?->branch_id ? (int) $sale->user->branch_id : null;
         $seenItems = [];
@@ -523,7 +522,7 @@ class InAppNotificationService
                     'stock:out',
                     $branchId
                 );
-            } elseif ($qty <= $threshold) {
+            } elseif ($item->isLowStock()) {
                 $this->notifyUsers(
                     $recipients,
                     (int) $business->id,

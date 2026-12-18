@@ -1331,6 +1331,7 @@
     </main>
 
     @include('layouts.partials._support-fab')
+    @include('layouts.partials._mobile-app-chrome')
 
     <!-- Essential javascripts for application to work-->
     <script src="{{ asset('panel-assets/js/jquery-3.2.1.min.js') }}"></script>

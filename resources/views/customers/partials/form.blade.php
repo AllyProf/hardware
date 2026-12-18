@@ -18,7 +18,6 @@
       'localValue' => old('phone'),
       'placeholder' => '700 000 000',
   ])
-  <small class="text-muted">Pick the country, then type the number without the leading 0.</small>
 </div>
 
 <div class="form-group">
@@ -54,7 +53,7 @@
   <div class="animated-checkbox">
     <label>
       <input type="checkbox" name="is_active" value="1" {{ old('is_active', $customer->is_active ?? true) ? 'checked' : '' }}>
-      <span class="label-text">Active customer (can be selected for sales)</span>
+      <span class="label-text">Active</span>
     </label>
   </div>
 </div>

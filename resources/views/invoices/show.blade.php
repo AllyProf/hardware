@@ -42,8 +42,21 @@
       <li class="breadcrumb-item"><a href="{{ route('invoices.index') }}">Invoices</a></li>
       <li class="breadcrumb-item active">{{ $sale->reference_no }}</li>
     </ul>
-    <div class="mt-2">
+    <div class="mt-2 d-print-none" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
       <a href="{{ $backRoute }}" class="btn btn-secondary btn-sm"><i class="fa fa-arrow-left"></i> {{ $backLabel }}</a>
+      @php $whatsappShare = $whatsappShare ?? ['url' => 'https://wa.me/']; @endphp
+      <a id="sendWhatsappBtn" href="{{ $whatsappShare['url'] }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"
+         data-pdf-url="{{ route('invoices.pdf', $sale) }}"
+         data-pdf-name="{{ $whatsappShare['pdf_filename'] ?? 'invoice.pdf' }}">
+        <i class="fa fa-whatsapp"></i> WhatsApp
+      </a>
+      <form action="{{ route('invoices.send-email', $sale) }}" method="POST" class="d-inline mb-0" id="invoiceSendEmailForm">
+        @csrf
+        <input type="hidden" name="customer_email" id="invoiceSendEmailInput" value="{{ $sale->customer?->email }}">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="invoiceSendEmailBtn">
+          <i class="fa fa-envelope"></i> Email
+        </button>
+      </form>
       @if($sale->payment_status === 'paid' || (float) $sale->amount_paid > 0)
         <a href="{{ route('sales.show', $sale) }}" class="btn btn-info btn-sm"><i class="fa fa-print"></i> Print Receipt</a>
       @endif
@@ -74,10 +87,6 @@
       @endif
     </div>
   </div>
-
-  @if(session('success'))
-  <div class="alert alert-success d-print-none">{{ session('success') }}</div>
-  @endif
 
   @if($sale->payment_status === 'paid')
   <div class="alert alert-success d-print-none">
@@ -523,4 +532,82 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 @include('sales.partials.customer-picker-scripts')
 @include('sales.partials.payment-modal-scripts')
+<script>
+(function () {
+  var defaultEmail = @json($sale->customer?->email);
+  var $waBtn = $('#sendWhatsappBtn');
+
+  function openWhatsAppFallback() {
+    var url = $waBtn.attr('href');
+    if (url) {
+      window.open(url, '_blank');
+    }
+  }
+
+  function shareInvoiceOnWhatsApp(event) {
+    if (event) {
+      event.preventDefault();
+    }
+    var pdfUrl = $waBtn.data('pdf-url');
+    var pdfName = $waBtn.data('pdf-name') || 'invoice.pdf';
+    var waText = @json($whatsappShare['text'] ?? '');
+    if (! pdfUrl || ! navigator.canShare) {
+      openWhatsAppFallback();
+      return false;
+    }
+    fetch(pdfUrl, { credentials: 'same-origin' })
+      .then(function (res) {
+        if (! res.ok) throw new Error('pdf');
+        return res.blob();
+      })
+      .then(function (blob) {
+        var file = new File([blob], pdfName, { type: 'application/pdf' });
+        if (! navigator.canShare({ files: [file] })) {
+          openWhatsAppFallback();
+          return;
+        }
+        return navigator.share({ files: [file], title: pdfName, text: waText });
+      })
+      .catch(function () {
+        openWhatsAppFallback();
+      });
+    return false;
+  }
+
+  $waBtn.on('click', shareInvoiceOnWhatsApp);
+
+  $('#invoiceSendEmailBtn').on('click', function () {
+    Swal.fire({
+      title: 'Send email',
+      input: 'email',
+      inputValue: defaultEmail || '',
+      inputPlaceholder: 'Customer email',
+      confirmButtonText: 'Send',
+      showCancelButton: true,
+      confirmButtonColor: '#940000'
+    }).then(function (result) {
+      if (! result.isConfirmed) return;
+      var email = String(result.value || '').trim();
+      if (! email) {
+        Swal.fire({ icon: 'error', title: 'Enter an email address.', toast: true, position: 'top-end', timer: 2500, showConfirmButton: false });
+        return;
+      }
+      $('#invoiceSendEmailInput').val(email);
+      $('#invoiceSendEmailForm').trigger('submit');
+    });
+  });
+})();
+</script>
+@if(session('open_whatsapp_url'))
+<script>
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var btn = document.getElementById('sendWhatsappBtn');
+      if (btn) {
+        btn.click();
+      }
+    }, 500);
+  });
+</script>
+@endif
 @endsection

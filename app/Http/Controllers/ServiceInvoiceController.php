@@ -200,21 +200,15 @@ class ServiceInvoiceController extends Controller
             $notification = app(\App\Services\BusinessInvoiceNotificationService::class)
                 ->notifyCreated($sale, Auth::user(), $request->input('customer_email'));
 
-            $successMessage = "Service invoice {$ref} created.";
-            if ($notification['sms_sent']) {
-                $successMessage .= ' SMS sent.';
-            } elseif ($notification['sms_error'] && filled($sale->customer_phone ?: $sale->customer?->phone)) {
-                $successMessage .= ' SMS failed: '.$notification['sms_error'];
-            }
-            if ($notification['email_sent']) {
-                $successMessage .= ' PDF emailed.';
-            } elseif ($notification['email_error'] && (filled($sale->customer?->email) || filled($request->input('customer_email')))) {
-                $successMessage .= ' Email failed: '.$notification['email_error'];
+            $redirect = redirect()
+                ->route('service-invoices.show', $sale)
+                ->with('success', 'Invoice created.');
+
+            if (! empty($notification['email_error']) && empty($notification['email_sent'])) {
+                $redirect->with('error', 'Email could not be sent.');
             }
 
-            return redirect()
-                ->route('service-invoices.show', $sale)
-                ->with('success', $successMessage);
+            return $redirect;
         } catch (\Throwable $e) {
             DB::rollBack();
 

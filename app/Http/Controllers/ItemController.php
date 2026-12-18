@@ -634,8 +634,6 @@ class ItemController extends Controller
             'receiving_packaging_id' => $request->receiving_packaging_id,
             'units_per_receiving_pack' => $unitsPerReceiving,
             'name' => $request->name,
-            'brand' => $request->brand,
-            'description' => $request->description,
             'current_stock' => (float) $item->current_stock * $stockScale,
         ]);
 

@@ -101,24 +101,71 @@
   }
 
   @media (max-width: 991.98px) {
-    .sales-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .sales-page .app-title p { font-size: 0.88rem; }
-    .sales-page .business-type-tabs { padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .sales-page .app-title,
+    .sales-page .sales-new-sale-btn,
+    .sales-page .sales-desktop-filters,
+    .sales-page .sales-filters-toggle {
+      display: none !important;
+    }
+    .sales-page .business-type-tabs { display: none !important; }
+    .sales-page .sales-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sales-page .sales-mobile-bar .form-control {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 42px;
+      border-radius: 10px;
+    }
+    .sales-page .sales-filter-picker {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #e1e4e8;
+      background: #f7f8fa;
+      border-radius: 10px;
+      padding: 0 12px;
+      height: 42px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #212529;
+    }
+    .sales-page .sales-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .sales-page .sales-mobile-actions .sale-row-actions {
+      display: flex;
+      width: 100%;
+      gap: 8px;
+    }
+    .sales-page .sales-mobile-actions .sale-action-pay {
+      flex: 1 1 auto;
+      min-height: 40px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .sales-page .sales-mobile-actions .sale-actions-more .sale-actions-menu-btn {
+      min-height: 40px;
+      min-width: 40px;
+      border-radius: 10px;
+    }
+    .sales-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .sales-page .sales-mobile-bar { display: none !important; }
   }
 
   @media (max-width: 767.98px) {
-    .sales-page .app-title {
-      flex-wrap: wrap;
-      align-items: flex-start !important;
-      gap: 12px;
-    }
-    .sales-page .app-title h1 { font-size: 1.15rem; }
-    .sales-page .app-title p { font-size: 0.82rem; }
-    .sales-page .sales-title-actions {
-      width: 100%;
-      justify-content: flex-start;
-    }
-    .sales-page .sales-title-actions .btn { flex: 1 1 auto; text-align: center; }
     .sales-page .widget-small .icon { min-width: 52px !important; font-size: 1.5rem !important; }
   }
 </style>
@@ -147,7 +194,7 @@
     @if(($requiresOpenShift ?? false) && !($openShift ?? null))
       <a href="{{ route('shifts.create') }}" class="btn btn-warning btn-sm"><i class="fa fa-clock-o"></i> {{ __('pages.sales.open_shift_first') }}</a>
     @else
-      <a href="{{ route('sales.create') }}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> {{ __('pages.sales.new_sale') }}</a>
+      <a href="{{ route('sales.create') }}" class="btn btn-primary btn-sm sales-new-sale-btn"><i class="fa fa-plus"></i> {{ __('pages.sales.new_sale') }}</a>
     @endif
 
     @if($requiresOpenShift ?? false)
@@ -163,7 +210,7 @@
     @php
       $filtersActive = request('period') || request('date_from') || request('date_to') || request('search') || request('q') || request('status') || request('payment_method');
     @endphp
-    <button type="button" class="btn btn-sm {{ $filtersActive ? 'btn-info' : 'btn-outline-info' }}" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="{{ $filtersActive ? 'true' : 'false' }}" aria-controls="filterCollapse">
+    <button type="button" class="btn btn-sm sales-filters-toggle {{ $filtersActive ? 'btn-info' : 'btn-outline-info' }}" data-toggle="collapse" data-target="#filterCollapse" aria-expanded="{{ $filtersActive ? 'true' : 'false' }}" aria-controls="filterCollapse">
       <i class="fa fa-filter"></i> Filters
     </button>
   </div>
@@ -236,7 +283,14 @@
 </div>
 
 <!-- Date, Search, and Status Filters -->
-<div class="row d-print-none collapse {{ $filtersActive ? 'show' : '' }} mb-3" id="filterCollapse">
+<div class="sales-mobile-bar d-print-none">
+  <input type="search" class="form-control" id="salesMobileSearch" form="salesMobileFilterForm" name="search" placeholder="Search sales" value="{{ $search ?? request('search', request('q')) }}" autocomplete="off" data-typewriter="off">
+  <button type="button" class="sales-filter-picker {{ $filtersActive ? 'is-active' : '' }}" data-open-sheet="salesFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+</div>
+
+<div class="row d-print-none collapse sales-desktop-filters {{ $filtersActive ? 'show' : '' }} mb-3" id="filterCollapse">
   <div class="col-md-12">
     <div class="tile p-3">
       <form action="{{ route('sales.index') }}" method="GET" id="salesFilterForm" class="row align-items-end mb-0">
@@ -339,17 +393,71 @@
 </div>
 
 @include('sales.partials.payment-modal')
+
+<div class="app-bottom-sheet" id="salesFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">Filters</div>
+    <form action="{{ route('sales.index') }}" method="GET" id="salesMobileFilterForm" class="px-3 pb-2">
+      @if(request('history'))
+        <input type="hidden" name="history" value="{{ request('history') }}">
+      @endif
+      <input type="hidden" name="source" value="{{ $saleSourceFilter ?? 'all' }}">
+
+      <div class="form-group">
+        <label class="font-weight-bold">Period</label>
+        <select name="period" id="salesMobilePeriod" class="form-control">
+          <option value="">All dates</option>
+          <option value="today" {{ (request('period') ?? $period ?? '') === 'today' ? 'selected' : '' }}>Today</option>
+          <option value="this_week" {{ (request('period') ?? $period ?? '') === 'this_week' ? 'selected' : '' }}>This week</option>
+          <option value="this_month" {{ (request('period') ?? $period ?? '') === 'this_month' ? 'selected' : '' }}>This month</option>
+          <option value="custom" {{ (request('period') ?? $period ?? '') === 'custom' ? 'selected' : '' }}>Custom dates</option>
+        </select>
+      </div>
+      <div class="form-group js-mobile-custom-dates {{ (request('period') ?? $period ?? '') === 'custom' ? '' : 'd-none' }}">
+        <label class="font-weight-bold">From</label>
+        <input type="date" name="date_from" class="form-control" value="{{ (request('period') ?? '') === 'custom' ? request('date_from') : '' }}">
+      </div>
+      <div class="form-group js-mobile-custom-dates {{ (request('period') ?? $period ?? '') === 'custom' ? '' : 'd-none' }}">
+        <label class="font-weight-bold">To</label>
+        <input type="date" name="date_to" class="form-control" value="{{ (request('period') ?? '') === 'custom' ? request('date_to') : '' }}">
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold">Status</label>
+        <select name="status" class="form-control">
+          <option value="all" {{ ($status ?? request('status')) === 'all' || !($status ?? request('status')) ? 'selected' : '' }}>All</option>
+          <option value="paid" {{ ($status ?? request('status')) === 'paid' ? 'selected' : '' }}>Paid</option>
+          <option value="partial" {{ ($status ?? request('status')) === 'partial' ? 'selected' : '' }}>Partial</option>
+          <option value="debt" {{ ($status ?? request('status')) === 'debt' ? 'selected' : '' }}>Debt</option>
+          <option value="pending" {{ ($status ?? request('status')) === 'pending' ? 'selected' : '' }}>Pending</option>
+          <option value="cancelled" {{ ($status ?? request('status')) === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+        </select>
+      </div>
+      @if($requiresOpenShift ?? false)
+      <div class="form-group">
+        @if($showAllHistory ?? false)
+          @if($openShift ?? null)
+            <a href="{{ route('sales.index', ['history' => 'current']) }}" class="btn btn-outline-info btn-block">View current shift</a>
+          @endif
+        @else
+          <a href="{{ route('sales.index', ['history' => 'all']) }}" class="btn btn-outline-secondary btn-block">View all past sales</a>
+        @endif
+      </div>
+      @endif
+      <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-check"></i> Apply</button>
+      <a href="{{ route('sales.index', array_filter(['history' => request('history'), 'source' => $saleSourceFilter ?? request('source')])) }}" class="btn btn-light btn-block mt-2">Clear</a>
+    </form>
+  </div>
+</div>
 </div>
 @endsection
 
 @section('scripts')
-    <script type="text/javascript" src="{{ asset('panel-assets/js/plugins/jquery.dataTables.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('panel-assets/js/plugins/dataTables.bootstrap.min.js') }}"></script>
     <script type="text/javascript">
         $(function () {
             const hasMultipleBusinessTypes = @json($multiBusiness ?? false);
             let activeBusinessType = 'all';
-            let table = null;
 
             function filterMobileSalesCards() {
                 let visible = 0;
@@ -368,41 +476,25 @@
                 $('#salesMobileNoMatch').toggleClass('d-none', visible > 0 || $('.sales-mobile-card').length === 0);
             }
 
-            table = $('#salesTable').DataTable({
-                paging: false,
-                searching: false,
-                info: false,
-                ordering: false,
-            });
-            $(table.table().container()).addClass('sales-datatable-wrap');
-            if (hasMultipleBusinessTypes) {
-                filterMobileSalesCards();
+            function filterSalesTableRows() {
+                $('#salesTable tbody tr').not('.sales-shift-separator').each(function () {
+                    const keys = String($(this).attr('data-business-types') || '').split(',').filter(Boolean);
+                    $(this).toggle(activeBusinessType === 'all' || keys.indexOf(String(activeBusinessType)) !== -1);
+                });
+                $('#salesTable tbody tr.sales-shift-separator').each(function () {
+                    const $nextRow = $(this).nextAll('tr').first();
+                    $(this).toggle($nextRow.length > 0 && !$nextRow.hasClass('sales-shift-separator') && $nextRow.is(':visible'));
+                });
             }
 
             if (hasMultipleBusinessTypes) {
-                $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
-                    if (settings.nTable.id !== 'salesTable') {
-                        return true;
-                    }
-
-                    if (activeBusinessType === 'all') {
-                        return true;
-                    }
-
-                    const row = table.row(dataIndex).node();
-                    if ($(row).hasClass('sales-shift-separator')) {
-                        return true;
-                    }
-                    const keys = String($(row).attr('data-business-types') || '').split(',').filter(Boolean);
-
-                    return keys.indexOf(String(activeBusinessType)) !== -1;
-                });
+                filterMobileSalesCards();
 
                 $('#businessTypeTabs .business-type-tab').on('click', function () {
                     $('#businessTypeTabs .business-type-tab').removeClass('active');
                     $(this).addClass('active');
                     activeBusinessType = String($(this).attr('data-business-type') || 'all');
-                    if (table) { table.draw(); }
+                    filterSalesTableRows();
                     filterMobileSalesCards();
                 });
             }
@@ -416,6 +508,16 @@
             }
 
             $('#filterPeriod').on('change', toggleCustomDates);
+            $('#salesMobilePeriod').on('change', function () {
+                const isCustom = $(this).val() === 'custom';
+                $('.js-mobile-custom-dates').toggleClass('d-none', !isCustom);
+            });
+            $('#salesMobileSearch').on('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    $('#salesMobileFilterForm').trigger('submit');
+                }
+            });
 
             const autoPaySaleId = @json(auth()->user()->canCollectCustomerPayments() ? request()->query('pay') : null);
             const alsoPayRaw = @json(request()->query('also_pay'));

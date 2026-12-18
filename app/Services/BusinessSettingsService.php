@@ -69,17 +69,14 @@ class BusinessSettingsService
         }
 
         if ($settings['notify_low_stock']) {
-            $threshold = (int) $settings['low_stock_threshold'];
-            $lowStockCount = Item::where('business_id', $business->id)
-                ->where('current_stock', '<=', $threshold)
-                ->count();
+            $lowStockCount = Item::where('business_id', $business->id)->lowStock()->count();
 
             if ($lowStockCount > 0) {
                 $alerts[] = [
                     'type' => 'warning',
                     'icon' => 'fa-cubes',
                     'title' => 'Low Stock Items',
-                    'message' => $lowStockCount.' item(s) at or below '.$threshold.' units in stock',
+                    'message' => $lowStockCount.' item(s) at or below half of their stock',
                     'action_url' => route('items.stock'),
                     'action_label' => 'View Stock',
                 ];

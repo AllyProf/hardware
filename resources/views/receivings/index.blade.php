@@ -8,29 +8,70 @@
   .receivings-page .receiving-mobile-meta { margin-top: 5px; line-height: 1.45; }
   .receivings-page .receiving-actions .dropdown-item { font-size: 13px; }
   .receivings-page .receiving-actions .dropdown-item i { width: 16px; margin-right: 6px; }
+  .receivings-page .recv-mobile-bar,
+  .receivings-page .recv-mobile-list { display: none; }
 
   @media (max-width: 991.98px) {
-    .receivings-page .app-title { flex-wrap: wrap; align-items: flex-start !important; gap: 10px; }
-    .receivings-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .receivings-page .app-title p { display: block !important; font-size: 0.88rem; font-style: normal; }
-    .receivings-page .app-title > div .btn { margin-left: 0 !important; margin-top: 4px; }
-    .receivings-page .tile-title-w-btn { flex-direction: column; align-items: stretch !important; }
-  }
-
-  @media (max-width: 767.98px) {
-    .receivings-page .receivings-col-hide-mobile { display: none !important; }
-    .receivings-page #sampleTable { font-size: 13px; }
-    .receivings-page #sampleTable thead th { font-size: 11px; }
-    .receivings-page .receivings-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .receivings-page div.dataTables_wrapper div.dataTables_length,
-    .receivings-page div.dataTables_wrapper div.dataTables_filter {
-      text-align: left;
+    .receivings-page { overflow-x: hidden; max-width: 100%; }
+    .receivings-page .app-title,
+    .receivings-page .tile-title-w-btn,
+    .receivings-page #receivingsFilterForm,
+    .receivings-page .receivings-desktop-table {
+      display: none !important;
     }
-    .receivings-page div.dataTables_wrapper div.dataTables_info,
-    .receivings-page div.dataTables_wrapper div.dataTables_paginate {
-      text-align: left;
-      margin-top: 8px;
+    .receivings-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
     }
+    .receivings-page .recv-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .receivings-page .recv-filter-btn,
+    .receivings-page .recv-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .receivings-page .recv-filter-btn {
+      flex: 1 1 auto;
+      border: 1px solid #e1e4e8;
+      background: #fff;
+      color: #212529;
+    }
+    .receivings-page .recv-add-btn {
+      background: #1565C0;
+      color: #fff;
+      text-decoration: none;
+    }
+    .receivings-page .recv-mobile-list { display: block; }
+    .receivings-page .recv-card {
+      background: #fff;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .receivings-page .recv-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .receivings-page .recv-card-ref { font-weight: 700; }
+    .receivings-page .recv-card-meta { font-size: 0.8rem; color: #6c757d; line-height: 1.4; }
+    .receivings-page .recv-card-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+    .receivings-page .recv-card-actions .btn { flex: 1; min-height: 36px; }
   }
 </style>
 @endsection
@@ -81,6 +122,48 @@
         </p>
       </div>
       <div class="tile-body">
+        <div class="recv-mobile-bar">
+          <button type="button" class="recv-filter-btn" data-open-sheet="recvFilterSheet">
+            <i class="fa fa-filter"></i> Filters
+          </button>
+          @can('receive_stock')
+          <a href="{{ route('receivings.create') }}" class="recv-add-btn"><i class="fa fa-plus"></i> Add</a>
+          @endcan
+        </div>
+        <div class="recv-mobile-list">
+          @forelse($receivings as $receiving)
+            @php $status = ($receiving->status ?? 'completed') === 'cancelled' ? 'cancelled' : 'completed'; @endphp
+            <div class="recv-card">
+              <div class="recv-card-top">
+                <div class="recv-card-ref">{{ $receiving->reference_no }}</div>
+                @if($status === 'cancelled')
+                  <span class="badge badge-secondary">{{ __('tables.status.cancelled') }}</span>
+                @else
+                  <span class="badge badge-success">{{ __('tables.status.completed') }}</span>
+                @endif
+              </div>
+              <div class="recv-card-meta">
+                {{ $receiving->sourceLabel() }} · {{ $receiving->branch->name ?? __('tables.misc.dash') }}<br>
+                {{ \Carbon\Carbon::parse($receiving->received_date)->format('M d, Y') }} · {{ $receiving->user->name }}
+              </div>
+              <div class="font-weight-bold mt-1">TZS {{ number_format($receiving->total_amount, 0) }}</div>
+              <div class="recv-card-actions">
+                <a class="btn btn-sm btn-primary" href="{{ route('receivings.show', $receiving->id) }}"><i class="fa fa-eye"></i> View</a>
+                @if($status !== 'cancelled' && $receiving->canBeCancelled())
+                <form action="{{ route('receivings.cancel', $receiving->id) }}" method="POST" class="flex-fill">
+                  @csrf
+                  <button type="submit" class="btn btn-sm btn-outline-danger btn-block"
+                          onclick="confirmAction(event, @json(__('tables.actions.cancel_receiving')), @json(__('tables.actions.cancel_receiving_text')))">
+                    <i class="fa fa-times"></i> {{ __('tables.actions.cancel') }}
+                  </button>
+                </form>
+                @endif
+              </div>
+            </div>
+          @empty
+            <p class="text-center text-muted py-4 mb-0">No stock-in records yet.</p>
+          @endforelse
+        </div>
         <form method="GET" action="{{ route('receivings.index') }}" id="receivingsFilterForm" class="row align-items-end mb-3">
           <div class="col-lg-2 col-md-4 form-group mb-lg-0">
             <label class="control-label">{{ __('receivings.filters.period') }}</label>
@@ -125,7 +208,7 @@
           </div>
         </form>
 
-        <div class="table-responsive receivings-table-wrap">
+        <div class="table-responsive receivings-table-wrap receivings-desktop-table">
           <table class="table table-hover table-bordered" id="sampleTable">
             <thead>
               <tr>
@@ -212,6 +295,44 @@
 </div>
 
 @include('receivings.partials.cancel-prompt-form')
+
+<div class="app-bottom-sheet" id="recvFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">{{ __('receivings.filters.period') }}</div>
+    <form method="GET" action="{{ route('receivings.index') }}" class="px-3 pb-2" id="recvMobileFilterForm">
+      <div class="form-group">
+        <label class="font-weight-bold">{{ __('receivings.filters.period') }}</label>
+        <select name="period" id="recvMobilePeriod" class="form-control">
+          @foreach(['all', 'today', 'weekly', 'monthly', 'yearly', 'custom'] as $periodKey)
+            <option value="{{ $periodKey }}" {{ $activePeriod === $periodKey ? 'selected' : '' }}>
+              {{ __('receivings.period.'.$periodKey) }}
+            </option>
+          @endforeach
+        </select>
+      </div>
+      <div class="form-group recv-mobile-custom" style="{{ $activePeriod === 'custom' ? '' : 'display:none;' }}">
+        <label class="font-weight-bold">{{ __('receivings.filters.from_date') }}</label>
+        <input type="date" name="start_date" class="form-control" value="{{ $dateFilter['from'] ?? request('start_date') }}">
+      </div>
+      <div class="form-group recv-mobile-custom" style="{{ $activePeriod === 'custom' ? '' : 'display:none;' }}">
+        <label class="font-weight-bold">{{ __('receivings.filters.to_date') }}</label>
+        <input type="date" name="end_date" class="form-control" value="{{ $dateFilter['to'] ?? request('end_date') }}">
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold">{{ __('tables.filters.status') }}</label>
+        <select name="status" class="form-control">
+          <option value="all" {{ empty($statusFilter) ? 'selected' : '' }}>{{ __('tables.filters.all_statuses') }}</option>
+          <option value="completed" {{ ($statusFilter ?? '') === 'completed' ? 'selected' : '' }}>{{ __('tables.filters.completed') }}</option>
+          <option value="cancelled" {{ ($statusFilter ?? '') === 'cancelled' ? 'selected' : '' }}>{{ __('tables.filters.cancelled') }}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{{ __('receivings.filters.apply') }}</button>
+      <a href="{{ route('receivings.index') }}" class="btn btn-light btn-block mt-2">{{ __('receivings.filters.reset') }}</a>
+    </form>
+  </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -220,23 +341,21 @@
 <script type="text/javascript" src="{{ asset('panel-assets/js/plugins/dataTables.bootstrap.min.js') }}"></script>
 <script type="text/javascript">
 $(function () {
-  const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+  if (window.matchMedia('(min-width: 992px)').matches) {
+    $('#sampleTable').DataTable({
+      order: [[3, 'desc']],
+      pageLength: 25,
+      lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+      columnDefs: [
+        { orderable: false, targets: -1 }
+      ]
+    });
+  }
 
-  $('#sampleTable').DataTable({
-    order: [[3, 'desc']],
-    pageLength: isMobile ? 10 : 25,
-    lengthMenu: isMobile ? [[10, 25, 50], [10, 25, 50]] : [[10, 25, 50, 100], [10, 25, 50, 100]],
-    columnDefs: [
-      { orderable: false, targets: -1 }
-    ]
-  });
-
-  $('#periodSelect').on('change', function () {
-    if ($(this).val() === 'custom') {
-      $('.custom-date-fields').show();
-    } else {
-      $('.custom-date-fields').hide();
-    }
+  $('#periodSelect, #recvMobilePeriod').on('change', function () {
+    const custom = $(this).val() === 'custom';
+    $('.custom-date-fields').toggle(custom);
+    $('.recv-mobile-custom').toggle(custom);
   });
 });
 </script>

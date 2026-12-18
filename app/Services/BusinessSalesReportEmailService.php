@@ -695,12 +695,9 @@ class BusinessSalesReportEmailService
      */
     private function lowStockItems(Business $business, int $limit = 8): Collection
     {
-        $threshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
-
         return Item::query()
             ->where('business_id', $business->id)
-            ->where('current_stock', '>', 0)
-            ->where('current_stock', '<=', $threshold)
+            ->lowStock()
             ->orderBy('current_stock')
             ->orderBy('name')
             ->limit($limit)

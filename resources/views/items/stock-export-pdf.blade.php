@@ -95,7 +95,7 @@
             <td>
                 <div class="stats-card-title">{{ __('stock.export.report_information') }}</div>
                 <div class="stats-row"><strong>{{ __('stock.export.branch_label', ['branch' => '']) }}</strong> {{ $activeBranchName ?? __('stock.export.all_branches') }}</div>
-                <div class="stats-row"><strong>{{ __('stock.export.low_stock_threshold') }}</strong> ≤ {{ $lowStockThreshold }}</div>
+                <div class="stats-row"><strong>{{ __('stock.export.low_stock_threshold') }}</strong> {{ __('stock.stats.from_settings') }}</div>
                 <div class="stats-row"><strong>{{ __('price_list.currency') }}</strong> TZS</div>
             </td>
             <td>

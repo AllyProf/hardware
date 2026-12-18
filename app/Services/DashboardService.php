@@ -29,8 +29,6 @@ class DashboardService
         $monthEnd = now()->endOfMonth()->toDateString();
         $businessTypes = $business->posBusinessTypesMeta();
         $multiBusiness = count($businessTypes) > 1;
-        $lowStockThreshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
-
         $departmentRevenues = $this->departmentRevenues($business, $monthStart, $monthEnd);
         $monthRevenue = (float) $departmentRevenues->sum('revenue');
 
@@ -49,10 +47,7 @@ class DashboardService
             'pendingShortages' => $this->pendingShortagesCount($business->id),
             'monthlyPurchaseCost' => $this->monthlyPurchaseCost($business->id),
             'outstandingDebt' => $this->outstandingDebt($business->id),
-            'lowStockCount' => Item::where('business_id', $business->id)
-                ->where('current_stock', '>', 0)
-                ->where('current_stock', '<=', $lowStockThreshold)
-                ->count(),
+            'lowStockCount' => Item::where('business_id', $business->id)->lowStock()->count(),
             'openShiftsCount' => Shift::where('business_id', $business->id)->where('status', 'open')->count(),
             'staffCount' => User::where('business_id', $business->id)->where('role', '!=', 'owner')->count(),
             'itemsCount' => Item::where('business_id', $business->id)->count(),

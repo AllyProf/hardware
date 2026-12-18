@@ -19,6 +19,91 @@
     color: #fff;
   }
   .suppliers-page .migrate-modal-header .close { color: #fff; opacity: 1; text-shadow: none; }
+  .suppliers-page .sup-mobile-bar,
+  .suppliers-page .sup-mobile-list { display: none; }
+
+  @media (max-width: 991.98px) {
+    .suppliers-page { overflow-x: hidden; max-width: 100%; }
+    .suppliers-page .app-title { display: none !important; }
+    .suppliers-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .suppliers-page .sup-desktop-table { display: none !important; }
+    .suppliers-page .sup-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .suppliers-page .sup-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .suppliers-page .sup-mobile-list { display: block; }
+    .suppliers-page .sup-card {
+      background: #fff;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .suppliers-page .sup-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .suppliers-page .sup-card-name { font-weight: 700; font-size: 0.95rem; }
+    .suppliers-page .sup-card-meta { font-size: 0.82rem; color: #6c757d; line-height: 1.45; }
+    .suppliers-page .sup-card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .suppliers-page .sup-card-actions .btn,
+    .suppliers-page .sup-card-actions form { flex: 1; }
+    .suppliers-page .sup-card-actions .btn { min-height: 36px; width: 100%; }
+    #registerSupplierModal .modal-dialog,
+    #migrateSuppliersModal .modal-dialog {
+      margin: 0;
+      max-width: 100%;
+      height: 100%;
+    }
+    #registerSupplierModal .modal-content,
+    #migrateSuppliersModal .modal-content {
+      height: 100%;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #registerSupplierModal .modal-body,
+    #migrateSuppliersModal .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+    #registerSupplierModal .modal-footer,
+    #migrateSuppliersModal .modal-footer {
+      flex: 0 0 auto;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    #registerSupplierModal .modal-footer .btn,
+    #migrateSuppliersModal .modal-footer .btn {
+      min-height: 44px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+  }
 </style>
 @endsection
 
@@ -49,6 +134,61 @@
   <div class="col-md-12">
     <div class="tile">
       <div class="tile-body">
+        <div class="sup-mobile-bar">
+          @if($canMigrateFromBranch ?? false)
+            <button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target="#migrateSuppliersModal">
+              <i class="fa fa-exchange"></i> Migrate
+            </button>
+          @endif
+          <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#registerSupplierModal">
+            <i class="fa fa-plus"></i> Register
+          </button>
+        </div>
+        <div class="sup-mobile-list">
+          @forelse($suppliers as $supplier)
+            <div class="sup-card">
+              <div class="sup-card-top">
+                <div class="sup-card-name">{{ $supplier->name }}</div>
+                @if($supplier->is_active ?? true)
+                  <span class="badge badge-success">Active</span>
+                @else
+                  <span class="badge badge-secondary">Inactive</span>
+                @endif
+              </div>
+              <div class="sup-card-meta">
+                @if($supplier->supplier_type)
+                  {{ $supplier->supplier_type }}
+                  @if($supplier->contact_person) · {{ $supplier->contact_person }}@endif
+                  <br>
+                @elseif($supplier->contact_person)
+                  {{ $supplier->contact_person }}<br>
+                @endif
+                @if($supplier->phone)
+                  <a href="tel:{{ $supplier->phone }}">{{ $supplier->phone }}</a>
+                @else
+                  No phone
+                @endif
+                @if($supplier->region) · {{ $supplier->region }}@endif
+                @if(($viewingAllBranches ?? false) && $supplier->branch)
+                  <br>{{ $supplier->branch->name }}
+                @endif
+              </div>
+              <div class="sup-card-actions">
+                <a href="{{ route('suppliers.edit', $supplier->id) }}" class="btn btn-sm btn-info"><i class="fa fa-edit"></i> Edit</a>
+                <form action="{{ route('suppliers.destroy', $supplier->id) }}" method="POST">
+                  @csrf @method('DELETE')
+                  <button type="submit" class="btn btn-sm btn-danger"
+                    onclick="confirmAction(event, 'Remove Supplier?', '{{ addslashes($supplier->name) }} will be removed from your suppliers list.')">
+                    <i class="fa fa-trash"></i> Remove
+                  </button>
+                </form>
+              </div>
+            </div>
+          @empty
+            <p class="text-center text-muted py-4 mb-0">{{ __('tables.empty.suppliers') }}</p>
+          @endforelse
+        </div>
+        <div class="table-responsive sup-desktop-table">
         <table class="table table-hover table-bordered" id="sampleTable">
           <thead>
             <tr>
@@ -102,6 +242,7 @@
             @endforelse
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

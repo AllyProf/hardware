@@ -86,8 +86,6 @@ class BranchTransferService
      */
     public function catalog(Business $business, Branch $fromBranch, Branch $toBranch): array
     {
-        $threshold = (int) ($business->automationSettings()['low_stock_threshold'] ?? 5);
-
         $fromItems = $this->itemsForBranch((int) $business->id, (int) $fromBranch->id);
         $toItems = $this->itemsForBranch((int) $business->id, (int) $toBranch->id);
         $toByKey = $toItems->groupBy(fn (Item $item) => $this->matchKey($item));
@@ -101,7 +99,7 @@ class BranchTransferService
             $fromStock = (float) $fromItem->current_stock;
             $toStock = $toItem ? (float) $toItem->current_stock : 0.0;
             $isOut = $toItem && $toStock <= 0;
-            $isLow = $toItem && $toStock > 0 && $toStock <= $threshold;
+            $isLow = $toItem && $toItem->isLowStock();
             $canTransfer = $fromStock > 0;
             $packagings = $this->packagingOptions($fromItem, $fromStock);
 

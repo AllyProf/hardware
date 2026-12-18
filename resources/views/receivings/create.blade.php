@@ -144,6 +144,131 @@
     0% { background-color: rgba(148, 0, 0, 0.12); }
     100% { background-color: transparent; }
   }
+
+  @media (max-width: 991.98px) {
+    .receiving-create-page {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .receiving-create-page .app-title {
+      display: none !important;
+    }
+    .receiving-create-page > .row,
+    .receiving-create-page .row {
+      margin-left: 0;
+      margin-right: 0;
+    }
+    .receiving-create-page [class*="col-md-"] {
+      padding-left: 0;
+      padding-right: 0;
+      max-width: 100%;
+      flex: 0 0 100%;
+    }
+    .receiving-create-page .sticky-top {
+      position: static !important;
+      top: auto !important;
+    }
+    .receiving-create-page .tile {
+      border-radius: 12px;
+    }
+    .receiving-create-page .border-bottom.pb-3.mb-4 h3 {
+      font-size: 1rem;
+    }
+    .receiving-create-page #itemsTable thead {
+      display: none;
+    }
+    .receiving-create-page #itemsTable,
+    .receiving-create-page #itemsTable tbody {
+      display: block;
+      width: 100%;
+    }
+    .receiving-create-page #itemsTable tbody {
+      padding-bottom: 88px;
+    }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row {
+      display: block;
+      position: relative;
+      background: #fff;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      margin: 10px 12px;
+      padding: 12px 12px 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td {
+      display: block;
+      width: 100% !important;
+      max-width: 100% !important;
+      border: 0 !important;
+      padding: 8px 0 4px !important;
+      text-align: left !important;
+    }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(2)::before,
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(3)::before,
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(4)::before,
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(5)::before {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #6c757d;
+      margin-bottom: 4px;
+    }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(2)::before { content: "Qty"; }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(3)::before { content: "Buying cost"; }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(4)::before { content: "Sell price"; }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(5)::before { content: "Discount"; }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:nth-child(6) {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: auto !important;
+      padding: 0 !important;
+    }
+    .receiving-create-page #itemsTable tbody tr.receiving-item-row td:first-child {
+      padding-right: 36px !important;
+    }
+    .receiving-create-page #itemsTable input[type="number"].item-pkg,
+    .receiving-create-page #itemsTable input.form-control-sm {
+      max-width: 100% !important;
+      width: 100%;
+      margin: 0;
+      height: 42px;
+      text-align: left !important;
+    }
+    .receiving-create-page #itemsTable td:nth-child(5) .input-group {
+      display: flex;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+    .receiving-create-page #itemsTable td:nth-child(5) .input-group .form-control {
+      flex: 1 1 auto;
+    }
+    .receiving-create-page #itemsTable .item-discount-type {
+      max-width: 88px !important;
+      height: 42px;
+    }
+    .receiving-create-page .table-responsive {
+      overflow: visible;
+    }
+    .receiving-create-page .receipt-summary-box {
+      border-radius: 14px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    .receiving-create-page .recv-post-wrap {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      background: #fff;
+      padding: 8px 0 4px;
+    }
+    .receiving-create-page #submitBtn {
+      border-radius: 12px !important;
+      min-height: 48px;
+    }
+  }
 </style>
 @endsection
 
@@ -153,6 +278,7 @@
   $showReceiveLocation = business_has_main_store() && ($branches ?? collect())->count() > 1;
   $receiptCol = $multiBusiness ? 3 : ($showReceiveLocation ? 3 : 4);
 @endphp
+<div class="receiving-create-page">
 <div class="app-title">
   <div>
     <h1><i class="fa fa-download text-success"></i> Receive Stock</h1>
@@ -366,7 +492,7 @@
               </div>
             </div>
 
-            <div class="tile shadow-sm border-0 p-3 mb-3">
+            <div class="tile shadow-sm border-0 p-3 mb-3 recv-post-wrap">
               <button type="submit" class="btn btn-success btn-block btn-lg shadow rounded-pill py-3 font-weight-bold" id="submitBtn" disabled>
                 <i class="fa fa-check-circle mr-2"></i> POST RECEIPT
           </button>
@@ -405,6 +531,7 @@
       </div>
     </div>
   </div>
+</div>
 </div>
 @endsection
 

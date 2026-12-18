@@ -65,12 +65,6 @@
   };
 
   window.refreshBaseUnitLabels = function () {
-    const baseName = selectedBaseUnitName();
-    const header = baseName + ' per sale unit';
-
-    $('#sellingPackagesWrap [data-base-qty-header]').text(header);
-    $('#sellingPackageRowTemplate .sell-pkg-qty-label').text(header);
-
     ensureBaseUnitInSellingPackages();
 
     if (typeof refreshReceivingQtyField === 'function') {
@@ -89,22 +83,12 @@
       return;
     }
 
-    const unitName = packagingOptionName($select);
-    const baseName = selectedBaseUnitName();
     const isBase = isBasePackagingSelected($select);
-    const labelText = isBase
-      ? (baseName + ' (fixed)')
-      : (baseName + ' in 1 ' + unitName);
-
-    $row.find('.sell-pkg-qty-label').text(labelText);
 
     if (isBase) {
       $input.val(1).prop('readonly', true).removeClass('border-primary');
     } else {
       $input.prop('readonly', false).addClass('border-primary');
-      if (parseInt($input.val(), 10) === 1 && !$input.data('userEdited')) {
-        $input.attr('placeholder', 'e.g. 12');
-      }
     }
   };
 

@@ -43,13 +43,6 @@
                         <option value="{{ $category->id }}" {{ (string) old('category_id', $item->category_id) === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                     @endforeach
                 </select>
-                @if($multiBusiness ?? false)
-                  <small class="text-muted">Only categories for the selected business type are shown.</small>
-                @endif
-              </div>
-              <div class="form-group">
-                <label class="control-label">Brand / Manufacturer</label>
-                <input class="form-control" type="text" name="brand" value="{{ old('brand', $item->brand) }}">
               </div>
             </div>
             <div class="col-md-6">
@@ -67,10 +60,6 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="form-group">
-            <label class="control-label">Description</label>
-            <textarea class="form-control" name="description" rows="3">{{ old('description', $item->description) }}</textarea>
           </div>
           <div class="tile-footer">
             <button class="btn btn-primary" type="submit"><i class="fa fa-fw fa-lg fa-check-circle"></i>Update Item</button>

@@ -42,7 +42,6 @@ return [
         ],
         'Customers & Credit' => [
             'manage_customers' => 'Manage customer records',
-            'manage_customer_communications' => 'Send customer SMS & email campaigns',
             'manage_debts' => 'Manage customer debts & credit sales',
         ],
         'Daily Reconciliation' => [
@@ -140,7 +139,6 @@ return [
             'create_invoices',
             'collect_invoice_payments',
             'manage_customers',
-            'manage_customer_communications',
             'manage_debts',
             'manage_services',
             'submit_day_closing',

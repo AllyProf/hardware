@@ -169,6 +169,142 @@
       border-left: 1px solid #dee2e6 !important;
     }
   }
+  @media (max-width: 991.98px) {
+    body.modal-open .app-bottom-nav,
+    body.modal-open .support-fab {
+      display: none !important;
+    }
+    #paymentModal {
+      padding: 0 !important;
+    }
+    #paymentModal .modal-dialog {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      transform: none !important;
+    }
+    #paymentModal .modal-content {
+      border: 0;
+      border-radius: 0;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    #paymentModal #paymentForm {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #paymentModal .modal-header {
+      flex: 0 0 auto;
+      border-radius: 0;
+      padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+    #paymentModal .modal-title {
+      font-size: 1.05rem;
+    }
+    #paymentModal .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px;
+    }
+    #paymentModal .modal-footer {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+      margin: 0;
+      padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 16px));
+      background: #fff;
+      border-top: 1px solid #eee;
+    }
+    #paymentModal .modal-footer .btn {
+      flex: 1 1 0;
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    #payItemsTable thead {
+      display: none;
+    }
+    #payItemsTable,
+    #payItemsTable tbody,
+    #payItemsTable tfoot {
+      display: block;
+      width: 100%;
+    }
+    #payItemsTable tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      width: 100%;
+      border: 1px solid #ececec !important;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    #payItemsTable td,
+    #payItemsTable th {
+      border: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    #payItemsTable td:nth-child(1) {
+      width: calc(100% - 40px);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    #payItemsTable td:nth-child(2) {
+      width: 50%;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #6c757d;
+    }
+    #payItemsTable td:nth-child(2)::before {
+      content: "Qty ";
+    }
+    #payItemsTable td:nth-child(3),
+    #payItemsTable td:nth-child(4),
+    #payItemsTable td:nth-child(5) {
+      display: none !important;
+    }
+    #payItemsTable td:nth-child(6) {
+      width: 50%;
+      margin-top: 6px;
+      text-align: right !important;
+      font-weight: 700;
+    }
+    #payItemsTable td:nth-child(7) {
+      width: 40px;
+      margin-left: auto;
+    }
+    #payItemsTable tfoot tr {
+      background: #f4f6f8 !important;
+      border: 0 !important;
+      justify-content: space-between;
+      margin-bottom: 0;
+    }
+    #payItemsTable tfoot th:nth-child(1),
+    #payItemsTable tfoot th:nth-child(2) {
+      display: block !important;
+      width: auto;
+      font-size: 14px;
+    }
+    #payItemsTable tfoot th:nth-child(3) {
+      display: none !important;
+    }
+  }
   @media (max-width: 767.98px) {
     #paymentModal .payment-modal-column.border-left {
       border-left: none !important;

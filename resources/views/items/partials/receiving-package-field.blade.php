@@ -18,48 +18,45 @@
   }
 @endphp
 
-<div class="form-group">
-  <label class="control-label">Stock unit (base)</label>
-  <select class="form-control" name="base_packaging_id" id="itemBasePackagingSelect" required>
-    <option value="">Select Unit</option>
-    @foreach($packagingTypes as $pkg)
-      <option value="{{ $pkg->id }}" data-name="{{ $pkg->name }}" {{ (string) $basePackagingId === (string) $pkg->id ? 'selected' : '' }}>
-        {{ $pkg->name }}
-      </option>
-    @endforeach
-  </select>
-  <small class="text-muted">Smallest unit you track in stock (e.g. Piece, Part, Gram). Other packs are counted in this unit.</small>
-</div>
+<style>
+  .pkg-qty-col { width: 110px; max-width: 110px; flex: 0 0 110px; }
+</style>
 
-<div class="form-group">
-  <label class="control-label">Receiving Package (Purchased as)</label>
-  <div class="row align-items-end">
-    <div class="col-md-7 mb-2 mb-md-0">
+<select class="d-none" name="base_packaging_id" id="itemBasePackagingSelect">
+  @foreach($packagingTypes as $pkg)
+    <option value="{{ $pkg->id }}" data-name="{{ $pkg->name }}" {{ (string) $basePackagingId === (string) $pkg->id ? 'selected' : '' }}>
+      {{ $pkg->name }}
+    </option>
+  @endforeach
+</select>
+
+<div class="form-group mb-3">
+  <div class="d-flex align-items-end">
+    <div class="flex-grow-1 pr-2">
+      <label class="control-label mb-1" for="itemReceivingPackagingSelect">Purchased as</label>
       <select class="form-control" name="receiving_packaging_id" id="itemReceivingPackagingSelect" required>
-        <option value="">Select Unit</option>
+        <option value="">Select</option>
         @foreach($packagingTypes as $pkg)
           <option value="{{ $pkg->id }}" data-name="{{ $pkg->name }}" {{ (string) $receivingPackagingId === (string) $pkg->id ? 'selected' : '' }}>
             {{ $pkg->name }}
           </option>
         @endforeach
       </select>
-      <small class="text-muted">Unit used when buying from supplier (e.g. Box, Carton, Dozen)</small>
     </div>
-    <div class="col-md-5" id="receivingQtyWrap">
-      <label class="control-label small mb-1" id="receivingQtyLabel">Units per purchase unit</label>
+    <div class="pkg-qty-col" id="receivingQtyWrap">
+      <label class="control-label mb-1" id="receivingQtyLabel" for="receivingQtyInput">Qty</label>
       <input type="number"
-             class="form-control @error('units_per_receiving_pack') is-invalid @enderror"
+             class="form-control text-center @error('units_per_receiving_pack') is-invalid @enderror"
              name="units_per_receiving_pack"
              id="receivingQtyInput"
              value="{{ $receivingQty }}"
              min="1"
              step="1"
-             required
-             placeholder="e.g. 12">
-      <small class="text-muted" id="receivingQtyHint">How many stock units in 1 purchase unit</small>
-      @error('units_per_receiving_pack') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+             required>
+      <small class="text-muted d-none" id="receivingQtyHint"></small>
     </div>
   </div>
+  @error('units_per_receiving_pack') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
 </div>
 
 @push('scripts')
@@ -68,35 +65,19 @@
   window.refreshReceivingQtyField = function () {
     const $select = $('#itemReceivingPackagingSelect');
     const $input = $('#receivingQtyInput');
-    const $label = $('#receivingQtyLabel');
-    const $hint = $('#receivingQtyHint');
 
     if (!$select.length || !$input.length) {
       return;
     }
 
-    const selected = $select.find('option:selected');
-    const unitName = (typeof packagingOptionName === 'function')
-      ? packagingOptionName($select)
-      : (selected.data('name') || selected.text() || 'unit');
-    const baseName = (typeof selectedBaseUnitName === 'function')
-      ? selectedBaseUnitName()
-      : 'unit';
     const isBase = (typeof isBasePackagingSelected === 'function')
       ? isBasePackagingSelected($select)
       : false;
 
     if (isBase || String($select.val() || '') === String($('#itemBasePackagingSelect').val() || '')) {
       $input.val(1).prop('readonly', true).removeClass('border-primary');
-      $label.text(baseName + ' per purchase unit');
-      $hint.text('Same as stock unit — always 1 ' + baseName.toLowerCase() + ' per unit.');
     } else {
       $input.prop('readonly', false).addClass('border-primary');
-      $label.text(baseName + ' in 1 ' + unitName);
-      $hint.text('Example: if 1 ' + unitName + ' has 12 ' + baseName.toLowerCase() + '(s), enter 12.');
-      if (parseInt($input.val(), 10) === 1 && !$input.data('userEdited')) {
-        $input.attr('placeholder', 'e.g. 12');
-      }
     }
   };
 

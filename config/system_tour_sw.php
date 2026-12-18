@@ -129,13 +129,6 @@ return [
             'any_permissions' => ['manage_customers'],
         ],
         [
-            'element' => '[data-tour="menu-customer-comms"]',
-            'title' => 'Customer Comms — Mawasiliano',
-            'intro' => 'Tuma SMS au arifa kwa wateja — invoice, vikumbusho vya deni, na mengineyo.',
-            'plan_feature' => 'customer_communication',
-            'any_permissions' => ['manage_customers'],
-        ],
-        [
             'element' => '[data-tour="menu-staff"]',
             'title' => 'Staff Management — Wafanyakazi',
             'intro' => 'Ongeza wafanyakazi, weka majukumu (roles), na dhibiti nani anaweza kufanya nini.',

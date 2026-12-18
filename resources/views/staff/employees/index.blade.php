@@ -64,17 +64,37 @@
     border-top: 1px solid #eee;
   }
 
-  @media (max-width: 991.98px) {
-    .employees-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .employees-page .app-title p { font-size: 0.88rem; }
-    .employees-page .staff-limit-bar { max-width: 100% !important; }
-  }
+  .employees-page .emp-mobile-bar { display: none; }
 
-  @media (max-width: 767.98px) {
-    .employees-page .app-title { flex-direction: column; align-items: flex-start !important; }
-    .employees-page .app-title h1 { font-size: 1.15rem; }
-    .employees-page .emp-title-actions { width: 100%; }
-    .employees-page .emp-title-actions .btn { width: 100%; text-align: center; }
+  @media (max-width: 991.98px) {
+    .employees-page { overflow-x: hidden; max-width: 100%; }
+    .employees-page .app-title { display: none !important; }
+    .employees-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .employees-page .emp-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .employees-page .emp-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .employees-page .emp-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      overflow: visible;
+    }
+    .employees-page .staff-limit-bar { max-width: 100% !important; }
   }
 </style>
 @endsection
@@ -102,6 +122,14 @@
     @endcan
   </div>
 </div>
+
+@can('manage_staff')
+<div class="emp-mobile-bar d-print-none">
+  <a href="{{ route('employees.create') }}" class="btn btn-primary {{ ($canAddStaff && $hasBranches) ? '' : 'disabled' }}">
+    <i class="fa fa-plus"></i> Add Employee
+  </a>
+</div>
+@endcan
 
 <div class="row">
   <div class="col-md-12">

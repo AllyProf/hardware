@@ -322,7 +322,7 @@
 
   <div class="col-md-6">
     <div class="tile">
-      <h3 class="tile-title">Low Stock Alerts <small class="text-muted">(≤ {{ $lowStockThreshold }})</small></h3>
+      <h3 class="tile-title">Low Stock Alerts <small class="text-muted">{{ __('stock.stats.from_settings') }}</small></h3>
       <div class="table-responsive">
         <table class="table table-hover table-sm">
           <thead>

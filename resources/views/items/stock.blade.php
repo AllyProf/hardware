@@ -100,14 +100,6 @@
         .stock-page .stock-stats-row--2 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .stock-page .stock-stats-row--5 {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-    }
-    @media (min-width: 992px) {
-        .stock-page .stock-stats-row--5 {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-        }
     }
     @media (min-width: 1400px) {
         .stock-page .stock-stats-row {
@@ -176,6 +168,124 @@
     .stock-page .widget-small .info .stat-meta:empty {
         min-height: 1.15em;
     }
+    .stock-page .stock-mobile-bar,
+    .stock-page .stock-mobile-location {
+        display: none;
+    }
+
+    @media (max-width: 991.98px) {
+        .stock-page {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+        .stock-page > .row {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .stock-page > .row > [class*="col-"] {
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .stock-page .app-title,
+        .stock-page .stock-desktop-locations,
+        .stock-page .stock-filters-row,
+        .stock-page .stock-toolbar,
+        .stock-page hr.mb-4 {
+            display: none !important;
+        }
+        .stock-page .stock-mobile-bar {
+            display: flex;
+            gap: 8px;
+            margin: 0 0 10px;
+        }
+        .stock-page .stock-mobile-bar .form-control {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 42px;
+            border-radius: 10px;
+        }
+        .stock-page .stock-mobile-filter-btn,
+        .stock-page .stock-mobile-add {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 42px;
+            border-radius: 10px;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid #e1e4e8;
+            background: #f7f8fa;
+            color: #212529;
+        }
+        .stock-page .stock-mobile-add {
+            background: #1565C0;
+            border-color: #1565C0;
+            color: #fff;
+            text-decoration: none;
+        }
+        .stock-page .stock-mobile-location {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .stock-page .stock-mobile-location .items-picker-btn,
+        .stock-page .stock-location-picker {
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border: 1px solid #e1e4e8;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #212529;
+        }
+        .stock-page .stock-main-tile {
+            background: transparent;
+            box-shadow: none !important;
+            border: 0 !important;
+            padding: 0 !important;
+        }
+        .stock-page #inventoryList {
+            display: none !important;
+        }
+        .stock-page #inventoryGrid {
+            display: flex !important;
+            flex-wrap: wrap;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            width: 100%;
+        }
+        .stock-page #inventoryGrid > [class*="col-"] {
+            flex: 0 0 100%;
+            max-width: 100%;
+            padding-left: 0;
+            padding-right: 0;
+            margin-bottom: 10px !important;
+        }
+        .stock-page .inventory-item-card {
+            background: #fff !important;
+            border: 1px solid #e9ecef !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+            padding: 12px !important;
+        }
+        .stock-page .inventory-item-card:hover {
+            transform: none;
+        }
+        .stock-page .inventory-item-card .expected-finance {
+            display: none;
+        }
+        .stock-page .stock-stats-row {
+            margin-left: 0;
+            margin-right: 0;
+        }
+    }
 </style>
 @endsection
 
@@ -208,8 +318,26 @@
   </ul>
 </div>
 
+<div class="stock-mobile-bar">
+  <input type="search" class="form-control" id="stockMobileSearch" placeholder="{{ __('stock.search.placeholder') }}" value="{{ $stockSearch ?? '' }}" autocomplete="off" data-typewriter="off">
+  <button type="button" class="stock-mobile-filter-btn" data-open-sheet="stockFilterSheet">
+    <i class="fa fa-filter"></i>
+  </button>
+  @can('receive_stock')
+  <a href="{{ route('receivings.create') }}" class="stock-mobile-add"><i class="fa fa-plus"></i></a>
+  @endcan
+</div>
 @if($stockLocations)
-<div class="mb-3">
+<div class="stock-mobile-location">
+  <button type="button" class="stock-location-picker" data-open-sheet="stockLocationSheet">
+    <span>{{ $activeStockLocation === 'selling' ? __('menu.selling_stock') : __('menu.store_stock') }}</span>
+    <i class="fa fa-chevron-down"></i>
+  </button>
+</div>
+@endif
+
+@if($stockLocations)
+<div class="mb-3 stock-desktop-locations">
   <div class="btn-group" role="group" aria-label="Stock location">
     <a href="{{ route('items.stock', ['location' => 'store']) }}"
        class="btn btn-sm {{ $activeStockLocation === 'store' ? 'btn-primary' : 'btn-outline-primary' }}"
@@ -231,7 +359,7 @@
 @endif
 
 <!-- Statistics -->
-<div class="stock-stats-row {{ $canViewValue ? 'stock-stats-row--5' : 'stock-stats-row--2' }}">
+<div class="stock-stats-row stock-stats-row--2">
   <div class="stock-stat-cell">
     <div class="widget-small primary coloured-icon">
       <i class="icon fa fa-cubes fa-3x"></i>
@@ -248,48 +376,15 @@
       <div class="info">
         <h4>{{ __('stock.stats.low_stock_items') }}</h4>
         <p class="stat-value"><b>{{ $stats['low_stock'] }}</b></p>
-        <p class="stat-meta"><small>{{ __('stock.stats.from_settings', ['count' => $lowStockThreshold]) }}</small></p>
+        <p class="stat-meta"><small>{{ __('stock.stats.from_settings') }}</small></p>
       </div>
     </div>
   </div>
-  @if($canViewValue)
-  <div class="stock-stat-cell">
-    <div class="widget-small danger coloured-icon">
-      <i class="icon fa fa-archive fa-3x"></i>
-      <div class="info">
-        <h4>{{ __('stock.stats.stock_value') }}</h4>
-        <p class="stat-value"><b id="stockValueDisplay">{{ money($totalCostValue ?? 0) }}</b></p>
-        <p class="stat-meta"><small>{{ __('stock.stats.at_cost') }}</small></p>
-      </div>
-    </div>
-  </div>
-  <div class="stock-stat-cell">
-    <div class="widget-small info coloured-icon">
-      <i class="icon fa fa-line-chart fa-3x"></i>
-      <div class="info">
-        <h4>{{ __('stock.stats.expected_revenue') }}</h4>
-        <p class="stat-value"><b id="expectedRevenueDisplay">{{ money($totalExpectedRevenue ?? $totalValue) }}</b></p>
-        <p class="stat-meta"></p>
-      </div>
-    </div>
-  </div>
-  @php $headerExpectedProfit = (float) ($totalExpectedProfit ?? $totalMargin ?? 0); @endphp
-  <div class="stock-stat-cell">
-    <div class="widget-small {{ $headerExpectedProfit >= 0 ? 'success' : 'danger' }} coloured-icon">
-      <i class="icon fa fa-money fa-3x"></i>
-      <div class="info">
-        <h4>{{ __('stock.stats.expected_profit') }}</h4>
-        <p class="stat-value"><b id="expectedProfitDisplay" class="{{ $headerExpectedProfit >= 0 ? 'text-success' : 'text-danger' }}">{{ money($headerExpectedProfit) }}</b></p>
-        <p class="stat-meta"></p>
-      </div>
-    </div>
-  </div>
-  @endif
 </div>
 
 <div class="row">
   <div class="col-md-12">
-    <div class="tile shadow-sm border-0" style="border-radius: 15px;">
+    <div class="tile shadow-sm border-0 stock-main-tile" style="border-radius: 15px;">
       @php
         $activeCategoryFilter = $activeCategoryFilter ?? 'all';
         $stockSearch = $stockSearch ?? '';
@@ -490,7 +585,7 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-auto flex-wrap">
                   @if($canViewValue)
-                  <div class="smallest mb-2">
+                  <div class="smallest mb-2 expected-finance">
                     <div class="mb-1">
                       <span class="text-muted">{{ __('stock.card.expected_revenue') }}</span><br>
                       @if($item['expected_revenue'] > 0)
@@ -624,31 +719,6 @@
           </div>
           @endif
 
-          @if($canViewValue)
-          <div class="mt-4 p-4 rounded shadow flex-wrap"
-               id="totalValueBar"
-               style="background: linear-gradient(135deg, #940000, #7a0000); color:white; border-radius: 15px;">
-            <div class="row align-items-center w-100">
-              <div class="col-md-3 mb-3 mb-md-0">
-                <h5 class="mb-0 font-weight-bold"><i class="fa fa-calculator mr-2"></i> {{ __('stock.summary.totals_title') }}</h5>
-                <small class="opacity-75">{{ __('stock.summary.total_value_hint') }}</small>
-              </div>
-              <div class="col-md-3 text-md-center mb-3 mb-md-0">
-                <div class="smallest opacity-75 text-uppercase">{{ __('stock.stats.stock_value') }}</div>
-                <h3 class="mb-0 font-weight-bold" id="totalStockValueDisplay">{{ money($totalCostValue ?? 0) }}</h3>
-              </div>
-              <div class="col-md-3 text-md-center mb-3 mb-md-0">
-                <div class="smallest opacity-75 text-uppercase">{{ __('stock.stats.expected_revenue') }}</div>
-                <h3 class="mb-0 font-weight-bold" id="totalRevenueDisplay">{{ money($totalExpectedRevenue ?? $totalValue) }}</h3>
-              </div>
-              <div class="col-md-3 text-md-right">
-                <div class="smallest opacity-75 text-uppercase">{{ __('stock.stats.expected_profit') }}</div>
-                <h3 class="mb-0 font-weight-bold" id="totalProfitDisplay">{{ money($totalExpectedProfit ?? $totalMargin ?? 0) }}</h3>
-              </div>
-            </div>
-          </div>
-          @endif
-
         @else
           <div class="alert alert-info py-4 text-center shadow-xs" style="border-radius: 15px;">
             <i class="fa fa-info-circle fa-2x mb-3"></i>
@@ -676,6 +746,44 @@
   </div>
 </div>
 </div>{{-- .stock-page --}}
+
+@if($stockLocations)
+<div class="app-bottom-sheet" id="stockLocationSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">Stock location</div>
+    <a class="app-bottom-sheet__option {{ $activeStockLocation === 'store' ? 'is-active' : '' }}" href="{{ route('items.stock', ['location' => 'store']) }}">
+      {{ __('menu.store_stock') }} <i class="fa fa-check"></i>
+    </a>
+    <a class="app-bottom-sheet__option {{ $activeStockLocation === 'selling' ? 'is-active' : '' }}" href="{{ route('items.stock', ['location' => 'selling']) }}">
+      {{ __('menu.selling_stock') }} <i class="fa fa-check"></i>
+    </a>
+  </div>
+</div>
+@endif
+
+<div class="app-bottom-sheet" id="stockFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">{{ __('stock.filters.quick_categories') }}</div>
+    <a class="app-bottom-sheet__option {{ ($activeCategoryFilter ?? 'all') === 'all' ? 'is-active' : '' }}"
+       href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'q' => ($stockSearch ?? '') !== '' ? $stockSearch : null])) }}">
+      {{ __('stock.filters.all_items') }} <i class="fa fa-check"></i>
+    </a>
+    <a class="app-bottom-sheet__option {{ ($activeCategoryFilter ?? '') === 'low_stock' ? 'is-active' : '' }}"
+       href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'category' => 'low_stock', 'q' => ($stockSearch ?? '') !== '' ? $stockSearch : null])) }}">
+      {{ __('stock.filters.low_stock') }} <i class="fa fa-check"></i>
+    </a>
+    @foreach($categoryFilters as $cat)
+    <a class="app-bottom-sheet__option {{ ($activeCategoryFilter ?? '') === $cat['slug'] ? 'is-active' : '' }}"
+       href="{{ route('items.stock', array_filter(['location' => $activeStockLocation, 'category' => $cat['slug'], 'q' => ($stockSearch ?? '') !== '' ? $stockSearch : null])) }}">
+      {{ $cat['name'] }} <i class="fa fa-check"></i>
+    </a>
+    @endforeach
+  </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -764,12 +872,19 @@ $(document).ready(function () {
         });
     }
 
-    $('#inventorySearch').on('input', function () {
-        filterCurrentPageClientSide($(this).val());
+    function onStockSearchInput($input) {
+        const val = $input.val();
+        $('#inventorySearch').val(val);
+        $('#stockMobileSearch').val(val);
+        filterCurrentPageClientSide(val);
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
             runLiveSearch(buildSearchUrl());
         }, 250);
+    }
+
+    $('#inventorySearch, #stockMobileSearch').on('input', function () {
+        onStockSearchInput($(this));
     });
 
     $('#stockSearchForm').on('submit', function (e) {

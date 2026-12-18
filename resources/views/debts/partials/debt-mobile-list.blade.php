@@ -16,7 +16,15 @@
       <div>
         <div class="debts-mobile-ref">{{ $sale->reference_no }}</div>
         <div class="debts-mobile-customer">{{ $sale->customer_name ?: 'Walk-in / Unnamed' }}</div>
-        <div class="debts-mobile-meta">{{ \Carbon\Carbon::parse($sale->sale_date)->format('M d, Y') }} · {{ $sale->customer_phone ?: '—' }}</div>
+        <div class="debts-mobile-meta">
+          {{ \Carbon\Carbon::parse($sale->sale_date)->format('M d, Y') }}
+          ·
+          @if($sale->customer_phone)
+            <a href="tel:{{ $sale->customer_phone }}">{{ $sale->customer_phone }}</a>
+          @else
+            —
+          @endif
+        </div>
       </div>
       <div class="text-right">
         <div class="text-danger font-weight-bold">{{ money($balance) }}</div>

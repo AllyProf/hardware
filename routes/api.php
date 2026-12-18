@@ -7,7 +7,6 @@ use App\Http\Controllers\Api\V1\CashierController;
 use App\Http\Controllers\Api\V1\BusinessRegistrationController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CustomerController;
-use App\Http\Controllers\Api\V1\CustomerCommunicationController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DayClosingController;
 use App\Http\Controllers\Api\V1\DebtController;
@@ -244,10 +243,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/customers/{customer}', [CustomerController::class, 'show']);
         Route::put('/customers/{customer}', [CustomerController::class, 'update']);
         Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
-
-        Route::get('/customer-communications', [CustomerCommunicationController::class, 'index']);
-        Route::post('/customer-communications/send', [CustomerCommunicationController::class, 'send']);
-        Route::delete('/customer-communications/campaigns/{campaign}', [CustomerCommunicationController::class, 'cancelCampaign']);
 
         Route::get('/sales-targets', [SalesTargetController::class, 'index']);
         Route::post('/sales-targets', [SalesTargetController::class, 'store']);

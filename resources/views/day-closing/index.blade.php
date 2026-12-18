@@ -60,12 +60,42 @@
   .day-closing-page .final-handover-banner .display-4 { font-size: 2.2rem; }
   .day-closing-page .handover-card .col-md-6 + .col-md-6 { margin-top: 0; }
 
+  .day-closing-page .dc-mobile-bar { display: none; }
+
   @media (max-width: 991.98px) {
-    .day-closing-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .day-closing-page .app-title p { font-size: 0.88rem; }
-    .day-closing-page .tile { padding: 14px; }
+    .day-closing-page { overflow-x: hidden; max-width: 100%; padding-bottom: 24px; }
+    .day-closing-page .app-title { display: none !important; }
+    .day-closing-page .dc-desktop-filter { display: none !important; }
+    .day-closing-page .tile { padding: 14px; border-radius: 12px; }
     .day-closing-page .widget-small .icon { min-width: 58px !important; font-size: 1.6rem !important; }
     .day-closing-page .widget-small .info p { font-size: 14px !important; }
+    .day-closing-page .dc-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .day-closing-page .dc-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-closing-page .dc-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .day-closing-page #submitHandoverBtn,
+    .day-closing-page #postOwnerSalesBtn {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
   }
 
   @media (max-width: 767.98px) {
@@ -123,7 +153,7 @@
     }
     .day-closing-page .widget-small .info p { font-size: 13px !important; }
     .day-closing-page .dc-mobile-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
@@ -164,6 +194,19 @@
     <li class="breadcrumb-item">Reconciliation</li>
     @endif
   </ul>
+</div>
+
+<div class="dc-mobile-bar d-print-none">
+  <button type="button" class="btn btn-outline-secondary" data-open-sheet="dcFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+  @can('view_reports')
+    @if($serviceMenuContext ?? false)
+      <a href="{{ route('sales.index') }}" class="btn btn-primary"><i class="fa fa-list-alt"></i> Sales</a>
+    @else
+      <a href="{{ route('day-closing.history') }}" class="btn btn-primary"><i class="fa fa-history"></i> History</a>
+    @endif
+  @endcan
 </div>
 
 @php $handoverRoute = $handoverIndexRoute ?? 'day-closing.index'; @endphp
@@ -296,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
 </div>
 @endif
 
-<div class="row mb-3">
+<div class="row mb-3 dc-desktop-filter">
   <div class="col-md-12">
     <div class="tile">
       <form method="GET" action="{{ route($handoverRoute) }}" class="form-inline dc-filter-form">
@@ -314,7 +357,7 @@ document.addEventListener('DOMContentLoaded', function () {
         @endif
         <div class="form-group mr-3">
           <label for="status-filter" class="mr-2">Status:</label>
-          <select id="status-filter" class="form-control">
+          <select id="status-filter" class="form-control dc-status-filter">
             <option value="">All Statuses</option>
             <option value="paid">Paid</option>
             <option value="partial">Partial</option>
@@ -1055,6 +1098,38 @@ document.addEventListener('DOMContentLoaded', function () {
   </div>
 </div>
 </div>
+
+<div class="app-bottom-sheet" id="dcFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">Filters</div>
+    <form method="GET" action="{{ route($handoverRoute) }}" class="px-3 pb-2">
+      @if($shift ?? null)
+        <input type="hidden" name="shift" value="{{ $shift->id }}">
+        <div class="form-group">
+          <label class="font-weight-bold">Shift Date</label>
+          <div class="form-control-plaintext font-weight-bold py-0">{{ \Carbon\Carbon::parse($date)->format('M d, Y') }}</div>
+        </div>
+      @else
+        <div class="form-group">
+          <label class="font-weight-bold">Date</label>
+          <input type="date" name="date" class="form-control" value="{{ $date }}" max="{{ now()->toDateString() }}" required>
+        </div>
+      @endif
+      <div class="form-group">
+        <label class="font-weight-bold">Status</label>
+        <select class="form-control dc-status-filter">
+          <option value="">All Statuses</option>
+          <option value="paid">Paid</option>
+          <option value="partial">Partial</option>
+          <option value="pending">Pending</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Apply</button>
+    </form>
+  </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -1252,8 +1327,9 @@ jQuery(function($) {
     });
   });
 
-  $('#status-filter').on('change', function() {
+  $('.dc-status-filter').on('change', function() {
     const val = $(this).val();
+    $('.dc-status-filter').val(val);
     $('#staff-table tbody tr, #staff-mobile-list .dc-mobile-card').each(function() {
       if (!val || $(this).data('status') === val) $(this).show();
       else $(this).hide();

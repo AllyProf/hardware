@@ -141,10 +141,29 @@
     text-overflow: ellipsis;
   }
 
+  .report-page .report-mobile-bar { display: none; }
+
   @media (max-width: 991.98px) {
+    .report-page { overflow-x: hidden; max-width: 100%; }
+    .report-page .app-title { display: none !important; }
+    .report-page .report-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .report-page .report-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .report-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
     .report-page .app-title p { font-size: 0.88rem; }
     .report-page .business-type-tabs { padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .report-page .report-desktop-business-tabs { display: none !important; }
     .report-page .report-chart-row > [class*="col-"] { margin-bottom: 0; }
     .report-page .report-chart-wrap { min-height: 220px; }
     .report-page .tile-title-w-btn { flex-direction: column; align-items: flex-start !important; }
@@ -302,6 +321,23 @@
     <li class="breadcrumb-item"><a href="{{ url('/home') }}">Dashboard</a></li>
     <li class="breadcrumb-item active">{{ __('menu.reports') }}</li>
   </ul>
+</div>
+
+<div class="report-mobile-bar d-print-none">
+  <button type="button" class="btn btn-outline-secondary" data-open-sheet="reportFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+  @if(request()->routeIs('reports.daily-report'))
+    @php
+      $ordersMetricDayBar = (int) (collect($data['metrics'] ?? [])->firstWhere('key', 'orders')['day'] ?? 0);
+      $dailyReportOrdersCountBar = max(count($dayOrders ?? []), $ordersMetricDayBar);
+    @endphp
+    @if($dailyReportOrdersCountBar > 0)
+      <button type="button" class="btn btn-primary" id="dailyReportViewOrdersBtnMobile">
+        <i class="fa fa-eye"></i> Orders
+      </button>
+    @endif
+  @endif
 </div>
 
 @include('reports.partials.business-type-tabs')

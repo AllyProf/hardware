@@ -548,12 +548,12 @@
                 @endforeach
             </div>
             <div class="view-toggles catalog-products-only" style="{{ ($defaultCatalog ?? 'products') === 'products' ? '' : 'display:none;' }}">
-                <button class="view-btn" id="btnGrid" title="Grid View"><i class="fa fa-th"></i></button>
-                <button class="view-btn active" id="btnList" title="List View"><i class="fa fa-list"></i></button>
+                <button class="view-btn active" id="btnGrid" title="Grid View"><i class="fa fa-th"></i></button>
+                <button class="view-btn" id="btnList" title="List View"><i class="fa fa-list"></i></button>
             </div>
         </div>
 
-        <div class="items-list" id="itemsContainer">
+        <div class="items-grid" id="itemsContainer">
             <!-- Items / services rendered via JS -->
         </div>
     </div>
@@ -892,7 +892,7 @@
     let cart = [];
     let currentModalItem = null;
     let currentModalService = null;
-    let currentView = 'list';
+    let currentView = 'grid';
 
     function formatTZS(amount) {
         return amount.toLocaleString(undefined, {minimumFractionDigits: 0});
@@ -1258,7 +1258,21 @@
         setModalQty(modalQtyValue() + 1);
     });
 
-    $('#modalQtyInput').on('input change blur', function () {
+    $('#modalQtyInput').on('input', function () {
+        const raw = String($(this).val()).replace(/\D/g, '');
+        const max = parseInt($(this).attr('data-max'), 10) || 9999;
+        if (raw === '') {
+            $(this).val('');
+            updateModalLineTotal();
+            return;
+        }
+        let val = parseInt(raw, 10) || 0;
+        if (val > max) val = max;
+        $(this).val(String(val));
+        updateModalLineTotal();
+    });
+
+    $('#modalQtyInput').on('blur', function () {
         const max = parseInt($(this).attr('data-max'), 10) || 9999;
         let val = modalQtyValue();
         if (val < 1) val = 1;

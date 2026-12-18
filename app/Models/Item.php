@@ -15,8 +15,58 @@ class Item extends Model
         'sku', 
         'brand', 
         'description',
-        'current_stock'
+        'current_stock',
+        'low_stock_alert_qty',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Item $item) {
+            if ((int) ($item->low_stock_alert_qty ?? 0) <= 0) {
+                $item->low_stock_alert_qty = self::alertQtyFromStock((float) ($item->current_stock ?? 0));
+            }
+        });
+
+        static::updating(function (Item $item) {
+            if (! $item->isDirty('current_stock')) {
+                return;
+            }
+
+            $old = (float) $item->getOriginal('current_stock');
+            $new = (float) $item->current_stock;
+            if ($new > $old) {
+                $next = self::alertQtyFromStock($new);
+                if ($next > (int) ($item->low_stock_alert_qty ?? 0)) {
+                    $item->low_stock_alert_qty = $next;
+                }
+            }
+        });
+    }
+
+    public static function alertQtyFromStock(float $stock): int
+    {
+        return max(1, (int) floor($stock / 2));
+    }
+
+    public function lowStockAlertQty(): int
+    {
+        $stored = (int) ($this->low_stock_alert_qty ?? 0);
+
+        return $stored > 0 ? $stored : self::alertQtyFromStock((float) $this->current_stock);
+    }
+
+    public function isLowStock(): bool
+    {
+        $qty = (float) $this->current_stock;
+
+        return $qty > 0 && $qty <= $this->lowStockAlertQty();
+    }
+
+    public function scopeLowStock($query)
+    {
+        return $query->where('current_stock', '>', 0)
+            ->whereColumn('current_stock', '<=', 'low_stock_alert_qty');
+    }
 
     public function category()
     {

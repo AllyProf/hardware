@@ -186,8 +186,44 @@ class InvoiceController extends Controller
             'customer_name' => 'nullable|string|max:255',
             'customer_phone' => 'nullable|string|max:50',
             'customer_email' => 'nullable|email|max:255',
+            'send_via' => 'required|in:none,whatsapp,email,both',
             'notes' => 'nullable|string|max:1000',
         ]);
+
+        $sendVia = (string) $request->input('send_via', 'email');
+        $sendWhatsapp = in_array($sendVia, ['whatsapp', 'both'], true);
+        $sendEmail = in_array($sendVia, ['email', 'both'], true);
+        $customerEmail = trim((string) $request->input('customer_email', ''));
+        $customerPhone = trim((string) ($request->input('customer_phone') ?: ''));
+        if ($request->filled('customer_id')) {
+            $selectedCustomer = Customer::where('business_id', Auth::user()->business_id)
+                ->where('id', $request->input('customer_id'))
+                ->first();
+            if ($selectedCustomer) {
+                if ($customerEmail === '') {
+                    $customerEmail = trim((string) ($selectedCustomer->email ?? ''));
+                }
+                if ($customerPhone === '') {
+                    $customerPhone = trim((string) ($selectedCustomer->phone ?? ''));
+                }
+            }
+        }
+
+        if ($sendVia === 'none') {
+            if ($customerEmail !== '') {
+                $sendEmail = true;
+            }
+            if ($customerPhone !== '') {
+                $sendWhatsapp = true;
+            }
+        }
+
+        if ($sendWhatsapp && $customerPhone === '') {
+            return redirect()->back()->with('error', 'Enter a customer phone number to send this invoice on WhatsApp.')->withInput();
+        }
+        if ($sendEmail && $customerEmail === '') {
+            return redirect()->back()->with('error', 'Enter a customer email address to send this invoice by email.')->withInput();
+        }
 
         DB::beginTransaction();
 
@@ -279,24 +315,29 @@ class InvoiceController extends Controller
             $openShift?->refreshTotals();
 
             $sale->load(['items.item', 'user', 'customer', 'business']);
+            if ($customerEmail !== '' && $sale->customer && ! filled($sale->customer->email)) {
+                $sale->customer->update(['email' => $customerEmail]);
+                $sale->unsetRelation('customer');
+                $sale->load('customer');
+            }
+
             $notification = app(\App\Services\BusinessInvoiceNotificationService::class)
-                ->notifyCreated($sale, Auth::user(), $request->input('customer_email'));
+                ->notifyCreated($sale, Auth::user(), $customerEmail !== '' ? $customerEmail : null, [
+                    'email' => $sendEmail,
+                    'whatsapp' => $sendWhatsapp,
+                    'sms' => false,
+                ]);
 
-            $successMessage = "Invoice {$ref} created.";
-            if ($notification['sms_sent']) {
-                $successMessage .= ' SMS sent to customer.';
-            } elseif ($notification['sms_error'] && filled($sale->customer_phone ?: $sale->customer?->phone)) {
-                $successMessage .= ' SMS could not be sent: '.$notification['sms_error'];
-            }
-            if ($notification['email_sent']) {
-                $successMessage .= ' Invoice emailed with PDF attachment.';
-            } elseif ($notification['email_error'] && (filled($sale->customer?->email) || filled($request->input('customer_email')))) {
-                $successMessage .= ' Email could not be sent: '.$notification['email_error'];
-            }
-
-            return redirect()
+            $redirect = redirect()
                 ->route('invoices.show', $sale)
-                ->with('success', $successMessage);
+                ->with('success', 'Invoice created.')
+                ->with('open_whatsapp_url', $sendWhatsapp ? ($notification['whatsapp_url'] ?? null) : null);
+
+            if ($sendEmail && empty($notification['email_sent'])) {
+                $redirect->with('error', 'Email could not be sent.');
+            }
+
+            return $redirect;
         } catch (\Exception $e) {
             DB::rollBack();
 
@@ -320,6 +361,8 @@ class InvoiceController extends Controller
 
         $invoice->load(['items.item', 'items.itemPackaging.packagingType', 'items.service', 'user', 'customer', 'payments.user', 'business']);
 
+        $whatsappShare = app(\App\Services\BusinessInvoiceNotificationService::class)->whatsappShare($invoice);
+
         $branch = active_branch_service()->activeBranch();
 
         $customers = Customer::where('business_id', Auth::user()->business_id)
@@ -332,6 +375,7 @@ class InvoiceController extends Controller
         return view('invoices.show', [
             'sale' => $invoice,
             'business' => Auth::user()->business,
+            'whatsappShare' => $whatsappShare,
             'branch' => $branch,
             'customers' => $customers,
             'paymentMethods' => $paymentMethods,
@@ -349,6 +393,66 @@ class InvoiceController extends Controller
                         ]);
                 })
                 ->values(),
+        ]);
+    }
+
+    public function send(Request $request, Sale $invoice)
+    {
+        $this->authorizeAny(['create_invoices', 'view_invoices', 'process_sales']);
+
+        if ($invoice->business_id != Auth::user()->business_id) {
+            abort(403);
+        }
+
+        $this->ensureCanAccessStaffRecord((int) $invoice->user_id);
+
+        $request->validate([
+            'customer_email' => 'required|email|max:255',
+        ]);
+
+        $result = app(\App\Services\BusinessInvoiceNotificationService::class)
+            ->sendCreatedEmail($invoice, Auth::user(), $request->input('customer_email'));
+
+        if ($result['success'] ?? false) {
+            return redirect()->route('invoices.show', $invoice)
+                ->with('success', 'Email sent.');
+        }
+
+        return redirect()->route('invoices.show', $invoice)
+            ->with('error', 'Email could not be sent.');
+    }
+
+    public function pdf(Sale $invoice)
+    {
+        $this->authorizeAny(['view_invoices', 'view_sales_history', 'process_sales']);
+
+        if ($invoice->business_id != Auth::user()->business_id) {
+            abort(403);
+        }
+
+        $this->ensureCanAccessStaffRecord((int) $invoice->user_id);
+
+        return $this->pdfDownload($invoice);
+    }
+
+    public function sharedPdf(string $token)
+    {
+        $invoice = Sale::where('invoice_share_token', $token)
+            ->where('sale_source', 'invoice')
+            ->firstOrFail();
+
+        return $this->pdfDownload($invoice);
+    }
+
+    private function pdfDownload(Sale $invoice)
+    {
+        $invoice->loadMissing(['business']);
+        $pdf = app(\App\Services\InvoiceDocumentService::class)->renderPdf($invoice, $invoice->business);
+        $filename = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $invoice->reference_no).'.pdf';
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$filename.'"',
         ]);
     }
 }

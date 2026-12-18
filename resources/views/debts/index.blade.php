@@ -28,23 +28,48 @@
   .debts-page .debts-mobile-actions { display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid #eee; }
   .debts-page .debts-title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
+  .debts-page .debts-mobile-bar { display: none; }
+
   @media (max-width: 991.98px) {
-    .debts-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .debts-page .app-title p { font-size: 0.88rem; }
-    .debts-page .business-type-tabs { padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-    .debts-page .tile-title-w-btn { flex-direction: column; align-items: stretch !important; }
-    .debts-page .tile-title-w-btn .title { margin-bottom: 12px !important; }
-    .debts-page .debts-filter-form { width: 100%; }
-    .debts-page .debts-filter-form .form-control { flex: 1 1 100%; min-width: 0; }
-    .debts-page .debts-filter-form .btn { flex: 1 1 auto; }
+    .debts-page { overflow-x: hidden; max-width: 100%; }
+    .debts-page .app-title { display: none !important; }
+    .debts-page .tile-title,
+    .debts-page .tile-title-w-btn,
+    .debts-page .business-type-tabs { display: none !important; }
+    .debts-page .tile {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .debts-page .debts-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .debts-page .debts-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .debts-page .debts-summary-card,
+    .debts-page .debts-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .debts-page .debts-mobile-actions .btn {
+      flex: 1 1 0;
+      min-height: 36px;
+    }
+    .debts-page .row.mb-3 { margin-left: 0; margin-right: 0; }
+    .debts-page .row.mb-3 > [class*="col-"] { padding-left: 6px; padding-right: 6px; }
   }
 
   @media (max-width: 767.98px) {
-    .debts-page .app-title { flex-direction: column; align-items: flex-start !important; }
-    .debts-page .app-title h1 { font-size: 1.15rem; }
-    .debts-page .app-title p { font-size: 0.82rem; }
-    .debts-page .debts-title-actions { width: 100%; }
-    .debts-page .debts-title-actions .btn { flex: 1 1 calc(50% - 4px); text-align: center; }
     .debts-page .widget-small .icon { min-width: 52px !important; font-size: 1.5rem !important; }
   }
 </style>
@@ -61,6 +86,15 @@
       <a href="{{ route('debts.history') }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-history"></i> {{ __('pages.debts.debt_history') }}</a>
     </div>
   </div>
+</div>
+
+<div class="debts-mobile-bar d-print-none">
+  <button type="button" class="btn btn-outline-secondary" data-open-sheet="debtsFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+  <a href="{{ route('debts.history') }}" class="btn btn-primary">
+    <i class="fa fa-history"></i> History
+  </a>
 </div>
 
 <div class="row mb-3">
@@ -288,6 +322,49 @@
 </div>
 
 @include('sales.partials.payment-modal')
+</div>
+
+<div class="app-bottom-sheet" id="debtsFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">Filters</div>
+    <form method="GET" action="{{ route('debts.index') }}" class="px-3 pb-2">
+      @if($multiBusiness ?? false)
+      <div class="form-group">
+        <label class="font-weight-bold">Business</label>
+        <select name="business_type" class="form-control">
+          <option value="all" {{ ($activeBusinessType ?? 'all') === 'all' ? 'selected' : '' }}>All</option>
+          @foreach($businessTypes as $type)
+            <option value="{{ $type['key'] }}" {{ ($activeBusinessType ?? 'all') === $type['key'] ? 'selected' : '' }}>{{ $type['label'] }}</option>
+          @endforeach
+        </select>
+      </div>
+      @endif
+      <div class="form-group">
+        <label class="font-weight-bold">Search</label>
+        <input type="text" name="search" class="form-control" placeholder="Customer, phone, ref" value="{{ request('search') }}">
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold">Type</label>
+        <select name="status" class="form-control">
+          <option value="">All Types</option>
+          <option value="debt" {{ request('status') === 'debt' ? 'selected' : '' }}>Full Debt</option>
+          <option value="partial" {{ request('status') === 'partial' ? 'selected' : '' }}>Partial Payment</option>
+          <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold">Date</label>
+        <select name="filter" class="form-control">
+          <option value="">All Dates</option>
+          <option value="overdue" {{ request('filter') === 'overdue' ? 'selected' : '' }}>Overdue Only</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Filter</button>
+      <a href="{{ route('debts.index') }}" class="btn btn-light btn-block mt-2">Clear</a>
+    </form>
+  </div>
 </div>
 @endsection
 

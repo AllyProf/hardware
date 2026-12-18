@@ -64,7 +64,6 @@ return [
     'debts_outstanding' => 'Madeni Yanayodaiwa',
     'debts_history' => 'Historia ya Madeni',
     'customers' => 'Wateja',
-    'customer_comms' => 'Tuma Ujumbe',
     'staff_management' => 'Wafanyakazi',
     'employees' => 'Wafanyakazi',
     'roles' => 'Majukumu na Ruhusa',

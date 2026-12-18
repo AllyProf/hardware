@@ -25,6 +25,7 @@ class Sale extends Model
         'transaction_reference',
         'customer_name',
         'customer_phone',
+        'invoice_share_token',
         'due_date',
         'debt_due_soon_sms_sent_at',
         'debt_due_soon_second_sms_sent_at',
@@ -106,6 +107,23 @@ class Sale extends Model
     public function payments()
     {
         return $this->hasMany(SalePayment::class);
+    }
+
+    public function ensureInvoiceShareToken(): string
+    {
+        if (filled($this->invoice_share_token)) {
+            return (string) $this->invoice_share_token;
+        }
+
+        $this->invoice_share_token = bin2hex(random_bytes(20));
+        $this->save();
+
+        return $this->invoice_share_token;
+    }
+
+    public function invoiceShareUrl(): string
+    {
+        return route('invoices.shared-pdf', $this->ensureInvoiceShareToken());
     }
 
     public function businessTypeKeys(): array

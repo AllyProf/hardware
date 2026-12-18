@@ -30,9 +30,6 @@ return [
             'reports_circulation' => 'Circulation vs Profit',
             'master_sheet' => 'Master Sheet',
         ],
-        'Messaging' => [
-            'customer_communication' => 'Customer SMS Communication',
-        ],
     ],
 
     'routes' => [
@@ -59,7 +56,6 @@ return [
         'reports_circulation' => ['reports.circulation-profit'],
         'master_sheet' => ['owner-reports.index', 'owner-reports.finalize', 'services.master-sheet'],
         'automation_reminders' => ['settings.automation.update'],
-        'customer_communication' => ['customer-communications.*'],
         'ai_assistant' => [
             'ai.index',
             'ai.assistant.ask',

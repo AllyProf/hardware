@@ -36,7 +36,7 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label class="control-label">Item Name</label>
-                <input class="form-control @error('name') is-invalid @enderror" type="text" name="name" placeholder="e.g. Brake Pads, Cooking Oil, Phone Case" value="{{ old('name') }}" required autocomplete="off">
+                <input class="form-control @error('name') is-invalid @enderror" type="text" name="name" placeholder="Item name" value="{{ old('name') }}" required autocomplete="off">
                 @error('name') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                 @include('items.partials.name-duplicate-check')
               </div>
@@ -48,13 +48,6 @@
                         <option value="{{ $category->id }}" {{ (string) old('category_id') === (string) $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                     @endforeach
                 </select>
-                @if($multiBusiness ?? false)
-                  <small class="text-muted">Only categories for the selected business type are shown.</small>
-                @endif
-              </div>
-              <div class="form-group">
-                <label class="control-label">Brand / Manufacturer</label>
-                <input class="form-control" type="text" name="brand" placeholder="e.g. Toyota, Bosch, Samsung" value="{{ old('brand') }}">
               </div>
             </div>
             <div class="col-md-6">
@@ -66,10 +59,6 @@
                 @include('items.partials.selling-packages-field')
               </div>
             </div>
-          </div>
-          <div class="form-group">
-            <label class="control-label">Description</label>
-            <textarea class="form-control" name="description" rows="3" placeholder="Optional details...">{{ old('description') }}</textarea>
           </div>
           <div class="tile-footer">
             <button class="btn btn-primary" type="submit"><i class="fa fa-fw fa-lg fa-check-circle"></i>Register Item</button>

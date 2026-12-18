@@ -36,18 +36,107 @@
     overflow-y: auto;
   }
 
+  .customers-page .cust-mobile-bar { display: none; }
+
   @media (max-width: 991.98px) {
-    .customers-page .app-title h1 { font-size: 1.35rem; line-height: 1.35; }
-    .customers-page .app-title p { font-size: 0.88rem; }
-    .customers-page .business-type-tabs { padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .customers-page { overflow-x: hidden; max-width: 100%; }
+    .customers-page .app-title { display: none !important; }
+    .customers-page .cust-desktop-filters,
+    .customers-page .cust-desktop-branch-filters { display: none !important; }
+    .customers-page .tile:not(.cust-desktop-filters) {
+      background: transparent;
+      box-shadow: none;
+      border: 0;
+      padding: 0;
+    }
+    .customers-page .cust-mobile-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .customers-page .cust-mobile-bar .btn {
+      flex: 1;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .customers-page .cust-mobile-card {
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .customers-page .cust-mobile-actions .btn {
+      flex: 1 1 0;
+      min-height: 36px;
+    }
+    .customers-page .row.mb-3 { margin-left: 0; margin-right: 0; }
+    .customers-page .row.mb-3 > [class*="col-"] { padding-left: 6px; padding-right: 6px; }
+    #registerCustomerModal {
+      padding: 0 !important;
+    }
+    #registerCustomerModal .modal-dialog {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      transform: none !important;
+    }
+    #registerCustomerModal .modal-content {
+      border: 0;
+      border-radius: 0;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #registerCustomerModal #registerCustomerForm {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #registerCustomerModal .modal-header {
+      flex: 0 0 auto;
+      border-radius: 0;
+      padding: 12px 16px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    }
+    #registerCustomerModal .customer-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 16px;
+    }
+    #registerCustomerModal .customer-modal-body small.text-muted { display: none; }
+    #registerCustomerModal .modal-footer {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 8px;
+      margin: 0;
+      padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 16px));
+      background: #fff;
+      border-top: 1px solid #eee;
+    }
+    #registerCustomerModal .modal-footer .btn {
+      flex: 1 1 0;
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
   }
 
   @media (max-width: 767.98px) {
-    .customers-page .app-title { flex-direction: column; align-items: flex-start !important; }
-    .customers-page .app-title h1 { font-size: 1.15rem; }
-    .customers-page .app-title p { font-size: 0.82rem; }
-    .customers-page .cust-title-actions { width: 100%; }
-    .customers-page .cust-title-actions .btn { width: 100%; text-align: center; }
     .customers-page .widget-small .icon { min-width: 52px !important; font-size: 1.5rem !important; }
   }
 </style>
@@ -69,30 +158,50 @@
   </div>
 </div>
 
+<div class="cust-desktop-branch-filters">
 @include('partials.branch-business-filters', [
   'filterHint' => 'Outstanding debt reflects sales from the selected branch and business only.',
   'filterNote' => 'debt from this department only',
 ])
+</div>
+
+@can('manage_customers')
+<div class="cust-mobile-bar d-print-none">
+  <button type="button" class="btn btn-outline-secondary" data-open-sheet="custFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+  <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#registerCustomerModal">
+    <i class="fa fa-plus"></i> Register
+  </button>
+</div>
+@endcan
+@cannot('manage_customers')
+<div class="cust-mobile-bar d-print-none">
+  <button type="button" class="btn btn-outline-secondary" data-open-sheet="custFilterSheet">
+    <i class="fa fa-filter"></i> Filters
+  </button>
+</div>
+@endcannot
 
 <div class="row mb-3">
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small primary coloured-icon"><i class="icon fa fa-users fa-3x"></i>
       <div class="info"><h4>{{ __('pages.customers.total_customers') }}</h4><p><b>{{ $stats['total'] }}</b></p></div>
     </div>
   </div>
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small success coloured-icon"><i class="icon fa fa-check-circle fa-3x"></i>
       <div class="info"><h4>{{ __('tables.status.active') }}</h4><p><b>{{ $stats['active'] }}</b></p></div>
     </div>
   </div>
-  <div class="col-12 col-sm-4">
+  <div class="col-6 col-sm-4">
     <div class="widget-small warning coloured-icon"><i class="icon fa fa-credit-card fa-3x"></i>
       <div class="info"><h4>{{ __('pages.customers.with_debt') }}</h4><p><b>{{ $stats['with_debt'] }}</b></p></div>
     </div>
   </div>
 </div>
 
-<div class="tile d-print-none mb-3 py-2">
+<div class="tile d-print-none mb-3 py-2 cust-desktop-filters">
   <form method="GET" action="{{ route('customers.index') }}" class="row align-items-end cust-filter-form">
     @if($activeBusinessType ?? false)
       <input type="hidden" name="business_type" value="{{ $activeBusinessType }}">
@@ -212,6 +321,43 @@
   </div>
 </div>
 @endcan
+
+<div class="app-bottom-sheet" id="custFilterSheet">
+  <div class="app-bottom-sheet__backdrop"></div>
+  <div class="app-bottom-sheet__panel">
+    <div class="app-bottom-sheet__handle"></div>
+    <div class="app-bottom-sheet__title">{{ __('tables.filters.filter') }}</div>
+    <form method="GET" action="{{ route('customers.index') }}" class="px-3 pb-2">
+      @if($multiBusiness ?? false)
+      <div class="form-group">
+        <label class="font-weight-bold">Business</label>
+        <select name="business_type" class="form-control">
+          <option value="">All</option>
+          @foreach($businessTypes ?? [] as $type)
+            <option value="{{ $type['key'] }}" {{ ($activeBusinessType ?? '') === $type['key'] ? 'selected' : '' }}>{{ $type['label'] }}</option>
+          @endforeach
+        </select>
+      </div>
+      @elseif($activeBusinessType ?? false)
+        <input type="hidden" name="business_type" value="{{ $activeBusinessType }}">
+      @endif
+      <div class="form-group">
+        <label class="font-weight-bold">{{ __('tables.filters.search') }}</label>
+        <input type="text" name="search" class="form-control" value="{{ request('search') }}" placeholder="{{ __('pages.customers.search_placeholder') }}">
+      </div>
+      <div class="form-group">
+        <label class="font-weight-bold">{{ __('tables.filters.status') }}</label>
+        <select name="status" class="form-control">
+          <option value="">{{ __('tables.filters.all') }}</option>
+          <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>{{ __('tables.filters.active_only') }}</option>
+          <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>{{ __('tables.filters.inactive_only') }}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{{ __('tables.filters.filter') }}</button>
+      <a href="{{ route('customers.index') }}" class="btn btn-light btn-block mt-2">{{ __('tables.filters.reset') }}</a>
+    </form>
+  </div>
+</div>
 @endsection
 
 @section('scripts')

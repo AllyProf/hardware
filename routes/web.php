@@ -19,6 +19,8 @@ Route::get('/', function () {
 })->name('home.redirect');
 
 // Authentication Routes
+Route::get('/invoice-file/{token}', [App\Http\Controllers\InvoiceController::class, 'sharedPdf'])->name('invoices.shared-pdf');
+
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
@@ -115,6 +117,8 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
     Route::get('/invoices/create', [App\Http\Controllers\InvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [App\Http\Controllers\InvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/invoices/{invoice}', [App\Http\Controllers\InvoiceController::class, 'show'])->name('invoices.show');
+    Route::post('/invoices/{invoice}/send-email', [App\Http\Controllers\InvoiceController::class, 'send'])->name('invoices.send-email');
+    Route::get('/invoices/{invoice}/pdf', [App\Http\Controllers\InvoiceController::class, 'pdf'])->name('invoices.pdf');
     Route::get('/live-sales', [App\Http\Controllers\LiveSalesController::class, 'index'])->name('live-sales.index');
 
     // Unified POS ΓÇö retail products and/or services (no separate /service-pos screen)
@@ -225,9 +229,6 @@ Route::middleware(['auth', 'check.user.active', 'check.subscription'])->group(fu
 
     // Customer Management
     Route::resource('/customers', App\Http\Controllers\CustomerController::class);
-    Route::get('/customer-communications', [App\Http\Controllers\CustomerCommunicationController::class, 'index'])->name('customer-communications.index');
-    Route::post('/customer-communications/send', [App\Http\Controllers\CustomerCommunicationController::class, 'send'])->name('customer-communications.send');
-    Route::delete('/customer-communications/campaigns/{campaign}', [App\Http\Controllers\CustomerCommunicationController::class, 'cancelCampaign'])->name('customer-communications.cancel');
 
     // Staff Management Routes
     Route::post('/employees/{employee}/impersonate', [App\Http\Controllers\StaffImpersonationController::class, 'start'])->name('employees.impersonate');

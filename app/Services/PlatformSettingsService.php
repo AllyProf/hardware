@@ -256,6 +256,7 @@ class PlatformSettingsService
         Config::set('mail.mailers.smtp.username', $username);
         Config::set('mail.mailers.smtp.password', $password);
         Config::set('mail.mailers.smtp.scheme', $encryption === 'ssl' ? 'smtps' : null);
+        Config::set('mail.mailers.smtp.verify_peer', false);
 
         if ($fromAddress !== '') {
             Config::set('mail.from.address', $fromAddress);

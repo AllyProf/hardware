@@ -396,9 +396,9 @@ class Business extends Model
             'email_debt_overdue_staff' => true,
             'sms_invoice_created_enabled' => true,
             'email_invoice_created_enabled' => true,
-            'sms_invoice_created_template' => '{business}: Dear {customer}, invoice {reference} for TZS {amount} dated {date} has been created. Please check your email for the attached invoice.',
+            'sms_invoice_created_template' => '{business}: Dear {customer}, invoice {reference} dated {date} for TZS {amount}. Items:{item_list} Total TZS {amount}. Balance TZS {balance}.',
             'email_invoice_created_subject' => '{business} — Invoice {reference}',
-            'email_invoice_created_body' => 'Your invoice {reference} is attached. Open the PDF for the full invoice details.',
+            'email_invoice_created_body' => "Dear {customer},\n\nPlease find invoice {reference} dated {date}.\n\nItems:\n{item_list}\n\nTotal: TZS {amount}\nBalance due: TZS {balance}\n\nThe PDF invoice is attached.",
             ...self::defaultDebtSmsTemplates(),
             ...self::defaultStaffSmsTemplates(),
         ];
