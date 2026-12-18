@@ -16,7 +16,7 @@
     $watermarkLabel = match ($sale->payment_status) {
         'paid' => 'PAID',
         'cancelled' => 'CANCELLED',
-        'partial' => 'PARTIAL',
+        'partial' => 'PARTIAL PAID',
         'debt' => 'UNPAID',
         default => 'UNPAID',
     };
@@ -97,15 +97,15 @@
             overflow: hidden;
         }
         .receipt-watermark span {
-            font-size: 42px;
+            font-size: 28px;
             font-weight: 900;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             line-height: 1;
             transform: rotate(-28deg);
-            border: 3px solid currentColor;
-            padding: 6px 14px;
+            border: 2px solid currentColor;
+            padding: 5px 10px;
             border-radius: 4px;
-            opacity: 0.28;
+            opacity: 0.35;
             white-space: nowrap;
             text-transform: uppercase;
             -webkit-print-color-adjust: exact;
@@ -190,14 +190,16 @@
         @media print {
             html, body { background: #fff; }
             .toolbar { display: none !important; }
-            .receipt-watermark { display: none !important; }
             .receipt {
                 width: auto;
                 max-width: none;
                 margin: 0;
                 padding: 2mm 0 8mm;
                 box-shadow: none;
-                overflow: visible;
+                overflow: hidden;
+            }
+            .receipt-watermark {
+                display: flex !important;
             }
         }
     </style>
