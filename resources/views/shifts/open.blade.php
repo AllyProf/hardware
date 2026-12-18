@@ -25,28 +25,45 @@
   .bulk-count-hint { display: block; font-size: 0.72rem; color: #6c757d; margin-top: 4px; }
 
   @media (max-width: 991.98px) {
-    .shift-open-page { overflow-x: hidden; max-width: 100%; padding-bottom: 24px; }
+    .shift-open-page {
+      overflow-x: hidden;
+      max-width: 100%;
+      width: 100%;
+      padding-bottom: 24px;
+    }
     .shift-open-page .app-title { display: none !important; }
     .shift-open-page .tile {
       border-radius: 12px;
       padding: 12px;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .shift-open-page .d-flex {
+      min-width: 0;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
     }
     .shift-open-page .stock-search-wrap {
       max-width: 100%;
       width: 100%;
+      min-width: 0;
     }
     .shift-open-page .stock-search-wrap .form-control {
       min-height: 42px;
       border-radius: 10px;
+      width: 100%;
     }
     .shift-open-page .category-tabs {
       display: flex;
       flex-wrap: nowrap;
       overflow-x: auto;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       gap: 8px;
       padding-bottom: 4px;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
     }
     .shift-open-page .category-tab {
       flex: 0 0 auto;
@@ -54,20 +71,25 @@
     }
     .shift-open-page .table-responsive {
       max-height: none !important;
-      overflow: visible !important;
+      overflow: hidden !important;
+      max-width: 100%;
     }
-    .shift-open-page .stock-check-table,
-    .shift-open-page .stock-check-table thead,
-    .shift-open-page .stock-check-table tbody,
-    .shift-open-page .stock-check-table tr,
-    .shift-open-page .stock-check-table th,
-    .shift-open-page .stock-check-table td {
+    .shift-open-page .stock-check-table {
       display: block;
       width: 100%;
+      max-width: 100%;
+      border: 0;
+      table-layout: fixed;
     }
     .shift-open-page .stock-check-table thead { display: none; }
-    .shift-open-page .stock-check-table { border: 0; }
+    .shift-open-page .stock-check-table tbody { display: block; width: 100%; }
     .shift-open-page .stock-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px 12px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
       border: 1px solid #e9ecef;
       border-radius: 12px;
       padding: 12px;
@@ -76,9 +98,19 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .shift-open-page .stock-row td {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      min-width: 0;
       border: 0 !important;
-      padding: 6px 0 !important;
+      padding: 0 !important;
       text-align: left !important;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .shift-open-page .stock-row td:nth-child(1),
+    .shift-open-page .stock-row td:nth-child(6) {
+      grid-column: 1 / -1;
     }
     .shift-open-page .stock-row td:nth-child(2)::before,
     .shift-open-page .stock-row td:nth-child(3)::before,
@@ -95,27 +127,28 @@
     }
     .shift-open-page .stock-row td:nth-child(2)::before { content: "Category"; }
     .shift-open-page .stock-row td:nth-child(3)::before { content: "System stock"; }
-    .shift-open-page .stock-row td:nth-child(4)::before { content: "Physical count (pcs)"; }
+    .shift-open-page .stock-row td:nth-child(4)::before { content: "Physical count"; }
     .shift-open-page .stock-row td:nth-child(5)::before { content: "Variance"; }
     .shift-open-page .stock-row td:nth-child(6)::before { content: "Reason"; }
     .shift-open-page .count-pcs-wrap {
       justify-content: flex-start;
       width: 100%;
+      max-width: 100%;
     }
     .shift-open-page .count-pcs-wrap .form-control {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       max-width: none;
       min-height: 42px;
     }
-    .shift-open-page .item-note { min-height: 42px; }
+    .shift-open-page .item-note { min-height: 42px; width: 100%; }
     .shift-open-page .sticky-actions {
       position: sticky;
       bottom: calc(64px + env(safe-area-inset-bottom, 0px));
       z-index: 30;
       text-align: center !important;
-      margin-left: -12px;
-      margin-right: -12px;
-      padding: 10px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      margin: 0;
+      padding: 10px 0 4px;
     }
     .shift-open-page .sticky-actions .btn {
       width: 100%;
