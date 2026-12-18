@@ -284,7 +284,7 @@ class ShiftController extends Controller
 
     public function create(ShiftPolicyService $shiftPolicy)
     {
-        $this->authorize('open_shift');
+        $this->authorizeAny(['open_shift']);
 
         $businessId = Auth::user()->business_id;
         $business = Auth::user()->business;
@@ -348,7 +348,7 @@ class ShiftController extends Controller
 
     public function store(Request $request, ShiftPolicyService $shiftPolicy)
     {
-        $this->authorize('open_shift');
+        $this->authorizeAny(['open_shift']);
 
         $businessId = Auth::user()->business_id;
         $business = Auth::user()->business;

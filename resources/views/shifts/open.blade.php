@@ -23,10 +23,112 @@
   .count-pcs-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
   .count-pcs-label { font-size: 0.75rem; color: #6c757d; font-weight: 600; white-space: nowrap; }
   .bulk-count-hint { display: block; font-size: 0.72rem; color: #6c757d; margin-top: 4px; }
+
+  @media (max-width: 991.98px) {
+    .shift-open-page { overflow-x: hidden; max-width: 100%; padding-bottom: 24px; }
+    .shift-open-page .app-title { display: none !important; }
+    .shift-open-page .tile {
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .shift-open-page .stock-search-wrap {
+      max-width: 100%;
+      width: 100%;
+    }
+    .shift-open-page .stock-search-wrap .form-control {
+      min-height: 42px;
+      border-radius: 10px;
+    }
+    .shift-open-page .category-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 8px;
+      padding-bottom: 4px;
+      width: 100%;
+    }
+    .shift-open-page .category-tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .shift-open-page .table-responsive {
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .shift-open-page .stock-check-table,
+    .shift-open-page .stock-check-table thead,
+    .shift-open-page .stock-check-table tbody,
+    .shift-open-page .stock-check-table tr,
+    .shift-open-page .stock-check-table th,
+    .shift-open-page .stock-check-table td {
+      display: block;
+      width: 100%;
+    }
+    .shift-open-page .stock-check-table thead { display: none; }
+    .shift-open-page .stock-check-table { border: 0; }
+    .shift-open-page .stock-row {
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .shift-open-page .stock-row td {
+      border: 0 !important;
+      padding: 6px 0 !important;
+      text-align: left !important;
+    }
+    .shift-open-page .stock-row td:nth-child(2)::before,
+    .shift-open-page .stock-row td:nth-child(3)::before,
+    .shift-open-page .stock-row td:nth-child(4)::before,
+    .shift-open-page .stock-row td:nth-child(5)::before,
+    .shift-open-page .stock-row td:nth-child(6)::before {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #6c757d;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .shift-open-page .stock-row td:nth-child(2)::before { content: "Category"; }
+    .shift-open-page .stock-row td:nth-child(3)::before { content: "System stock"; }
+    .shift-open-page .stock-row td:nth-child(4)::before { content: "Physical count (pcs)"; }
+    .shift-open-page .stock-row td:nth-child(5)::before { content: "Variance"; }
+    .shift-open-page .stock-row td:nth-child(6)::before { content: "Reason"; }
+    .shift-open-page .count-pcs-wrap {
+      justify-content: flex-start;
+      width: 100%;
+    }
+    .shift-open-page .count-pcs-wrap .form-control {
+      flex: 1;
+      max-width: none;
+      min-height: 42px;
+    }
+    .shift-open-page .item-note { min-height: 42px; }
+    .shift-open-page .sticky-actions {
+      position: sticky;
+      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      text-align: center !important;
+      margin-left: -12px;
+      margin-right: -12px;
+      padding: 10px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .shift-open-page .sticky-actions .btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+  }
 </style>
 @endsection
 
 @section('content')
+<div class="shift-open-page">
 <div class="app-title" data-tour="shift-stock-check">
   <div>
     <h1><i class="fa fa-clipboard"></i> Open Shift — Physical Stock Check</h1>
@@ -147,6 +249,7 @@
       </div>
     @endif
   </form>
+</div>
 </div>
 @endsection
 

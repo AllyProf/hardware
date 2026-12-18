@@ -39,14 +39,6 @@
                         </p>
                     </td>
                 </tr>
-                <tr>
-                    <td style="padding:14px 24px 20px;border-top:1px solid #eee;background:#fafafa;text-align:center;">
-                        <p style="margin:0;font-size:12px;color:#888;line-height:1.5;">
-                            Powered By <strong>EmCa Technologies</strong> —
-                            <a href="https://www.emca.tech" style="color:#940000;text-decoration:none;">www.emca.tech</a>
-                        </p>
-                    </td>
-                </tr>
             </table>
         </td>
     </tr>

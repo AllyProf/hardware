@@ -177,9 +177,10 @@
   </table>
   @endif
 
+  @if($invoiceSettings['footer_message'] !== '')
   <div class="border-top text-center text-muted small">
-    @if($invoiceSettings['footer_message'] !== ''){{ $invoiceSettings['footer_message'] }}<br>@endif
-    Powered By <strong>EmCa Technologies</strong> — <a href="https://www.emca.tech" style="color:#940000;">www.emca.tech</a>
+    {{ $invoiceSettings['footer_message'] }}
   </div>
+  @endif
 </body>
 </html>
