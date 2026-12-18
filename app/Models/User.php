@@ -254,7 +254,11 @@ class User extends Authenticatable
 
     public function requiresOpenShift(): bool
     {
-        return ! in_array($this->role, ['owner', 'super_admin'], true);
+        if (in_array($this->role, ['owner', 'super_admin'], true)) {
+            return false;
+        }
+
+        return $this->can('open_shift');
     }
 
     /**

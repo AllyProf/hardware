@@ -54,7 +54,7 @@ class ShiftController extends ApiController
    */
   public function openForm(Request $request, ShiftPolicyService $shiftPolicy): JsonResponse
   {
-    if ($deny = $this->authorizeApiAny(['open_shift', 'process_sales', 'collect_payments'])) {
+    if ($deny = $this->authorizeApiAny(['open_shift'])) {
       return $deny;
     }
 
@@ -159,7 +159,7 @@ class ShiftController extends ApiController
 
   public function open(Request $request, ShiftPolicyService $shiftPolicy): JsonResponse
   {
-    if ($deny = $this->authorizeApiAny(['open_shift', 'process_sales', 'collect_payments'])) {
+    if ($deny = $this->authorizeApiAny(['open_shift'])) {
       return $deny;
     }
 
@@ -304,7 +304,7 @@ class ShiftController extends ApiController
 
   public function close(Request $request, Shift $shift): JsonResponse
   {
-    if ($deny = $this->authorizeApiAny(['open_shift', 'process_sales'])) {
+    if ($deny = $this->authorizeApiAny(['open_shift'])) {
       return $deny;
     }
 

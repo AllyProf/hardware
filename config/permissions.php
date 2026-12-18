@@ -25,7 +25,7 @@ return [
             'view_stock_adjustments' => 'View stock adjustment history',
         ],
         'Sales Shifts' => [
-            'open_shift' => 'Open & close own sales shift',
+            'open_shift' => 'Open & close own sales shift (untick to sell without a shift, like the owner)',
             'view_all_shifts' => 'View all staff shifts',
         ],
         'Store / POS' => [

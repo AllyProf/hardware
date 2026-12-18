@@ -126,13 +126,13 @@
   </div>
   @if($canOpenShiftButton)
     @if(!$openShift)
-      @canany(['open_shift', 'process_sales'])
+      @can('open_shift')
         @if($shiftOpenCheck['allowed'] ?? true)
           <a href="{{ route('shifts.create') }}" class="btn btn-success"><i class="fa fa-play"></i> Open Shift</a>
         @else
           <button type="button" class="btn btn-secondary" disabled title="{{ $shiftOpenCheck['message'] ?? '' }}"><i class="fa fa-ban"></i> Opening Not Allowed Now</button>
         @endif
-      @endcanany
+      @endcan
     @else
       <div class="shifts-title-actions">
         @php
