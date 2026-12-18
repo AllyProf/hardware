@@ -23,13 +23,23 @@
   .count-pcs-wrap { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
   .count-pcs-label { font-size: 0.75rem; color: #6c757d; font-weight: 600; white-space: nowrap; }
   .bulk-count-hint { display: block; font-size: 0.72rem; color: #6c757d; margin-top: 4px; }
+  .shift-item-cat {
+    display: none;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f1f3f5;
+    color: #495057;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
 
   @media (max-width: 991.98px) {
     .shift-open-page {
       overflow-x: hidden;
       max-width: 100%;
       width: 100%;
-      padding-bottom: 24px;
+      padding-bottom: 96px;
     }
     .shift-open-page .app-title { display: none !important; }
     .shift-open-page .tile {
@@ -86,7 +96,8 @@
     .shift-open-page .stock-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px 12px;
+      gap: 8px 10px;
+      align-items: stretch;
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
@@ -99,7 +110,7 @@
     }
     .shift-open-page .stock-row td {
       display: block;
-      width: auto;
+      width: auto !important;
       max-width: 100%;
       min-width: 0;
       border: 0 !important;
@@ -108,47 +119,79 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .shift-open-page .stock-row td:nth-child(1),
+    .shift-open-page .shift-item-cat { display: inline-block; margin-top: 8px; }
+    .shift-open-page .stock-row td:nth-child(1) {
+      grid-column: 1 / -1;
+      order: 1;
+      padding-bottom: 4px !important;
+    }
+    .shift-open-page .stock-row td:nth-child(2) { display: none !important; }
+    .shift-open-page .stock-row td:nth-child(3),
+    .shift-open-page .stock-row td:nth-child(5) {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px !important;
+    }
+    .shift-open-page .stock-row td:nth-child(3) { order: 2; }
+    .shift-open-page .stock-row td:nth-child(5) { order: 3; }
+    .shift-open-page .stock-row td:nth-child(4) {
+      grid-column: 1 / -1;
+      order: 4;
+      padding-top: 4px !important;
+    }
     .shift-open-page .stock-row td:nth-child(6) {
       grid-column: 1 / -1;
+      order: 5;
     }
-    .shift-open-page .stock-row td:nth-child(2)::before,
     .shift-open-page .stock-row td:nth-child(3)::before,
     .shift-open-page .stock-row td:nth-child(4)::before,
     .shift-open-page .stock-row td:nth-child(5)::before,
     .shift-open-page .stock-row td:nth-child(6)::before {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       color: #6c757d;
       font-weight: 700;
       letter-spacing: 0.02em;
       margin-bottom: 4px;
     }
-    .shift-open-page .stock-row td:nth-child(2)::before { content: "Category"; }
     .shift-open-page .stock-row td:nth-child(3)::before { content: "System stock"; }
     .shift-open-page .stock-row td:nth-child(4)::before { content: "Physical count"; }
     .shift-open-page .stock-row td:nth-child(5)::before { content: "Variance"; }
     .shift-open-page .stock-row td:nth-child(6)::before { content: "Reason"; }
+    .shift-open-page .stock-row .variance-cell {
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
     .shift-open-page .count-pcs-wrap {
+      display: flex;
       justify-content: flex-start;
+      align-items: center;
       width: 100%;
       max-width: 100%;
     }
     .shift-open-page .count-pcs-wrap .form-control {
-      flex: 1 1 auto;
+      flex: 0 0 110px;
+      width: 110px;
+      max-width: 110px;
       min-width: 0;
-      max-width: none;
       min-height: 42px;
+      text-align: center;
+      font-weight: 700;
     }
+    .shift-open-page .count-pcs-label { flex: 0 0 auto; }
     .shift-open-page .item-note { min-height: 42px; width: 100%; }
     .shift-open-page .sticky-actions {
-      position: sticky;
-      bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-      z-index: 30;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      z-index: 1035;
       text-align: center !important;
       margin: 0;
-      padding: 10px 0 4px;
+      padding: 10px 16px;
+      background: #fff;
+      box-shadow: 0 -8px 20px rgba(0,0,0,0.08);
     }
     .shift-open-page .sticky-actions .btn {
       width: 100%;
@@ -237,6 +280,7 @@
                 <td>
                   <strong>{{ $item->name }}</strong>
                   @if($item->sku)<br><small class="text-muted">{{ $item->sku }}</small>@endif
+                  <span class="shift-item-cat">{{ $item->category->name ?? '—' }}</span>
                 </td>
                 <td>{{ $item->category->name ?? '—' }}</td>
                 <td class="text-right system-stock">
